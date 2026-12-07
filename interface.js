@@ -14,6 +14,7 @@ function altHistoryInit(shell,top,ICON){
  const daySecs=k=>{const d=days()[k];return d?Object.values(d.ex).reduce((a,b)=>a+b,0):0};
  window.ppHistoryOwn=()=>log;window.ppHistoryOthers=o=>{others=o&&o.days?o:{days:{}};try{localStorage.setItem('pp-sync-others',JSON.stringify(others))}catch(e){}if(view==='history')renderSoon()};
  window.ppHistorySave=()=>{dirty=true;save()};
+ window.ppHistoryUndoFree=s=>{const D=log.days[today()];if(!D||!D.ex['Free timer'])return;D.ex['Free timer']=Math.max(0,D.ex['Free timer']-s);if(!D.ex['Free timer']){delete D.ex['Free timer'];D.free=(D.free||[]).filter(x=>x!=='Free timer')}dirty=true;save();lastFreeRem=null;if(view==='history')renderSoon()};
  const fmt=s=>{const m=Math.round(s/60);if(m<60)return m+' min';return Math.floor(m/60)+' h '+pad(m%60)};
  // --- recording: follow the app's own timer (its remaining seconds), so a throttled background tab still counts right
  let lastIdx=null,lastRem=null,lastFreeRem=null;
@@ -196,8 +197,9 @@ function altShellInit(){
   ear:'<svg viewBox="0 0 48 48" class="alt-ico48"><path d="M12 22.4v-2.6a12.6 12.6 0 0 1 25.2 0c0 8.1-5.9 11.3-10.2 14.6-3.1 2.4-3.4 7.6-9.4 7.6-4.8 0-7.6-3.5-7.6-7.7"/><path d="M19 23v-3.4a5.6 5.6 0 0 1 11.2 0c0 3-1.7 5.3-4.1 6.8-2.4 1.5-3.7 2.8-3.7 5.5"/></svg>',
   dice:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01"/></svg>',
   progressions:'<svg viewBox="0 0 24 24" class="alt-ico-chords"><ellipse cx="4.2" cy="20.2" rx="2.75" ry="1.85" transform="rotate(-24 4.2 20.2)"/><ellipse cx="4.2" cy="15.2" rx="2.75" ry="1.85" transform="rotate(-24 4.2 15.2)"/><ellipse cx="4.2" cy="10.2" rx="2.75" ry="1.85" transform="rotate(-24 4.2 10.2)"/><ellipse cx="12" cy="17.2" rx="2.75" ry="1.85" transform="rotate(-24 12 17.2)"/><ellipse cx="12" cy="12.2" rx="2.75" ry="1.85" transform="rotate(-24 12 12.2)"/><ellipse cx="12" cy="7.2" rx="2.75" ry="1.85" transform="rotate(-24 12 7.2)"/><ellipse cx="19.8" cy="14.2" rx="2.75" ry="1.85" transform="rotate(-24 19.8 14.2)"/><ellipse cx="19.8" cy="9.2" rx="2.75" ry="1.85" transform="rotate(-24 19.8 9.2)"/><ellipse cx="19.8" cy="4.2" rx="2.75" ry="1.85" transform="rotate(-24 19.8 4.2)"/></svg>',
+  transcribe:'<svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg>',
   repertoire:'<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>'};
- const TOOLS=[['ear','Ear Training','earTraining'],['dice','Chord Dice','chordDice'],['progressions','Progressions','progressionGenerator'],['repertoire','Fake Book','repertoirePanel']];
+ const TOOLS=[['ear','Ear Training','earTraining'],['dice','Chord Dice','chordDice'],['progressions','Progressions','progressionGenerator'],['repertoire','Fake Book','repertoirePanel'],['transcribe','Transcribe','transcribePanel']];
  const main=document.querySelector('main'),oldHeader=main.querySelector('header');
  const shell=document.createElement('div');shell.className='alt-shell';
  let saved={};try{saved=JSON.parse(localStorage.getItem('pp-alt-shell')||'{}')||{}}catch(e){}
@@ -379,7 +381,11 @@ function altShellInit(){
     g.gain.setValueAtTime(lvl,t);g.gain.exponentialRampToValueAtTime(.001,t+.028);
     src.connect(knock);src.connect(body);knock.connect(kg);body.connect(bg);kg.connect(lp);bg.connect(lp);lp.connect(g);g.connect(ctx.destination);src.start(t);src.stop(t+.035);
     const ms=Math.max(0,(t-ctx.currentTime)*1000);setTimeout(()=>{led.classList.toggle('acc',acc);led.classList.add('on');setTimeout(()=>led.classList.remove('on'),90)},ms)};
-   const tick=()=>{while(next<ctx.currentTime+.12){click(next,beat%4===0);beat++;next+=60/bpm}};
+   // ticks are scheduled on the audio clock; a hidden page is woken only about once a second, so it schedules further ahead;
+   // if the page was held up and a tick is already late, it is skipped to stay on the grid (never played late or bunched)
+   const tick=()=>{const now=ctx.currentTime,ahead=document.hidden?1.5:.15;
+    if(next<now-.01){const sp=60/bpm,n=Math.ceil((now-.01-next)/sp);next+=n*sp;beat+=n}
+    while(next<now+ahead){click(next,beat%4===0);beat++;next+=60/bpm}};
    const start=async()=>{const AC=window.AudioContext||window.webkitAudioContext;
     if(!ctx){try{ctx=new AC({latencyHint:'interactive'})}catch(e){try{ctx=new AC()}catch(e2){ctx=window.ppSharedAudio?window.ppSharedAudio():null}}}   // phones allow only a few audio engines
     if(!ctx)return;loadWood(ctx);try{await ctx.resume()}catch(e){}if(!wood)await new Promise(r=>setTimeout(r,60));on=true;beat=0;next=ctx.currentTime+.05;tick();timer=setInterval(tick,25);play.innerHTML=STOP;play.setAttribute('aria-label','Stop metronome');wrap.classList.add('running')};
@@ -411,6 +417,28 @@ function altShellInit(){
    rail.querySelector('.alt-rail-songs').addEventListener('click',()=>set(false,true));
 
    let on=false;try{on=localStorage.getItem('pp-fb-side')==='hidden'}catch(e){}set(on,false);
+  }}
+ // ===== Phone layout =====
+ // the "Open <tool>" button becomes a round icon in the timer's row (before play), instead of a whole row of its own
+ {const ot=document.querySelector('.alt-open-tool'),mq=matchMedia('(max-width:700px)');
+  if(ot){const home=ot.parentElement,homeNext=ot.nextSibling;
+   const place=()=>{const pp=document.querySelector('.alt-playpause');if(mq.matches&&pp){if(ot.nextSibling!==pp)pp.before(ot);ot.classList.add('alt-open-ico')}else{ot.classList.remove('alt-open-ico');if(ot.parentElement!==home)home.insertBefore(ot,homeNext&&homeNext.parentElement===home?homeNext:null)}};
+   (mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place));place();setTimeout(place,0);addEventListener('load',()=>setTimeout(place,50));   // the play button is made a moment later
+   new MutationObserver(()=>{if(ot.classList.contains('alt-open-ico')){const t=(ot.querySelector('span')||{}).textContent||'';if(t&&ot.getAttribute('aria-label')!==t){ot.setAttribute('aria-label',t);ot.title=t}}}).observe(ot,{childList:true,subtree:true,characterData:true});
+  }}
+ // Fake Book: style, tempo and key summed up in one line; it opens the full controls (phone)
+ {const ws=$('repSongWorkspace'),tb=ws&&ws.querySelector('.rep-toolbar'),player=ws&&ws.querySelector('.alt-player');
+  if(ws&&tb&&player){
+   const sum=document.createElement('button');sum.type='button';sum.className='alt-fb-sum';sum.setAttribute('aria-expanded','false');player.after(sum);
+   const CH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+   let last='';
+   const upd=()=>{const st=$('repStyle'),sn=st&&st.options[st.selectedIndex]?st.options[st.selectedIndex].text.trim():'';
+    const bpm=(($('repTempoLabel')||{}).textContent||'').replace(/\s*bpm/i,'').trim();const key=(($('repChartKey')||{}).textContent||'').replace(/^\s*Key:\s*/i,'').trim();
+    const t=[sn,bpm?bpm+' bpm':'',key].filter(Boolean).join(' · ');if(t!==last){last=t;sum.innerHTML='<span>'+t.replace(/</g,'&lt;')+'</span>'+CH;sum.setAttribute('aria-label','Style, tempo and key: '+t+'. Show the controls')}};
+   sum.addEventListener('click',()=>{const on=!ws.classList.contains('alt-sum-open');ws.classList.toggle('alt-sum-open',on);sum.setAttribute('aria-expanded',String(on))});
+   new MutationObserver(upd).observe(tb,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['value']});
+   const ck=$('repChartKey');if(ck)new MutationObserver(upd).observe(ck,{childList:true,characterData:true,subtree:true});
+   ws.addEventListener('change',upd);ws.addEventListener('input',upd);upd();
   }}
  // Fake Book bar under the timer: shown only while the Play / Stop above the chart are out of view
  {const play=$('repPlay'),stopB=$('repStop'),tb=document.querySelector('.alt-timerbar'),panel=$('repertoirePanel');

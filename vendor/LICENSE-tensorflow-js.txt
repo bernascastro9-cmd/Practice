@@ -1,0 +1,2 @@
+TensorFlow.js 3.21.0 (bundled inside basic-pitch.bundle.js) — Copyright Google LLC — Apache License 2.0.
+The full licence text is the same as in LICENSE-basic-pitch.txt (Apache License, Version 2.0): https://www.apache.org/licenses/LICENSE-2.0

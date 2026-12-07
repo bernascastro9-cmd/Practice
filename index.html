@@ -10,7 +10,7 @@
   <title>Practice</title>
   <meta name="app-version" content="2026-11-17-practice">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="fake-book.css?v=20261124c">
+  <link rel="stylesheet" href="fake-book.css?v=20261203f">
   <style>
     :root{color-scheme:dark;--bg:#171a1f;--panel:#222730;--panel2:#292f39;--line:#39414d;--text:#f4f5f7;--muted:#aab2bf;--accent:#a8d5c2;--accentText:#10231c;--warn:#f2c879}
     *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -376,8 +376,8 @@ h1.brand-title:before{content:none!important;display:none!important}
 .apple-layout,.apple-layout>*,.apple-workspace,.apple-workspace>*,.panel{min-width:0}
 .piano-scroll{max-width:100%;overflow-x:auto}
 </style>
-<link rel="stylesheet" href="theme.css?v=20261124c">
-<link rel="stylesheet" href="interface.css?v=20261124c">
+<link rel="stylesheet" href="theme.css?v=20261203f">
+<link rel="stylesheet" href="interface.css?v=20261203f">
 </head>
 <body>
 <main>
@@ -458,6 +458,7 @@ h1.brand-title:before{content:none!important;display:none!important}
     <button id="generateKey" class="key-empty" type="button" aria-label="Generate a key"><span class="starter-stack"><svg class="starter-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 31.6V10.5L39 6v22"/><path d="M19 15l20-4.5"/><ellipse cx="12.4" cy="34.1" rx="6.8" ry="4.3" transform="rotate(-18 12.4 34.1)"/><ellipse cx="32.4" cy="30.9" rx="6.8" ry="4.3" transform="rotate(-18 32.4 30.9)"/></svg><span class="starter-label">TAP TO GENERATE</span></span></button>
   </section>
 
+  <section class="panel" id="transcribePanel" aria-label="Transcribe — a piano recording to a score" hidden></section>
   <section class="panel" id="repertoirePanel" aria-label="Fake Book — chord charts and practice band" hidden>
     <div class="rep-header">
       <div><div class="rep-eyebrow">YOUR MUSIC BOOK</div><h2>Fake Book</h2><div class="muted">Chord charts &amp; backing band</div></div>
@@ -773,7 +774,7 @@ let free=null,freeInterval=null;
 function freeRender(){
   if(!free)return;
   $("clock").textContent=fmt(free.remaining);
-  $("exercise").textContent="Free timer";$("stepLabel").textContent="Extra";document.body.classList.add("pp-free");$("next").textContent="Back to plan";$("details").textContent=`${Math.round(free.total/60)} minutes`;
+  $("exercise").textContent="Free timer";$("stepLabel").textContent="Extra";document.body.classList.add("pp-free");if($("freeCancel"))$("freeCancel").hidden=!!free.done;$("next").textContent="Back to plan";$("details").textContent=`${Math.round(free.total/60)} minutes`;
   $("bar").style.width=`${100*(free.total-free.remaining)/free.total}%`;
   $("sessionState").textContent=free.done?"Finished":free.running?"In progress":"Paused";
   $("start").disabled=free.running||free.done;$("start").textContent=free.remaining===free.total?"Start":"Resume";
@@ -789,7 +790,10 @@ function freeStart(){
   freeInterval=setInterval(()=>{const now=Date.now(),el=Math.floor((now-last)/1000);if(el>0){free.remaining=Math.max(0,free.remaining-el);last+=el*1000}
     if(free.remaining===0){freeStop();free.done=true;render();startAlarm();return}render()},250);render();
 }
-function freeEnd(){freeStop();stopAlarm();free=null;$("timerPanel").classList.remove("free-mode","alert");document.body.classList.remove("pp-free");$("next").textContent="Next exercise";render()}
+function freeEnd(){freeStop();stopAlarm();free=null;if($("freeCancel"))$("freeCancel").hidden=true;$("timerPanel").classList.remove("free-mode","alert");document.body.classList.remove("pp-free");$("next").textContent="Next exercise";render()}
+// Cancel: stop the free timer without counting it (the minutes it already logged come off the history)
+function freeCancel(){if(!free)return;const spent=free.total-free.remaining;freeEnd();if(spent>0&&window.ppHistoryUndoFree)window.ppHistoryUndoFree(spent)}
+{const fe=$("finishEarly");if(fe){const x=document.createElement("button");x.type="button";x.id="freeCancel";x.className="secondary";x.title="Cancel the free timer (not counted)";x.setAttribute("aria-label",x.title);x.hidden=true;fe.after(x);x.addEventListener("click",e=>{e.stopPropagation();freeCancel()})}}
 // edit the time right where it is shown: "15" = 15 minutes, "15:30" = 15 min 30 s; Enter or clicking away starts it, Esc cancels
 let clockEdit=null;
 function parseTime(t){t=String(t).trim();let m=/^(\d{1,3})$/.exec(t);if(m)return Number(m[1])*60;m=/^(\d{1,3})[:.,h](\d{1,2})$/.exec(t);if(m&&Number(m[2])<60)return Number(m[1])*60+Number(m[2]);return null}
@@ -1236,10 +1240,11 @@ render();
  new MutationObserver(dotStatus).observe(state,{childList:true,subtree:true});
 })();
 </script>
-<script src="import-songs.js?v=20261124c" defer></script>
-<script src="pdf-import.js?v=20261124c" defer></script>
-<script src="fake-book.js?v=20261124c" defer></script>
+<script src="import-songs.js?v=20261203f" defer></script>
+<script src="pdf-import.js?v=20261203f" defer></script>
+  <script src="transcribe.js?v=20261203f" defer></script>
+<script src="fake-book.js?v=20261203f" defer></script>
 <script>window.addEventListener("load",()=>{if(window.ppPiano)window.ppPiano.load().catch(()=>{});setTimeout(()=>{if(typeof centreEarKey==="function")centreEarKey(60,false)},300)});</script>
-<script src="interface.js?v=20261124c"></script>
+<script src="interface.js?v=20261203f"></script>
 </body>
 </html>

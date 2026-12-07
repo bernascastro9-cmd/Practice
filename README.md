@@ -7,8 +7,13 @@ Web app de estudo de piano: um plano de exercícios com temporizador, quatro fer
 - **Plan:** a lista de exercícios do dia, com resumo e barra de progresso. Em **Edit** escolhe-se a ferramenta de cada exercício, ajustam-se os minutos e juntam-se pausas (**+ Add break**). Os exercícios feitos ficam marcados até ao fim do dia; ao abrir a app, ela começa no primeiro exercício ainda por fazer.
 - **Tools:** as quatro ferramentas, que se abrem a qualquer momento; a do exercício atual tem uma luz verde.
 - **History:** dias e minutos por exercício (o temporizador livre conta também no histórico, como "Free timer"; clicando no nome dessa linha muda-se o nome lá mesmo, Enter guarda e Esc cancela), sequência de dias (aguenta até 2 dias seguidos de descanso), tempo total, e exportação/importação do histórico.
-- **Metrónomo:** um botão ao lado do Restart plan; ao carregar abre um painel com ▶/■ e o andamento (− / + / barra); toca gravações reais de um bloco de madeira (VCSL, CC0), encurtadas para soarem a tique de metrónomo, a alternar entre tic e tac, com o primeiro tempo de cada 4 mais forte; tem o seu próprio motor de áudio.
-- **Temporizador:** sempre visível numa barra no topo, com play/pausa e ✓ para dar o exercício por feito. Clicando no tempo, escreve-se lá mesmo um **temporizador livre** (Free timer) para uma coisa fora do plano: "15" são 15 minutos, "15:30" quinze minutos e meio; Enter (ou clicar fora) começa, Esc cancela; o exercício do plano fica onde estava, com o seu tempo, e o temporizador livre não marca nada como feito.
+- **Metrónomo:** um botão ao lado do Restart plan; ao carregar abre um painel com ▶/■ e o andamento (− / + / barra); toca gravações reais de um bloco de madeira (VCSL, CC0), encurtadas para soarem a tique de metrónomo, a alternar entre tic e tac, com o primeiro tempo de cada 4 mais forte; tem o seu próprio motor de áudio; os tiques são marcados no relógio do motor de áudio, e se a página parar um instante nenhum sai fora de tempo.
+- **Temporizador:** sempre visível numa barra no topo, com play/pausa e ✓ para dar o exercício por feito. Clicando no tempo, escreve-se lá mesmo um **temporizador livre** (Free timer) para uma coisa fora do plano: "15" são 15 minutos, "15:30" quinze minutos e meio; Enter (ou clicar fora) começa, Esc cancela; enquanto corre, o botão ✕ ao lado do ✓ cancela-o sem o contar no histórico; o exercício do plano fica onde estava, com o seu tempo, e o temporizador livre não marca nada como feito.
+
+## No telemóvel
+
+- **Temporizador:** o "Open <ferramenta>" é um botão redondo com o ícone da ferramenta, na linha do tempo; nas Tools e no Plan a barra mostra só o tempo e os botões (no Plan o exercício já está destacado na lista; o nome aparece no History).
+- **Fake Book:** o estilo, o tempo e o tom estão resumidos numa linha ("Jazz Swing · 140 bpm · C"), que abre os controlos completos; a grelha vem logo a seguir ao Play, e o mixer e a exportação ficam por baixo dela.
 
 ## Ferramentas
 
@@ -16,6 +21,22 @@ Web app de estudo de piano: um plano de exercícios com temporizador, quatro fer
 - **Chord Dice:** sorteia acordes; o botão **Reveal answer** só aparece quando há um acorde por revelar.
 - **Progressions (Key Generator):** sorteia tonalidades para praticar progressões.
 - **Fake Book:** biblioteca de grelhas de acordes com uma banda de acompanhamento (piano, baixo e bateria).
+
+## Transcribe
+
+Uma gravação de piano passa a partitura (clave de sol e clave de fá). Escolhe-se (ou larga-se) um ficheiro de áudio (MP3, WAV, M4A…) e a transcrição começa sozinha; por cima da partitura ficam **▶ Play**, **Practice** e **Tempo · Time** (para corrigir, se for preciso):
+
+- **Dois modelos**, à escolha por baixo da área do ficheiro (a escolha fica guardada):
+  - **Piano · accurate** (predefinido): o modelo de transcrição de piano de **Kong et al. (ByteDance)**, "High-resolution Piano Transcription with Pedals by Regressing Onset and Offset Times" (2021), pesos CC BY 4.0, numa conversão ONNX do modelo de notas (Hugging Face: Clement11800/pianino-model), corrido no browser com o **ONNX Runtime Web** (MIT, em `vendor/onnx/`). Prevê onde cada nota começa e acaba; o áudio vai a 16 kHz em segmentos de 10 s sobrepostos a meio, e as notas são lidas com o método original dos autores. O modelo (cerca de 99 MB) é descarregado na primeira transcrição e fica guardado no browser. Se não estiver disponível, a app avisa e usa o rápido.
+  - **Fast:** o Basic Pitch (abaixo), leve e rápido.
+- O modelo **Basic Pitch** do Spotify (Apache 2.0, corre no próprio browser com TensorFlow.js) analisa o espectro do som e encontra as notas, várias ao mesmo tempo; as notas que são só harmónicos de outra mais forte (uma oitava, uma 12.ª ou duas oitavas acima, ao mesmo tempo) são retiradas. Uma nota que reaparece pouco depois de ter sido tocada, sem um ataque novo claro, é tratada como a mesma nota a continuar a soar (não como uma nota nova).
+- A app sugere o andamento a partir dos inícios das notas e escolhe sozinha a nota mais curta (colcheia ou semicolcheia: a mais simples que encaixa no que foi tocado) e quantas notas guardar (a afinação que no teste encontrou todas as notas com menos notas a mais). Só o andamento e o compasso se podem corrigir, em **Tempo · Time**.
+- Cada nota continua enquanto o modelo ainda a ouve com alguma força, para as notas longas durarem o que realmente duram; numa pauta, as notas seguradas enquanto a mesma mão toca outras ficam numa segunda voz (hastes para baixo), com a duração inteira.
+- A armação de clave é adivinhada pelas notas que mais soam; do dó central para cima é a clave de sol, abaixo a de fá. A primeira nota é tomada como o primeiro tempo.
+- **▶ Play** toca a transcrição como está escrita (já acertada ao tempo e ao compasso), com o piano da app, para a comparares com o original; as notas que estão a soar acendem na partitura e a página acompanha.
+- **Practice** (aparece só quando se carrega nele): escolhem-se uns compassos e ouve-se o original em loop, a 100%, 75% ou 50% da velocidade sem mudar a afinação; em **Play the melody yourself** a partitura fica escondida e toca-se a melodia (a nota mais aguda de cada ataque) no teclado MIDI ou no teclado do ecrã: as certas ficam a verde, as erradas piscam a vermelho (com "oitava errada", "mais acima" ou "mais abaixo"); **Hint** toca a nota seguinte; **Answer** mostra a resposta nota a nota (o nome, a tecla acesa a amarelo e o som; o ponto fica amarelo e conta como não encontrada); a partitura só aparece no fim, com a percentagem de acerto.
+- A partitura é desenhada pelo **abcjs** (MIT). Funciona melhor com piano sozinho e uma gravação limpa; o resultado deve ser sempre revisto.
+- As bibliotecas (cerca de 3,4 MB, em `vendor/`) só são descarregadas na primeira transcrição. Só funciona no site publicado, não nas previews do claude.ai.
 
 ## Fake Book
 
@@ -55,6 +76,7 @@ Num browser com MIDI na página (Chrome, Edge ou Firefox; no Safari do Mac, com 
 - `index.html` — a página e o plano, temporizador, Ear Training, Chord Dice e Progressions.
 - `fake-book.js`, `fake-book.css` — o Fake Book, a banda e o leitor.
 - `import-songs.js` — o importador de músicas (links, playlists, ficheiros exportados).
+- `transcribe.js` — a ferramenta Transcribe; usa `vendor/onnx/` (ONNX Runtime Web, MIT) para o modelo de piano, e `vendor/basic-pitch.bundle.js` (Basic Pitch e TensorFlow.js, Apache 2.0), `vendor/basic-pitch-model/` e `vendor/abcjs-basic-min.js` (MIT).
 - `pdf-import.js` — a importação de PDFs; usa as bibliotecas em `vendor/` (PDF.js da Mozilla e Tesseract.js, ambos Apache 2.0, cerca de 12 MB, descarregadas só quando se escolhe um PDF).
 - `interface.js`, `interface.css`, `theme.css` — a interface (Plan / Tools / History) e o tema. Sem estes três ficheiros, a app abre com o aspeto antigo.
 - `samples/` — os sons, o `manifest.json` que os descreve, e os créditos e licenças.

@@ -1776,7 +1776,7 @@ let earBus=null;
  function noteOff(m){const c=ctxOk();if(!c)return;if(pedal){sustained.add(m);return}release(m,c)}
  function onMessage(e){
   const [st,a,b]=e.data,cmd=st&0xf0;
-  if(cmd===0x90&&b>0)noteOn(a,b);
+  if(cmd===0x90&&b>0){noteOn(a,b);try{dispatchEvent(new CustomEvent('pp-midi-note',{detail:{m:a,v:b}}))}catch(_){}}   // other tools (Transcribe practice) can listen
   else if(cmd===0x80||(cmd===0x90&&b===0))noteOff(a);
   else if(cmd===0xb0&&a===64){pedal=b>=64;if(!pedal){const c=ctxOk();for(const m of sustained)if(c)release(m,c);sustained.clear()}}
   else if(cmd===0xb0&&(a===120||a===123)){const c=ctxOk();for(const m of [...held.keys()])if(c)release(m,c);sustained.clear()}
@@ -1799,6 +1799,14 @@ window.ppStyleOptions=function(){const el=$('repStyle');return el?[...el.options
 // sync: reload the library after songs arrived from another device
 window.ppReloadSongs=()=>{songs=loadSongs();if(!songs.some(x=>x.id===selected))selected=songs[0]?.id||null;renderSong()};
 window.ppDebugBanks=()=>banks;   // for checking sound timing
+// the bus the Ear Training and Transcribe play through (made once)
+function makeEarBus(ctx){
+ if(earBus)return earBus;
+ earBus=ctx.createGain();earBus.gain.value=1.6;earBus.connect(ctx.destination);
+ const ch=ctx.createGain();ch.connect(earBus);
+ const rv=makeReverb(),send=ctx.createGain();send.gain.value=.16;ch.connect(send);send.connect(rv);rv.connect(earBus);
+ earBus.channels={piano:ch};earBus.mem={};return earBus;
+}
 window.ppPiano={
  load(){if(samplesDisabled)return Promise.reject(new Error('samples disabled'));try{getAudio()}catch(e){return Promise.reject(e)}return loadBank('piano')},
  ready(){return !samplesDisabled&&!!banks.piano},
@@ -1806,14 +1814,19 @@ window.ppPiano={
   if(samplesDisabled||!banks.piano)return false;
   let ctx;try{ctx=getAudio()}catch(e){return false}
   if(ctx.state==='suspended')ctx.resume();
-  if(!earBus){
-   earBus=ctx.createGain();earBus.gain.value=1.6;earBus.connect(ctx.destination);
-   const ch=ctx.createGain();ch.connect(earBus);
-   const rv=makeReverb(),send=ctx.createGain();send.gain.value=.16;ch.connect(send);send.connect(rv);rv.connect(earBus);
-   earBus.channels={piano:ch};earBus.mem={};
-  }
+  makeEarBus(ctx);
   curDyn=0;piano(m,ctx.currentTime+.01,Math.max(.5,ms/1000),.62,earBus,'grand');
   return true;
+ },
+ // a list of notes [{m,t,d,v}] (t and d in seconds from now) on the audio clock; returns {stop(), length}
+ schedule(list){
+  if(samplesDisabled||!banks.piano||!list||!list.length)return null;
+  let ctx;try{ctx=getAudio()}catch(e){return null}
+  if(ctx.state==='suspended')ctx.resume();
+  makeEarBus(ctx);
+  const g=ctx.createGain();g.connect(earBus);const bus={channels:{piano:g},mem:{}},t0=ctx.currentTime+.08;let end=0;
+  for(const n of list){curDyn=0;piano(n.m,t0+n.t,Math.max(.12,n.d),Math.max(.08,Math.min(1,n.v||.6)),bus,'grand');end=Math.max(end,n.t+n.d)}
+  return {start:t0,length:end,now:()=>ctx.currentTime-t0,stop(){try{g.gain.setTargetAtTime(0,ctx.currentTime,.03);setTimeout(()=>{try{g.disconnect()}catch(e){}},300)}catch(e){}}};
  }
 };
 })();

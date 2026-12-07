@@ -38,3 +38,5 @@ These libraries are not affiliated with, and do not endorse, this app.
 - Jazz drum kit (kit_virt.mp3): Virtuosity Drums by Versilian Studios LLC and Karoryfer Samples, CC0 1.0 (public domain) — https://github.com/sfzinstruments/virtuosity_drums. Overhead and mid mics, with some close mic on kick, snare and cross-stick.
 
 - Metronome tick (inside interface.js): the Woodblock recordings of the Versilian Community Sample Library (VCSL), CC0 1.0, trimmed to about 105 ms.
+
+- Transcribe, piano model (downloaded at first use, not in this folder): Kong, Li, Song, Wan, Wang, "High-resolution Piano Transcription with Pedals by Regressing Onset and Offset Times", IEEE/ACM TASLP 2021 — weights CC BY 4.0 (Zenodo 4034264); ONNX conversion of the note model by the Pianino project (Hugging Face: Clement11800/pianino-model), CC BY 4.0. Run with ONNX Runtime Web (MIT).

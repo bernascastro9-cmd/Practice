@@ -60,7 +60,7 @@ main>header,.apple-layout{display:none!important}
 .alt-switch .alt-now{font:600 .65rem var(--body);letter-spacing:.06em;color:var(--accent);border:1.5px solid currentColor;border-radius:999px;padding:.05rem .4rem}
 .alt-switch button[aria-pressed="true"] .alt-now{color:var(--bg)}
 .alt-toolhost>section{display:none!important}
-.alt-shell[data-tool="ear"] #earTraining,.alt-shell[data-tool="dice"] #chordDice,.alt-shell[data-tool="progressions"] #progressionGenerator,.alt-shell[data-tool="repertoire"] #repertoirePanel{display:block!important}
+.alt-shell[data-tool="ear"] #earTraining,.alt-shell[data-tool="dice"] #chordDice,.alt-shell[data-tool="progressions"] #progressionGenerator,.alt-shell[data-tool="repertoire"] #repertoirePanel,.alt-shell[data-tool="transcribe"] #transcribePanel{display:block!important}
 .alt-toolhost>section{background:var(--panel)!important;border:1.5px solid var(--line)!important;border-radius:18px!important;box-shadow:none!important;color:var(--text)!important}
 /* phones: the two sections move to a bottom bar */
 @media (max-width:700px){
@@ -749,3 +749,124 @@ svg.alt-ico-whole path{fill:currentColor!important;stroke:none!important}
 /* renaming a free-timer row in History */
 .alt-hrename{cursor:text;border-bottom:1px dashed color-mix(in srgb,var(--muted) 60%,transparent)}
 .alt-hrename-in{font:inherit;color:inherit;width:100%;min-width:8em;border:0;border-bottom:2px solid var(--accent);background:transparent;padding:0;outline:none}
+
+/* cancel the free timer: a round ✕ next to ✓, same size */
+.alt-shell #freeCancel{display:grid!important;place-items:center!important;height:38px!important;width:38px!important;border-radius:999px!important;background:transparent!important;border:1.5px solid var(--line)!important;color:var(--text)!important;padding:0!important;font-size:0!important;position:relative!important}
+.alt-shell #freeCancel[hidden]{display:none!important}
+.alt-shell #freeCancel::after{content:'';width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6 6 18' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6 6 18' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.alt-shell #freeCancel:hover{border-color:#d93636!important;color:#d93636!important}
+
+/* ===== Phone layout ===== */
+.alt-fb-sum{display:none}
+@media (max-width:700px){
+ /* the exercise name may take two lines instead of being cut */
+ .alt-shell #exercise{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important;line-height:1.2!important;font-size:.98rem!important}
+ /* "Open <tool>": a round icon in the timer's row */
+ .alt-shell .alt-open-tool.alt-open-ico{width:38px!important;height:38px!important;min-width:38px;padding:0!important;border-radius:999px!important;display:inline-grid!important;place-items:center!important;margin:0!important;flex:none}
+ .alt-shell .alt-open-tool.alt-open-ico[hidden]{display:none!important}
+ .alt-shell .alt-open-tool.alt-open-ico span{display:none!important}
+ .alt-shell .alt-open-tool.alt-open-ico svg{width:18px!important;height:18px!important;margin:0!important}
+ /* Fake Book: one summary line instead of the full controls; the chart comes right after Play */
+ .alt-shell .alt-fb-sum{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:10px 0 0;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:600 .9rem var(--body);cursor:pointer;text-align:left}
+ .alt-shell .alt-fb-sum span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .alt-shell .alt-fb-sum svg{width:16px;height:16px;flex:none;color:var(--muted);transition:transform .2s}
+ .alt-shell #repSongWorkspace.alt-sum-open .alt-fb-sum svg{transform:rotate(90deg)}
+ .alt-shell #repSongWorkspace:not(.alt-sum-open) .rep-toolbar,.alt-shell #repSongWorkspace:not(.alt-sum-open) #repStyleInfo{display:none!important}
+}
+
+@media (max-width:700px){
+ /* more room for the exercise name: a smaller ring and time, and at most two lines */
+ .alt-shell #exercise{display:-webkit-box!important;-webkit-line-clamp:2!important;line-clamp:2;-webkit-box-orient:vertical!important;max-height:2.45em!important;font-size:.92rem!important;line-height:1.22!important;word-break:normal}
+ .alt-shell #clock{font-size:1.5rem!important;letter-spacing:-.01em}
+ .alt-shell .alt-timerbar .alt-ring,.alt-shell .alt-timerbar svg.alt-ring{width:30px!important;height:30px!important}
+}
+
+@media (max-width:700px){
+ /* in Tools the tool shows what you're doing: the timer keeps just the time, the tool icon and its buttons */
+ .alt-shell[data-view="tools"] .alt-timerbar #timerPanel #exercise,.alt-shell[data-view="tools"] .alt-timerbar #timerPanel #stepLabel,.alt-shell[data-view="tools"] .alt-timerbar #timerPanel .alt-info{display:none!important}
+ /* in Plan too: the exercise is already highlighted in the list */
+ .alt-shell[data-view="plan"] .alt-timerbar #timerPanel .alt-info{display:none!important}
+}
+
+/* ===== Transcribe ===== */
+#transcribePanel .tr-head h2{margin:0 0 4px;font:700 1.25rem var(--body)}
+#transcribePanel .tr-sub{margin:0 0 14px;color:var(--muted);font-size:.92rem;line-height:1.45}
+#transcribePanel .tr-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:14px}
+#transcribePanel .tr-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#transcribePanel .tr-file,#transcribePanel .tr-status{color:var(--muted);font-size:.9rem;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#transcribePanel .tr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+#transcribePanel .tr-f{display:grid;gap:6px;font:600 .72rem var(--body);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+#transcribePanel .tr-f small{font:500 .74rem var(--body);text-transform:none;letter-spacing:0;color:var(--muted)}
+#transcribePanel .tr-f select,#transcribePanel .tr-f input[type=number]{font:600 .95rem var(--body);color:var(--text);text-transform:none;letter-spacing:0}
+#transcribePanel .tr-in{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font:500 .85rem var(--body);color:var(--muted)}
+#transcribePanel .tr-in input[type=number]{width:5em}
+#transcribePanel .tr-in input[type=range]{flex:1;accent-color:var(--accent)}
+#transcribePanel .tr-prog{height:6px;border-radius:6px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden}
+#transcribePanel .tr-prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+#transcribePanel .tr-score{margin-top:16px;background:#fff;color:#111;border:1px solid var(--line);border-radius:16px;padding:14px 10px;overflow-x:auto}
+#transcribePanel .tr-note{color:var(--muted);font-size:.85rem;margin:10px 2px 0}
+@media (max-width:700px){
+ /* five tools in one row */
+ .alt-shell .alt-switch{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ .alt-shell .alt-switch button span{font-size:.66rem!important;line-height:1.15!important;white-space:normal!important;text-align:center}
+ .alt-shell .alt-switch button{padding-left:2px!important;padding-right:2px!important;min-width:0!important}
+}
+@media (max-width:700px){.alt-shell .alt-switch button{justify-content:flex-start!important;align-content:start!important;align-items:center!important}}
+/* Transcribe practice */
+#transcribePanel .tr-practice{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}
+#transcribePanel .tr-practice h3{margin:0;font:700 1.05rem var(--body)}
+#transcribePanel .tr-practice .tr-sub{margin:0}
+#transcribePanel .tr-wrap{align-items:flex-end}
+#transcribePanel .tr-score.tr-hidden{filter:blur(9px);pointer-events:none;user-select:none}
+#transcribePanel .tr-dots{display:flex;flex-wrap:wrap;gap:6px;min-height:12px}
+#transcribePanel .tr-dots i{width:12px;height:12px;border-radius:50%;background:color-mix(in srgb,var(--line) 85%,transparent);transition:background .15s}
+#transcribePanel .tr-dots i.ok{background:#22a06b}
+#transcribePanel .tr-dots i.now{box-shadow:0 0 0 2px var(--accent)}
+#transcribePanel .tr-dots i.bad{background:#d93636}
+#transcribePanel .tr-keys{position:relative;height:120px;user-select:none;touch-action:manipulation}
+#transcribePanel .tr-keys:empty{display:none}
+#transcribePanel .tr-keys button{position:absolute;top:0;padding:0;cursor:pointer;border-radius:0 0 7px 7px}
+#transcribePanel .tr-keys .w{height:100%;background:#fff;border:1px solid #c9ced6;z-index:1;display:flex;align-items:flex-end;justify-content:center}
+#transcribePanel .tr-keys .w span{font:600 .62rem var(--body);color:#8a93a0;margin-bottom:6px}
+#transcribePanel .tr-keys .b{height:62%;background:#1b1f26;border:1px solid #11151b;z-index:2}
+#transcribePanel .tr-keys .good{background:#9be3c2!important}
+#transcribePanel .tr-keys .bad{background:#f3a6a6!important}
+/* Transcribe, simplified */
+#transcribePanel .tr-drop{display:grid;gap:4px;place-items:center;text-align:center;padding:26px 16px;border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:16px;background:var(--panel);cursor:pointer;transition:background .15s,border-color .15s}
+#transcribePanel .tr-drop:hover,#transcribePanel .tr-drop.over{background:color-mix(in srgb,var(--accent) 7%,var(--panel));border-color:var(--accent)}
+#transcribePanel .tr-drop b{font:700 1.02rem var(--body);color:var(--accent)}
+#transcribePanel .tr-drop span{font-size:.85rem;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#transcribePanel .tr-under{display:flex;justify-content:center;margin-top:8px}
+#transcribePanel .tr-link{background:none!important;border:0!important;padding:4px 6px!important;color:var(--accent)!important;font:600 .88rem var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#transcribePanel .tr-prog{margin-top:14px}
+#transcribePanel>.tr-status{text-align:center;margin:10px 0 0;min-height:1.2em}
+#transcribePanel .tr-result{margin-top:14px;display:grid;gap:12px}
+#transcribePanel .tr-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#transcribePanel #trPracticeBtn.on{background:color-mix(in srgb,var(--accent) 14%,var(--panel2));color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+#transcribePanel .tr-adj{margin-left:auto;position:relative}
+#transcribePanel .tr-adj summary{cursor:pointer;list-style:none;font:600 .85rem var(--body);color:var(--muted);padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+#transcribePanel .tr-adj summary::-webkit-details-marker{display:none}
+#transcribePanel .tr-adj[open] summary{color:var(--text)}
+#transcribePanel .tr-adj-body{position:absolute;right:0;top:calc(100% + 6px);z-index:5;display:grid;gap:12px;min-width:220px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.12)}
+#transcribePanel .tr-score{margin-top:0}
+#transcribePanel .tr-practice{margin-top:0}
+#transcribePanel .tr-practice .tr-row{gap:8px}
+#transcribePanel .tr-lab{font:600 .85rem var(--body);color:var(--muted)}
+@media (max-width:700px){#transcribePanel .tr-adj{margin-left:0}#transcribePanel .tr-adj-body{left:0;right:auto}}
+#transcribePanel [hidden]{display:none!important}
+#transcribePanel .tr-dots i.shown{background:#e0a200}
+#transcribePanel .tr-keys .show{background:#ffd666!important}
+/* the notes sounding during Play */
+#transcribePanel #trScore .tr-now,#transcribePanel #trScore .tr-now path{fill:var(--accent)!important;stroke:var(--accent)}
+/* Transcribe: model choice */
+#transcribePanel .tr-under{flex-direction:column;align-items:center;gap:6px}
+#transcribePanel .tr-engine{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+#transcribePanel .tr-engine button{border:0!important;background:transparent!important;border-radius:999px!important;padding:6px 14px!important;font:600 .82rem var(--body);color:var(--muted)!important;cursor:pointer}
+#transcribePanel .tr-engine button.on{background:var(--accent)!important;color:var(--accentText,#fff)!important}
+#transcribePanel .tr-engine button:disabled{opacity:.45;cursor:not-allowed}
+#transcribePanel .tr-credit{font-size:.72rem;color:var(--muted)}
+@media (max-width:700px){
+ /* the time level with the ring and the buttons */
+ .alt-shell .alt-timerbar .timer-face{align-items:center!important;align-self:center!important}
+ .alt-shell .alt-timerbar #clock{line-height:1!important;display:flex!important;align-items:center!important;margin:0!important;padding:0!important}
+}
