@@ -870,3 +870,5 @@ svg.alt-ico-whole path{fill:currentColor!important;stroke:none!important}
  .alt-shell .alt-timerbar .timer-face{align-items:center!important;align-self:center!important}
  .alt-shell .alt-timerbar #clock{line-height:1!important;display:flex!important;align-items:center!important;margin:0!important;padding:0!important}
 }
+#transcribePanel .tr-warn{margin:10px auto 0;max-width:640px;padding:10px 14px;border-radius:12px;background:#fff6d6;border:1px solid #f0d27a;color:#5c4400;font-size:.88rem;line-height:1.4;text-align:left}
+#transcribePanel .tr-warn{margin:10px auto 0;max-width:640px;padding:10px 14px;border-radius:12px;background:#fff4d6;color:#6b4e00;border:1px solid #f1d58a;font-size:.88rem;line-height:1.4;text-align:center}

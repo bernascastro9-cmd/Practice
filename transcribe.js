@@ -20,6 +20,7 @@ panel.innerHTML=`
  <div class="tr-under" id="trUnder"><div class="tr-engine" role="radiogroup" aria-label="Model"><button type="button" data-e="piano" role="radio">Piano · accurate</button><button type="button" data-e="fast" role="radio">Fast</button></div><small class="tr-credit" id="trCredit">Piano model: Kong et al. (ByteDance), CC BY 4.0</small></div>
  <div class="tr-prog" id="trProg" hidden><i></i></div>
  <p class="tr-status" id="trStatus"></p>
+ <p class="tr-warn" id="trWarn" hidden></p>
  <button type="button" id="trGo" hidden disabled></button>
  <div class="tr-result" id="trResult" hidden>
   <div class="tr-bar">
@@ -112,7 +113,7 @@ async function kongModelBytes(onProg){
  const total=Number(r.headers.get('content-length'))||98689388;const rd=r.body&&r.body.getReader?r.body.getReader():null;let got=0;const parts=[];
  if(rd){for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onProg(Math.min(1,got/total))}}else parts.push(new Uint8Array(await r.arrayBuffer()));
  const buf=new Uint8Array(parts.reduce((a,b)=>a+b.length,0));let o=0;for(const p of parts){buf.set(p,o);o+=p.length}
- try{if(cache)await cache.put(KONG_URL,new Response(buf.slice(0),{headers:{'content-type':'application/octet-stream'}}))}catch(e){}
+ try{if(cache)await cache.put(KONG_URL,new Response(buf,{headers:{'content-type':'application/octet-stream'}}))}catch(e){}
  return buf;
 }
 let kongSession=null;
@@ -121,7 +122,12 @@ async function kongNotes(){
  const ort=window.ort;ort.env.wasm.wasmPaths=new URL(V+'onnx/',location.href).href;ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||2):1;
  if(!kongSession){status('Downloading the piano model (about 99 MB, only the first time)…');prog(0);
   const bytes=await kongModelBytes(p=>{prog(p*.5);status('Downloading the piano model… '+Math.round(p*100)+'%')});
-  status('Starting the piano model…');kongSession=await ort.InferenceSession.create(bytes,{executionProviders:['wasm'],graphOptimizationLevel:'all'})}
+  status('Starting the piano model…');let bytesRef=bytes;
+  try{kongSession=await ort.InferenceSession.create(bytesRef,{executionProviders:['wasm'],graphOptimizationLevel:'all'})}
+  catch(e1){status('Starting the piano model (saving memory)…');
+   try{kongSession=await ort.InferenceSession.create(bytesRef,{executionProviders:['wasm'],graphOptimizationLevel:'disabled',enableCpuMemArena:false,enableMemPattern:false})}
+   catch(e2){bytesRef=null;const m=String(e2&&e2.message||e2);throw new Error(/^\d+$/.test(m.trim())||/memory|OOM|allocat/i.test(m)?'this device ran out of memory for it — try it on a computer':m)}}
+  bytesRef=null}
  const s=kongSession,inName=s.inputNames[0],outs=s.outputNames;
  const pick=(word,i)=>outs.find(n=>n.toLowerCase().includes(word)&&!n.toLowerCase().includes('pedal'))||outs[i];
  const names={onset:pick('onset',0),offset:pick('offset',1),frame:pick('frame',2),velocity:pick('velocity',3)};
@@ -130,7 +136,7 @@ async function kongNotes(){
  const starts=[];for(let p=0;p+SEG<=len;p+=HOP)starts.push(p);
  const segs=[];
  for(let i=0;i<starts.length;i++){status('Listening for notes… '+Math.round(i/starts.length*100)+'%');prog(.5+.5*i/starts.length);
-  const r=await s.run({[inName]:new ort.Tensor('float32',pad.subarray(starts[i],starts[i]+SEG),[1,SEG])});
+  let r;try{r=await s.run({[inName]:new ort.Tensor('float32',pad.subarray(starts[i],starts[i]+SEG),[1,SEG])})}catch(e){const m=String(e&&e.message||e);throw new Error(/^\d+$/.test(m.trim())?'this device ran out of memory for it — try it on a computer':m)}
   segs.push({onset:r[names.onset].data,offset:r[names.offset].data,frame:r[names.frame].data,velocity:r[names.velocity].data})}
  // stitch the segments back together: drop each one's extra last frame, keep the middle half (the first and last keep their outer quarter)
  const K=88,F=segs[0].frame.length/K,keep=[];
@@ -146,12 +152,15 @@ $('trGo').addEventListener('click',async()=>{
  try{
   status('Getting ready (the first time downloads about 3 MB)…');prog(0);await loadLibs();
   const L=window.BasicPitchLib;
-  if(engine==='piano'&&!kong){try{kong=await kongNotes()}catch(err){kong=null;engineNote='The piano model isn’t available here ('+(err&&err.message||err)+'), so the fast one was used.';setEngine('fast',true)}}
+  if(engine==='piano'&&!kong){try{kong=await kongNotes()}catch(err){kong=null;engineNote='The piano model could not run, so the fast one was used. Reason: '+(err&&err.message||err);try{console.error('Piano model:',err)}catch(_){}setEngine('fast',true)}}
   if(engine==='fast'&&!notesRaw){status('Listening for notes…');
       const bp=new L.BasicPitch(window.__bpModel||V+'basic-pitch-model/model.json');const frames=[],onsets=[],contours=[];   // a page may hand over the model already loaded
    await bp.evaluateModel(audio,(f,o,c)=>{frames.push(...f);onsets.push(...o);contours.push(...c)},p=>{prog(p);status('Listening for notes… '+Math.round(p*100)+'%')});
    notesRaw={frames,onsets,contours}}
-  prog(null);status('');render();if(engineNote){status(engineNote+' '+$('trStatus').textContent);engineNote=''}
+  prog(null);status('');render();
+  // say which model wrote the score; if the piano model failed, keep its reason in plain view
+  const used=engine==='piano'&&kong?'Piano model':'Fast model';$('trStatus').textContent=used+' · '+$('trStatus').textContent;
+  const w=$('trWarn');if(engineNote){w.textContent=engineNote;w.hidden=false;engineNote=''}else w.hidden=true;
  }catch(err){prog(null);const m=String(err&&err.message||err);status(/Could not load vendor\//.test(m)?'Transcribe needs the published app (the GitHub site): the transcription model isn’t available here.':'Could not transcribe: '+m)}
  finally{$('trGo').disabled=!audio}
 });
