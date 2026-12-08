@@ -22,7 +22,11 @@ Web app de estudo de piano: um plano de exercícios com temporizador, quatro fer
 - **Progressions (Key Generator):** sorteia tonalidades para praticar progressões.
 - **Fake Book:** biblioteca de grelhas de acordes com uma banda de acompanhamento (piano, baixo e bateria).
 
-## Transcribe
+## Transcribe (fora da app por agora)
+
+O Transcribe fica de fora por agora: não aparece nas ferramentas e a página não carrega `transcribe.js`. Os ficheiros continuam na pasta (`transcribe.js`, `vendor/abcjs-basic-min.js`, `vendor/fonts/`) e as transcrições guardadas ficam no browser, para o voltar a ligar mais tarde (em `index.html` há uma nota com o que repor; em `interface.js`, voltar a pôr a linha do Transcribe na lista `TOOLS`). O que está abaixo descreve a ferramenta como ficou.
+
+No telemóvel o Transcribe não aparece (escrever uma partitura pede um ecrã maior); as transcrições continuam a sincronizar e abrem no computador.
 
 Uma ferramenta para transcrever de ouvido: ouvir uma gravação, repetir e abrandar um trecho, e escrever as notas na pauta.
 
@@ -32,6 +36,8 @@ Uma ferramenta para transcrever de ouvido: ouvir uma gravação, repetir e abran
 - **Teclado, como no MuseScore:** **A–G** escrevem a nota no cursor azul (na oitava mais próxima da nota anterior, com a armação do tom); **Shift + letra** junta-a ao acorde; **3** semicolcheia, **4** colcheia, **5** semínima, **6** mínima, **7** semibreve, **.** pontuada, **0** pausa; **♯ ♭ ♮** na barra mudam só o acidente da nota selecionada (ou da acabada de escrever), que fica no mesmo lugar da pauta (dó♯, dó♭, dó♮); **·** pontua a próxima nota, ou acrescenta/tira o ponto de uma nota que se selecionou; **⌘↑/⌘↓** uma oitava; **⌘Z / ⌘⇧Z** desfazer e refazer; a barra de espaços toca e pára a gravação. Por baixo da partitura, uma linha diz o que está selecionado ou onde está o cursor.
 - **Escolher onde escrever:** clicar numa pausa (num compasso vazio, a pausa de compasso inteiro) põe o cursor no início dela e seleciona-a; o que se escrever a seguir entra ali. Clicar na pauta por cima ou por baixo de uma pausa escreve logo a nota nesse sítio do compasso; por cima ou por baixo de uma nota, junta a nota nova a esse acorde.
 - **Durações e ligaduras:** com uma pausa ou uma nota selecionada, escolher uma figura (botão ou teclas 3–7) muda a sua duração; uma pausa mais longa ocupa as notas seguintes do compasso. **Ligaduras:** o botão de ligadura ou a tecla **+** liga a nota selecionada (ou a acabada de escrever) à seguinte da mesma altura (se não houver, cria-a no cursor; outra vez, desliga); uma nota mais longa do que o resto do compasso continua no compasso seguinte, ligada. As notas ligadas tocam como uma só (Play e MIDI) e vão ligadas para o MusicXML. As pausas que a app põe nos espaços vazios seguem os tempos do compasso.
+- **Ligaduras de expressão:** com uma nota selecionada, **S** (ou o botão) liga-a à nota seguinte da mesma pauta; S na última nota da ligadura estica-a; S na primeira tira-a.
+- **Compassos:** em **Tempo · Time → Bar**: **Insert** (um compasso vazio antes do compasso da seleção ou do cursor), **Delete**, **Copy** e **Paste** (por cima); também **⌘C / ⌘V**.
 - **Cada nota fica na pauta onde foi escrita** (clicando numa pauta, ou na da nota anterior quando se escreve pelas letras): ao subir ou descer, usa linhas suplementares em vez de saltar para a outra clave. As notas tocadas no teclado MIDI vão para a pauta da sua altura (do dó central para cima, clave de sol).
 - **Corrigir:** tocar numa nota seleciona só essa (outra vez: o acorde inteiro); arrasta-se para cima ou para baixo, cada nota de um acorde à sua parte; ▲/▼ meio-tom, Delete, **+ Note**, Undo. As colcheias e semicolcheias de cada tempo aparecem ligadas por barras.
 - **Import MIDI:** para começar de uma transcrição feita noutro sítio (por exemplo no MuScriptor, gratuito em muscriptor.kyutai.org, ou no Songscription): escolhe-se o `.mid`, e com várias faixas escolhe-se a do piano.
@@ -105,4 +111,14 @@ No Safari sem uma extensão de MIDI, a app mostra um aviso discreto no Fake Book
 
 ## Instalar no iPhone e usar sem internet
 
+No telemóvel a app não faz zoom (nem com dois dedos, nem com toque duplo, nem ao tocar num campo de texto). O ícone da app é o mesmo do cabeçalho: a colcheia ♪, sobre o quadrado cor de tinta. Quem já tinha a app no ecrã principal deve removê-la e voltar a adicioná-la para ver o ícone novo (o iPhone guarda o ícone de quando a app foi adicionada).
+
+
 No Safari do iPhone ou do iPad: **Partilhar → Adicionar ao ecrã principal**. A app abre sem a barra do Safari e funciona sem rede (os sons e as bibliotecas ficam guardados quando são usados pela primeira vez; o modelo de piano do Transcribe também). Quando o site é atualizado, a versão nova chega sozinha na vez seguinte em que a app abre com rede. Ficheiros: `manifest.webmanifest`, `sw.js` e a pasta `icons/`.
+
+
+## Guardar os dados
+
+Em **History → Back up**: **Back up everything** descarrega um ficheiro com todos os dados da app neste aparelho (plano, histórico, músicas, transcrições sem as gravações; nunca a chave do GitHub), e **Restore from a backup…** repõe-no aqui ou noutro aparelho. No Safari, uma app que não está no ecrã principal pode perder os dados se não for aberta durante 7 dias: aparece um aviso quando não há sincronização ligada.
+
+Quem abre a app pela primeira vez vê uma página curta de boas-vindas, uma só vez.

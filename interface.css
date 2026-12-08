@@ -984,3 +984,27 @@ svg.alt-ico-whole path{fill:currentColor!important;stroke:none!important}
 #transcribePanel .tr-cursor{animation:none!important;box-shadow:none!important;opacity:1!important;background:#2a7de1;width:2px}
 #transcribePanel .tr-tempo{position:absolute;display:inline-flex;align-items:flex-end;gap:4px;font:700 15px/1 "Times New Roman",Georgia,serif;color:#000;pointer-events:none;z-index:2}
 #transcribePanel .tr-tempo svg{display:block}
+@media (max-width:700px){.alt-switch button[data-tool="transcribe"]{display:none!important}}
+/* History: back up */
+.alt-backup .alt-bk-warn{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fff4d6;color:#6b4e00;border:1px solid #f1d58a;font-size:.88rem;line-height:1.4}
+.alt-backup .alt-bk-load,.alt-backup .alt-bk-no{padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:600 .9rem var(--body);cursor:pointer}
+.alt-backup .alt-bk-ask{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.alt-backup .alt-bk-ask p{margin:0 0 8px}
+/* welcome, once */
+.pp-welcome{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(9,13,21,.55)}
+.pp-welcome-card{width:min(520px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:22px 22px 18px;border-radius:20px;background:var(--panel,#fff);color:var(--text,#111);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.pp-welcome-card h2{margin:0 0 6px;font-size:1.35rem}
+.pp-welcome-card p{margin:0 0 10px;color:var(--muted,#555)}
+.pp-welcome-card ul{margin:0 0 16px;padding-left:18px;display:grid;gap:7px;font-size:.93rem;line-height:1.4}
+.pp-welcome-go{width:100%}
+#transcribePanel .tr-barops{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#transcribePanel .tr-barops button{padding:6px 10px!important;font-size:.82rem!important}
+#transcribePanel .tr-slurbtn{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 8px!important}
+html.pp-phone .alt-switch button[data-tool="transcribe"]{display:none!important}
+/* no zoom on phones: double-tap doesn't zoom, and text fields are 16 px so iOS doesn't zoom in when one is tapped */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:700px),(pointer:coarse){input,select,textarea{font-size:16px!important}}
+.alt-logo svg{display:block}
+/* the tool switcher shares its width among the tools there are (4 now; 5 if Transcribe comes back) */
+@media (max-width:700px){.alt-shell .alt-switch{grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;width:100%!important}}
+html.pp-phone .alt-shell .alt-switch{grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;width:100%!important}

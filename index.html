@@ -2,21 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090d15">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#edf0f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#10141b" media="(prefers-color-scheme: dark)">
   <meta name="description" content="A personal timer for your daily piano practice plan.">
   
   
   <title>Practice</title>
   <meta name="app-version" content="2026-11-17-practice">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261208z">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=20261208z">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Practice">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="fake-book.css?v=20261208t">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="fake-book.css?v=20261208z">
   <style>
     :root{color-scheme:dark;--bg:#171a1f;--panel:#222730;--panel2:#292f39;--line:#39414d;--text:#f4f5f7;--muted:#aab2bf;--accent:#a8d5c2;--accentText:#10231c;--warn:#f2c879}
     *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -382,8 +383,8 @@ h1.brand-title:before{content:none!important;display:none!important}
 .apple-layout,.apple-layout>*,.apple-workspace,.apple-workspace>*,.panel{min-width:0}
 .piano-scroll{max-width:100%;overflow-x:auto}
 </style>
-<link rel="stylesheet" href="theme.css?v=20261208t">
-<link rel="stylesheet" href="interface.css?v=20261208t">
+<link rel="stylesheet" href="theme.css?v=20261208z">
+<link rel="stylesheet" href="interface.css?v=20261208z">
 </head>
 <body>
 <main>
@@ -463,8 +464,7 @@ h1.brand-title:before{content:none!important;display:none!important}
     <h2>Key Generator</h2>
     <button id="generateKey" class="key-empty" type="button" aria-label="Generate a key"><span class="starter-stack"><svg class="starter-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 31.6V10.5L39 6v22"/><path d="M19 15l20-4.5"/><ellipse cx="12.4" cy="34.1" rx="6.8" ry="4.3" transform="rotate(-18 12.4 34.1)"/><ellipse cx="32.4" cy="30.9" rx="6.8" ry="4.3" transform="rotate(-18 32.4 30.9)"/></svg><span class="starter-label">TAP TO GENERATE</span></span></button>
   </section>
-
-  <section class="panel" id="transcribePanel" aria-label="Transcribe — a piano recording to a score" hidden></section>
+  <!-- Transcribe: left out for now (transcribe.js stays in the folder; to bring it back, put back <section class="panel" id="transcribePanel"></section> and its script) -->
   <section class="panel" id="repertoirePanel" aria-label="Fake Book — chord charts and practice band" hidden>
     <div class="rep-header">
       <div><div class="rep-eyebrow">YOUR MUSIC BOOK</div><h2>Fake Book</h2><div class="muted">Chord charts &amp; backing band</div></div>
@@ -1166,7 +1166,6 @@ function finishEarQuestion(){
   const root=roots[Math.floor(Math.random()*roots.length)];
   earQuestion={root,target:root+semitones,interval:selected[1],direction};
   earTotal++;lastEarAnswer=null;earPhase="question";clearEarTarget();
-  if(window.ppHistoryCount)window.ppHistoryCount("Ear Training intervals");   // counted in History
   $("earScore").textContent=String(earTotal);
   $("earRoot").classList.remove("revealed");
   $("earRoot").textContent=noteName(root);
@@ -1247,15 +1246,19 @@ render();
  new MutationObserver(dotStatus).observe(state,{childList:true,subtree:true});
 })();
 </script>
-<script src="import-songs.js?v=20261208t" defer></script>
-<script src="pdf-import.js?v=20261208t" defer></script>
-  <script src="transcribe.js?v=20261208t" defer></script>
-<script src="fake-book.js?v=20261208t" defer></script>
+<script src="import-songs.js?v=20261208z" defer></script>
+<script src="pdf-import.js?v=20261208z" defer></script>
+<script src="fake-book.js?v=20261208z" defer></script>
 <script>window.addEventListener("load",()=>{if(window.ppPiano)window.ppPiano.load().catch(()=>{});setTimeout(()=>{if(typeof centreEarKey==="function")centreEarKey(60,false)},300)});</script>
-<script src="interface.js?v=20261208t"></script>
+<script src="interface.js?v=20261208z"></script>
 <script>
 // works offline and updates itself (only on the published site: https, or localhost when testing)
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!window.__noSW)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+</script>
+<script>
+// no pinch zoom on phones (iOS Safari ignores user-scalable=no, so the gesture itself is stopped)
+for(const ev of ["gesturestart","gesturechange","gestureend"])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 </script>
 </body>
 </html>

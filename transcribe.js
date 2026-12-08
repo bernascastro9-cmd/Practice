@@ -10,8 +10,6 @@
 const panel=document.getElementById('transcribePanel');if(!panel)return;
 const V='vendor/';
 const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load '+src));document.head.append(s)});
-let libs=null;
-const loadLibs=()=>libs||(libs=(async()=>{if(!window.BasicPitchLib)await loadScript(V+'basic-pitch.bundle.js');if(!window.ABCJS)await loadScript(V+'abcjs-basic-min.js')})().catch(e=>{libs=null;throw e}));
 
 panel.innerHTML=`
  <div class="tr-head"><h2>Transcribe</h2><p class="tr-sub">Listen to a recording and write it down: loop a passage, slow it down, and put the notes on the staff by clicking or by playing them.</p></div>
@@ -53,6 +51,7 @@ panel.innerHTML=`
      <label class="tr-f" hidden>Start at <span class="tr-in"><input type="number" id="trStart0" min="0" step="0.1" value="0"> s</span><small id="trStartHint"></small></label>
      <label class="tr-f">Key <select id="trKey"><option value="C">C major</option><option value="G">G major</option><option value="D">D major</option><option value="A">A major</option><option value="E">E major</option><option value="B">B major</option><option value="F#">F# major</option><option value="F">F major</option><option value="Bb">Bb major</option><option value="Eb">Eb major</option><option value="Ab">Ab major</option><option value="Db">Db major</option><option value="Gb">Gb major</option><option value="Am">A minor</option><option value="Em">E minor</option><option value="Bm">B minor</option><option value="F#m">F# minor</option><option value="C#m">C# minor</option><option value="G#m">G# minor</option><option value="Dm">D minor</option><option value="Gm">G minor</option><option value="Cm">C minor</option><option value="Fm">F minor</option><option value="Bbm">Bb minor</option><option value="Ebm">Eb minor</option></select></label>
      <label class="tr-f">Time <select id="trMeter"><option value="4/4">4/4</option><option value="3/4">3/4</option><option value="2/4">2/4</option><option value="6/8">6/8</option></select></label>
+     <div class="tr-barops"><span class="tr-lab">Bar</span><button type="button" class="secondary" data-bar="insert" title="An empty bar before this one">Insert</button><button type="button" class="secondary" data-bar="delete">Delete</button><button type="button" class="secondary" data-bar="copy" title="⌘C">Copy</button><button type="button" class="secondary" data-bar="paste" title="⌘V — over this bar">Paste</button></div>
      <button type="button" class="tr-link" id="trNewSheet">New sheet…</button></div>
    </details>
   </div>
@@ -62,6 +61,7 @@ panel.innerHTML=`
    <span class="tr-accs" role="group" aria-label="Accidental"><button type="button" class="tr-tog" data-acc="1" title="Sharp (↑ also raises a half step)" aria-label="Sharp"><svg viewBox="-30 -364 304 727" height="22" aria-hidden="true" focusable="false"><path transform="scale(1,-1)" fill="currentColor" d="M78 74 167 92V-73L78 -92ZM233 105C239 106 244 113 244 119V178C244 186 238 192 230 192H228L195 185V334H167V179L78 161V302H50V155L11 147C5 146 0 139 0 133V75C0 67 6 61 14 61H17L50 68V-97L11 -105C5 -106 0 -113 0 -119V-177C0 -185 6 -191 14 -191H17L50 -184V-333H78V-178L167 -160V-301H195V-154L233 -147C239 -146 244 -139 244 -133V-74C244 -66 238 -60 230 -60H228L195 -67V98Z"/></svg></button><button type="button" class="tr-tog" data-acc="-1" title="Flat" aria-label="Flat"><svg viewBox="-30 -483 263 689" height="22" aria-hidden="true" focusable="false"><path transform="scale(1,-1)" fill="currentColor" d="M132 40C132 -39 91 -81 33 -127L36 68C38 77 53 106 93 106C129 106 132 72 132 51ZM120 155C70 155 41 124 36 118L40 439C40 447 34 453 26 453H14C6 453 0 447 0 439L5 -162C5 -170 11 -176 19 -176C21 -176 25 -175 27 -174C113 -131 203 -49 203 54C203 106 179 155 120 155Z"/></svg></button><button type="button" class="tr-tog" data-acc="0" title="Natural" aria-label="Natural"><svg viewBox="-30 -355 231 708" height="22" aria-hidden="true" focusable="false"><path transform="scale(1,-1)" fill="currentColor" d="M28 -97V67L144 100V-65ZM166 183C164 185 161 186 158 186C157 186 155 185 154 185L28 150V325H0V-170C0 -178 6 -183 14 -183H18L144 -148V-323H171V172C171 176 169 181 166 183Z"/></svg></button></span>
    <button type="button" class="secondary tr-restbtn" id="trRest" title="Rest (0)"><svg viewBox="-30 -431 295 792" height="22" aria-hidden="true" focusable="false"><path transform="scale(1,-1)" fill="currentColor" d="M230 -166C229 -165 227 -163 224 -159L109 -17C108 -16 107 -13 107 -11C107 -8 108 -4 109 -2L211 152C212 154 213 157 213 159V168C213 171 212 174 210 176L48 395C48 395 44 401 38 401C35 401 33 400 30 398C26 395 25 391 25 388C25 382 28 377 28 377L104 273C106 270 107 266 107 261C107 257 106 252 104 249L3 95C2 93 1 89 1 87V78C1 75 2 72 4 70L116 -69C112 -68 103 -66 91 -66C40 -66 0 -108 0 -159C0 -173 3 -187 11 -198C32 -230 107 -325 107 -325C107 -325 112 -331 119 -331C121 -331 123 -331 125 -329C130 -325 132 -321 132 -317C132 -313 130 -310 129 -308C126 -303 94 -245 94 -245C94 -245 87 -231 87 -213C87 -181 111 -155 143 -155C156 -155 167 -159 175 -164L214 -189C214 -189 218 -191 222 -191C226 -191 229 -190 232 -186C234 -182 235 -180 235 -177C235 -174 234 -172 232 -169Z"/></svg><span>Rest</span></button>
    <button type="button" class="tr-tog" id="trChord" aria-pressed="false" title="Add to the previous chord (or Shift + letter)">Chord</button>
+   <button type="button" class="tr-tog tr-slurbtn" id="trSlur" title="Slur to the next note (S)" aria-label="Slur"><svg viewBox="0 0 40 20" width="30" height="15" aria-hidden="true"><path d="M3 14 Q20 -2 37 14 Q20 5 3 14Z" fill="currentColor"/></svg></button>
    <button type="button" class="tr-tog tr-tiebtn" id="trTie" title="Tie to the next note of the same pitch (+)" aria-label="Tie"><svg viewBox="0 0 40 20" width="30" height="15" aria-hidden="true"><path d="M3 6 Q20 22 37 6 Q20 15 3 6Z" fill="currentColor"/></svg></button>
    <button type="button" class="tr-tog" id="trKbBtn" aria-pressed="false">Keyboard</button>
    <span class="tr-cur"><button type="button" class="tr-link" id="trCurL" aria-label="Cursor back">◀</button><span id="trCurTxt">Next: bar 1, beat 1</span><button type="button" class="tr-link" id="trCurR" aria-label="Cursor forward">▶</button></span>
@@ -114,137 +114,7 @@ async function readFile(f){
  loadAudio(f);
 }
 // the model choice (remembered)
-let engineNote='';
-function setEngine(e,quiet){engine=e;try{if(!quiet)localStorage.setItem('pp-tr-engine',e)}catch(_){}for(const b of document.querySelectorAll('.tr-engine button')){const on=b.dataset.e===e;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on))}const c=$('trCredit');if(c)c.hidden=e!=='piano'}
-if(window.__trNoPiano){const pb=document.querySelector('.tr-engine [data-e="piano"]');if(pb){pb.disabled=true;pb.title='The piano model works on the published app (GitHub site)'}engine='fast'}
-setEngine(engine,true);
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.tr-engine button');if(!b||b.disabled||b.dataset.e===engine)return;setEngine(b.dataset.e);if(audio){$('trGo').disabled=false;$('trGo').click()}});
-// a page can offer an example recording (the preview does)
-if(window.__trExample){const x=document.createElement('button');x.type='button';x.className='tr-link';x.textContent='Try the example';$('trUnder').append(x);
- x.addEventListener('click',()=>{try{const ex=window.__trExample,m=/^data:([^;]+);base64,(.*)$/.exec(ex.url);let b;   // decoded here: published pages don't allow fetching it
-  if(m){const s=atob(m[2]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);b=new Blob([u],{type:m[1]})}
-  readFile(b?new File([b],ex.name,{type:b.type}):null)}catch(e){status('Could not load the example.')}})}
-// ===== Piano model: Kong et al. (ByteDance), "High-resolution piano transcription with pedals by regressing onset and offset
-// times" (2021), weights CC BY 4.0 — ONNX conversion of the note model, run with ONNX Runtime Web (MIT) =====
-// two ONNX conversions of the same Kong note model: first the one its makers run in the browser with ONNX Runtime Web
-// (musicnote.app: the model plus its weights in a separate file), then the Pianino one (a single file)
-const HF='https://huggingface.co/';
-const KONG_SOURCES=window.__kongSources||(window.__kongModelURL?[{name:'test',model:window.__kongModelURL}]:[
- {name:'musicnote',model:HF+'baroned/musicnote-ondevice-models/resolve/main/piano_kong.onnx',data:HF+'baroned/musicnote-ondevice-models/resolve/main/piano_kong.onnx.data',dataPath:'piano_kong.onnx.data'},
- {name:'pianino',model:HF+'Clement11800/pianino-model/resolve/main/piano-notes-v1.onnx'}]);
-const KONG_URL=KONG_SOURCES[0].model;
-const SEG=160000,HOP=80000;   // 10 s at 16 kHz, half-overlapping, as the authors do
-// Kong et al. post-processing, ported line by line from piano_transcription_inference (utilities.py, piano_vad.py)
-function binarize(reg,frames,K,thr,nb){const bin=new Uint8Array(frames*K),sh=new Float32Array(frames*K);
- for(let k=0;k<K;k++)for(let n=nb;n<frames-nb;n++){const x=i=>reg[i*K+k];if(!(x(n)>thr))continue;let mono=true;
-  for(let i=0;i<nb;i++){if(x(n-i)<x(n-i-1))mono=false;if(x(n+i)<x(n+i+1))mono=false}
-  if(!mono)continue;bin[n*K+k]=1;sh[n*K+k]=x(n-1)>x(n+1)?(x(n+1)-x(n-1))/(x(n)-x(n+1))/2:(x(n+1)-x(n-1))/(x(n)-x(n-1))/2}
- return [bin,sh]}
-function detect(frame,onB,onS,offB,offS,vel,frames,K,k,fthr){const out=[];let bgn=null,fd=null,oo=null;
- for(let i=0;i<frames;i++){
-  if(onB[i*K+k]===1){if(bgn!==null&&bgn!==0){const fin=Math.max(i-1,0);out.push([bgn,fin,onS[bgn*K+k],0,vel[bgn*K+k]]);fd=null;oo=null}bgn=i}
-  if(bgn!==null&&bgn!==0&&i>bgn){
-   if(frame[i*K+k]<=fthr&&fd===null)fd=i;
-   if(offB[i*K+k]===1&&oo===null)oo=i;
-   if(fd!==null){const fin=(oo!==null&&oo-bgn>fd-oo)?oo:fd;out.push([bgn,fin,onS[bgn*K+k],offS[fin*K+k],vel[bgn*K+k]]);bgn=null;fd=null;oo=null}
-   if(bgn!==null&&(i-bgn>=600||i===frames-1)){const fin=i;out.push([bgn,fin,onS[bgn*K+k],offS[fin*K+k],vel[bgn*K+k]]);bgn=null;fd=null;oo=null}}}
- return out}
-function decode(o,frames,K=88,fps=100,begin=21,on=.3,off=.3,fthr=.1){
- const [onB,onS]=binarize(o.onset,frames,K,on,2),[offB,offS]=binarize(o.offset,frames,K,off,4);const notes=[];
- for(let k=0;k<K;k++)for(const t of detect(o.frame,onB,onS,offB,offS,o.velocity,frames,K,k,fthr))notes.push({pitchMidi:k+begin,startTimeSeconds:(t[0]+t[2])/fps,durationSeconds:Math.max(.01,(t[1]+t[3])/fps-(t[0]+t[2])/fps),amplitude:t[4]});
- return notes.sort((a,b)=>a.startTimeSeconds-b.startTimeSeconds||a.pitchMidi-b.pitchMidi)}
-
-
-async function kongModelBytes(onProg,url=KONG_URL){
- let cache=null;try{cache=await caches.open('pp-models-v1');const hit=await cache.match(url);if(hit)return new Uint8Array(await hit.arrayBuffer())}catch(e){}
- const r=await fetch(url);if(!r.ok)throw new Error('the piano model could not be downloaded ('+r.status+')');
- const total=Number(r.headers.get('content-length'))||98689388;const rd=r.body&&r.body.getReader?r.body.getReader():null;let got=0;const parts=[];
- if(rd){for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onProg(Math.min(1,got/total))}}else parts.push(new Uint8Array(await r.arrayBuffer()));
- const buf=new Uint8Array(parts.reduce((a,b)=>a+b.length,0));let o=0;for(const p of parts){buf.set(p,o);o+=p.length}
- try{if(cache)await cache.put(url,new Response(buf,{headers:{'content-type':'application/octet-stream'}}))}catch(e){}
- return buf;
-}
-let kongSession=null;
-async function kongNotes(){
- if(!window.ort){await loadScript(V+'onnx/ort.wasm.min.js')}
- const ort=window.ort;ort.env.wasm.wasmPaths=new URL(V+'onnx/',location.href).href;ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||2):1;
- if(!kongSession){
-  // each conversion in turn (download once, cached), then start it; starting shows the seconds, offers the fast model, gives up after 90 s
-  let secs=0,phase='',skip=null;const skipped=new Promise(res=>{skip=res});
-  const sk=document.createElement('button');sk.type='button';sk.className='tr-link';sk.textContent='Use the fast model';sk.addEventListener('click',()=>skip('you chose the fast model'));$('trUnder').append(sk);
-  const tick=setInterval(()=>{if(phase!=='start')return;secs++;status('Starting the piano model… '+secs+' s');if(secs>=90)skip('it took more than 90 seconds to start on this device')},1000);
-  const dl=p=>{prog(p*.5);status('Downloading the piano model… '+Math.round(p*100)+'%')};
-  const tryAll=async()=>{let last=null;
-   for(const src of KONG_SOURCES){
-    try{phase='dl';status('Downloading the piano model (about 99 MB, only the first time)…');prog(0);
-     const model=await kongModelBytes(dl,src.model),data=src.data?await kongModelBytes(dl,src.data):null;
-     const ext=data?{externalData:[{path:src.dataPath,data}]}:{};
-     phase='start';secs=0;status('Starting the piano model…');
-     try{return await ort.InferenceSession.create(model,{executionProviders:['wasm'],graphOptimizationLevel:'all',...ext})}
-     catch(e1){status('Starting the piano model (saving memory)…');return await ort.InferenceSession.create(model,{executionProviders:['wasm'],graphOptimizationLevel:'disabled',enableCpuMemArena:false,enableMemPattern:false,...ext})}
-    }catch(e){last=e}   // on to the next conversion
-   }
-   const m=String(last&&last.message||last);throw new Error(/^\d+$/.test(m.trim())?'it could not start in this browser (engine error '+m.trim()+')':m)};
-  try{kongSession=await Promise.race([tryAll(),skipped.then(why=>{throw new Error(why)})])}
-  finally{clearInterval(tick);sk.remove()}}
- const s=kongSession,inName=s.inputNames[0],outs=s.outputNames;
- const pick=(word,i)=>outs.find(n=>n.toLowerCase().includes(word)&&!n.toLowerCase().includes('pedal'))||outs[i];
- const names={onset:pick('onset',0),offset:pick('offset',1),frame:pick('frame',2),velocity:pick('velocity',3)};
- // audio at 16 kHz, padded to whole segments
- const x=audio16,len=Math.max(SEG,Math.ceil(x.length/SEG)*SEG),pad=new Float32Array(len);pad.set(x);
- const starts=[];for(let p=0;p+SEG<=len;p+=HOP)starts.push(p);
- const segs=[];
- for(let i=0;i<starts.length;i++){status('Listening for notes… '+Math.round(i/starts.length*100)+'%');prog(.5+.5*i/starts.length);
-  let r;try{r=await s.run({[inName]:new ort.Tensor('float32',pad.subarray(starts[i],starts[i]+SEG),[1,SEG])})}catch(e){const m=String(e&&e.message||e);throw new Error(/^\d+$/.test(m.trim())?'this device ran out of memory for it — try it on a computer':m)}
-  segs.push({onset:r[names.onset].data,offset:r[names.offset].data,frame:r[names.frame].data,velocity:r[names.velocity].data})}
- // stitch the segments back together: drop each one's extra last frame, keep the middle half (the first and last keep their outer quarter)
- const K=88,F=segs[0].frame.length/K,keep=[];
- if(segs.length===1)keep.push([0,0,F]);else{const L=F-1,q=Math.round(L*.25),h=Math.round(L*.75);segs.forEach((_,i)=>keep.push([i,i===0?0:q,i===segs.length-1?L:h]))}
- const total=keep.reduce((a,[,b,e])=>a+e-b,0),o={onset:new Float32Array(total*K),offset:new Float32Array(total*K),frame:new Float32Array(total*K),velocity:new Float32Array(total*K)};
- let at=0;for(const [i,b,e] of keep){for(const key of ['onset','offset','frame','velocity'])o[key].set(segs[i][key].subarray(b*K,e*K),at*K);at+=e-b}
- return decode(o,total);
-}
-// sensitivity: thresholds for a note start and a sounding note, and how strict the overtone filter is
-const SENS=[{on:.8,fr:.45,h:.75},{on:.75,fr:.4,h:.7},{on:.7,fr:.3,h:.6},{on:.6,fr:.28,h:.5},{on:.5,fr:.25,h:0}];
-$('trGo').addEventListener('click',async()=>{
- if(!audio)return;$('trGo').disabled=true;
- try{
-  status('Getting ready (the first time downloads about 3 MB)…');prog(0);await loadLibs();
-  const L=window.BasicPitchLib;
-  if(engine==='midi'){prog(null);status('');render();return}
-  if(engine==='piano'&&!kong){try{kong=await kongNotes()}catch(err){kong=null;engineNote='The piano model could not run, so the fast one was used. Reason: '+(err&&err.message||err);try{console.error('Piano model:',err)}catch(_){}setEngine('fast',true)}}
-  if(engine==='fast'&&!notesRaw){status('Listening for notes…');
-      const bp=new L.BasicPitch(window.__bpModel||V+'basic-pitch-model/model.json');const frames=[],onsets=[],contours=[];   // a page may hand over the model already loaded
-   await bp.evaluateModel(audio,(f,o,c)=>{frames.push(...f);onsets.push(...o);contours.push(...c)},p=>{prog(p);status('Listening for notes… '+Math.round(p*100)+'%')});
-   notesRaw={frames,onsets,contours}}
-  prog(null);status('');render();
-  // say which model wrote the score; if the piano model failed, keep its reason in plain view
-  const w=$('trWarn');if(engineNote){w.textContent=engineNote;w.hidden=false;engineNote=''}else w.hidden=true;
- }catch(err){prog(null);const m=String(err&&err.message||err);status(/Could not load vendor\//.test(m)?'Transcribe needs the published app (the GitHub site): the transcription model isn’t available here.':'Could not transcribe: '+m)}
- finally{$('trGo').disabled=!audio}
-});
-$('trMeter').addEventListener('change',()=>sheetSettings('meter'));
-$('trBpm').addEventListener('change',()=>sheetSettings('bpm'));
-$('trKey').addEventListener('change',()=>sheetSettings('key'));
-
-function pickNotes(){
- if(engine==='midi'&&midiNotes)return midiNotes;   // notes from an imported MIDI file, as they are
- if(engine==='piano'&&kong)return kong.filter(n=>n.pitchMidi>=21&&n.pitchMidi<=108);   // the piano model's own notes, as its authors decode them
- const L=window.BasicPitchLib,S=SENS[2];   // the setting that found every note with the fewest extra ones in testing
- let ns=L.noteFramesToTime(L.addPitchBendsToNoteEvents(notesRaw.contours,L.outputToNotesPoly(notesRaw.frames,notesRaw.onsets,S.on,S.fr,8,true,null,null,true)));
- // a note keeps going while the model still hears it a little (its frame value stays above 0.2): long notes then last as long as
- // they really do (tested: 84% → 98% of the true length, no extra notes)
- {const FPx=22050/256;ns=ns.map(n=>{const k=n.pitchMidi-21;let f=Math.round((n.startTimeSeconds+n.durationSeconds)*FPx);while(f<notesRaw.frames.length&&notesRaw.frames[f][k]>.2)f++;return {...n,durationSeconds:Math.max(n.durationSeconds,f/FPx-n.startTimeSeconds)}})}
- if(S.h)ns=ns.filter(n=>!ns.some(m=>m!==n&&[12,19,24].includes(n.pitchMidi-m.pitchMidi)&&Math.abs(m.startTimeSeconds-n.startTimeSeconds)<.08&&n.amplitude<m.amplitude*S.h));
- // a note that is the same pitch as one struck less than 0.8 s before, without a clear new attack (the model's own onset
- // strength), is that note still ringing, not a new one
- const FPS=22050/256,attack=n=>{const f=Math.round(n.startTimeSeconds*FPS),k=n.pitchMidi-21;let m=0;for(let d=-2;d<=2;d++){const row=notesRaw.onsets[f+d];if(row&&row[k]>m)m=row[k]}return m};
- ns=ns.map(n=>({...n})).sort((a,b)=>a.startTimeSeconds-b.startTimeSeconds);const kept=[];
- for(const n of ns){let prev=null;for(let i=kept.length-1;i>=0;i--){const m=kept[i];if(n.startTimeSeconds-m.startTimeSeconds>=.8)break;if(m.pitchMidi===n.pitchMidi&&n.startTimeSeconds>m.startTimeSeconds+.03){prev=m;break}}
-  if(prev&&attack(n)<.75)prev.durationSeconds=Math.max(prev.durationSeconds,n.startTimeSeconds+n.durationSeconds-prev.startTimeSeconds);else kept.push(n)}
- ns=kept;
- return kept.filter(n=>n.pitchMidi>=21&&n.pitchMidi<=108).sort((a,b)=>a.startTimeSeconds-b.startTimeSeconds||a.pitchMidi-b.pitchMidi);
-}
+function pickNotes(){return engine==='midi'&&midiNotes?midiNotes:[]}   // an imported MIDI file's notes, as they are
 // a tempo from the gaps between note starts (the most common gap, folded into 60–180 bpm)
 function guessTempo(ns){
  const starts=[];for(const n of ns)if(!starts.length||n.startTimeSeconds-starts[starts.length-1]>.06)starts.push(n.startTimeSeconds);
@@ -322,7 +192,7 @@ function render(){
  last={t0,secU,unitsBar,bars,ev,key,meter,bpm,upq};undo=[];sel=null;
  stopPlay();if(P.on)endTurn(false);draw();setupPractice();$('trResult').hidden=false;showScore(scoreShown);saveCurrent();
  $('trStart0').value=(engine==='midi'&&!startTouched?0:pianoStart).toFixed(1);$('trStartHint').textContent=engine==='midi'?'':pianoStart>0&&!startTouched?'piano detected here; earlier sounds are left out':startTouched?'set by you':'';
- status((engine==='piano'&&kong?'Piano model':'Fast model')+' · '+(pianoStart>0&&engine!=='midi'?'from '+pianoStart.toFixed(1)+' s · ':'')+ns.length+' notes · '+bars+' bars · '+key.abc.replace('m',' minor').replace(/^([A-G][b#]?)$/,'$1 major'));showSheetKey();
+ status('MIDI file · '+ns.length+' notes · '+bars+' bars · '+key.abc.replace('m',' minor').replace(/^([A-G][b#]?)$/,'$1 major'));showSheetKey();
 }
 // ===== Drawing the score from a list of notes (the whole piece, or some bars) =====
 const staffOf=e=>e.st||(e.p>=60?'RH':'LH');
@@ -331,8 +201,8 @@ const tiedOn=(e,ev)=>!!e.tie&&ev.some(n=>n!==e&&n.p===e.p&&staffOf(n)===staffOf(
 const tiedFrom=(e,ev)=>ev.some(n=>n!==e&&n.tie&&n.p===e.p&&staffOf(n)===staffOf(e)&&n.s+n.d===e.s);
 // a tied chain as one long note, for playing and for MIDI
 function soundingNotes(ev){const out=[];for(const e of ev){if(tiedFrom(e,ev))continue;let d=e.d,cur=e;for(let k=0;k<64&&tiedOn(cur,ev);k++){const nx=ev.find(n=>n!==cur&&n.p===cur.p&&staffOf(n)===staffOf(cur)&&n.s===cur.s+cur.d);d+=nx.d;cur=nx}out.push({...e,d})}return out}
-const snapNow=()=>{const s=last.ev.map(e=>({...e}));s.rests=(last.rests||[]).map(r=>({...r}));return s};
-const restoreSnap=s=>{last.ev=s;last.rests=s.rests||[]};   // a note stays on the staff it was written on (ledger lines beyond it)
+const snapNow=()=>{const s=last.ev.map(e=>({...e}));s.rests=(last.rests||[]).map(r=>({...r}));s.slurs=(last.slurs||[]).map(r=>({...r}));return s};
+const restoreSnap=s=>{last.ev=s;last.rests=s.rests||[];last.slurs=s.slurs||[]};   // a note stays on the staff it was written on (ledger lines beyond it)
 let undo=[],redo=[],sel=null,marks=[],scoreShown=true,dragFrom=null;
 // a note's place on the staff (letter steps from C0), and a move of k staff places within the key
 const diat=m=>{const [L]=(last.key.flats?LETTERS_F:LETTERS_S)[m%12];return (Math.floor(m/12)-1)*7+'CDEFGAB'.indexOf(L)};
@@ -356,9 +226,10 @@ function draw(o={}){
     const group=inBar.filter(e=>e.s===s).sort((x,y)=>x.p-y.p);const next=i+1<starts.length?starts[i+1]:(b+1)*unitsBar;
     const len=Math.max(1,Math.min(next-s,Math.max(...group.map(e=>e.d))));
     const ps=group.map(e=>abcPitch(e.p,key,state,e.sp));const head=ps.length>1?'['+ps.join('')+']':ps[0];
-    gap(s);const at=out.length+bar.length;let x=s;const parts=splitLen(len,upq);
+    const sl=rest==='z'?(L.slurs||[]).filter(q=>q.st===hand):[];gap(s);if(sl.some(q=>q.a===s))bar+='(';const at=out.length+bar.length;let x=s;const parts=splitLen(len,upq);
     const ties=group.map(e=>tiedOn(e,L.ev)),anyTie=ties.some(Boolean),lastHead=!anyTie?head:ps.length>1?'['+ps.map((q,k)=>q+(ties[k]?'-':'')).join('')+']':head;
     parts.forEach((l,k)=>{if(k)gap(x);const isLast=k===parts.length-1;bar+=(isLast?lastHead:head)+(l===1?'':l)+(!isLast?'-':anyTie&&ps.length===1?'-':'');x+=l});
+    if(sl.some(q=>q.b===s))bar+=')';
     // a long note (a quarter or more) ends the beam group
     if(len>=beatU)sp();mk.push({a:at,b:at+head.length+2,events:group});pos=s+len});
    const endB=(b+1)*unitsBar;if(pos<endB)rests(endB-pos,pos);
@@ -606,7 +477,7 @@ function saveCurrent(){
  if(!last)return;const l=tlist(),now=Date.now(),isNew=!curId;if(isNew)curId='t'+now.toString(36)+Math.random().toString(36).slice(2,6);
  const old=l.find(x=>x.id===curId);
  const rec={id:curId,title:(old&&old.title)||fileName||'Transcription',created:(old&&old.created)||now,updated:now,
-  meta:{t0:last.t0,secU:last.secU,unitsBar:last.unitsBar,bars:last.bars,meter:last.meter,bpm:last.bpm,upq:last.upq,key:last.key},rests:(last.rests||[]).map(r=>[r.s,r.d,r.bar,r.st]),ev:last.ev.map(e=>e.st||e.sp||e.tie?[e.p,e.s,e.d,e.bar,+((e.v||.6).toFixed(2)),e.st||'',e.sp||'',e.tie?1:0]:[e.p,e.s,e.d,e.bar,+((e.v||.6).toFixed(2))])};
+  meta:{t0:last.t0,secU:last.secU,unitsBar:last.unitsBar,bars:last.bars,meter:last.meter,bpm:last.bpm,upq:last.upq,key:last.key},rests:(last.rests||[]).map(r=>[r.s,r.d,r.bar,r.st]),slurs:(last.slurs||[]).map(r=>[r.a,r.b,r.st]),ev:last.ev.map(e=>e.st||e.sp||e.tie?[e.p,e.s,e.d,e.bar,+((e.v||.6).toFixed(2)),e.st||'',e.sp||'',e.tie?1:0]:[e.p,e.s,e.d,e.bar,+((e.v||.6).toFixed(2))])};
  const i=l.findIndex(x=>x.id===curId);if(i>=0)l[i]=rec;else l.unshift(rec);tput(l.slice(0,200));
  if(isNew&&fileBlob){const b=fileBlob,id=curId;idbDo('readwrite',st=>st.put(b,id))}
  drawSaved();
@@ -617,7 +488,7 @@ async function openSaved(id){
  const rec=tlist().find(x=>x.id===id);if(!rec)return;stopPlay();if(P.on)endTurn(false);
  if(!window.ABCJS){status('Opening…');try{await loadScript(V+'abcjs-basic-min.js')}catch(e){status('The score library could not be loaded. Check the connection and try again.');return}}
  curId=id;fileName=rec.title;kong=null;notesRaw=null;audio=null;fileBlob=null;undo=[];sel=null;
- last={...rec.meta,ev:rec.ev.map(([p,s,d,bar,v,st,sp,tie])=>{const e={p,s,d,bar,v};if(st)e.st=st;if(sp)e.sp=sp;if(tie)e.tie=true;return e}),rests:(rec.rests||[]).map(([s,d,bar,st])=>({s,d,bar,st}))};
+ last={...rec.meta,ev:rec.ev.map(([p,s,d,bar,v,st,sp,tie])=>{const e={p,s,d,bar,v};if(st)e.st=st;if(sp)e.sp=sp;if(tie)e.tie=true;return e}),rests:(rec.rests||[]).map(([s,d,bar,st])=>({s,d,bar,st})),slurs:(rec.slurs||[]).map(([a,b,st])=>({a,b,st}))};
  if(fileURL){URL.revokeObjectURL(fileURL);fileURL=null}
  const blob=await idbDo('readonly',st=>st.get(id));if(blob){loadAudio(blob,false,rec.title)}else{PL.el&&PL.el.pause();$('trWaveBox').hidden=true;$('trPCtl').hidden=true}
  ENT.cursor=Math.max(0,...last.ev.map(e=>e.s+e.d),0);ENT.lastS=null;$('trNew').hidden=true;
@@ -766,22 +637,11 @@ function useTracks(){const ids=new Set([...$('trTracks').querySelectorAll('input
  status('MIDI file · '+midiNotes.length+' notes · '+last.bars+' bars · '+last.key.abc.replace('m',' minor').replace(/^([A-G][b#]?)$/,'$1 major'))}
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='trAddAudio'){const i=document.createElement('input');i.type='file';i.accept='audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac';
  i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;if(fileURL)URL.revokeObjectURL(fileURL);fileURL=URL.createObjectURL(f);fileBlob=f;$('trListen').disabled=false;if(curId)idbDo('readwrite',st=>st.put(f,curId));e.target.textContent='Recording added: '+f.name};i.click()}});
-// ===== Where the piano starts: the first moment the next 2 s are loud, with bass and made of notes (speech or a noisy intro before it is left out) =====
-function detectPianoStart(x,sr){if(!x||!x.length)return 0;
- const n=1024,hop=Math.round(sr*.1),win=new Float32Array(n).map((_,i)=>.5-.5*Math.cos(2*Math.PI*i/(n-1))),fr=[];
- const re=new Float32Array(n),im=new Float32Array(n);let prevL=null;
- for(let s=0;s+n<=x.length;s+=hop){let e=0;for(let i=0;i<n;i++){re[i]=x[s+i]*win[i];im[i]=0;e+=x[s+i]*x[s+i]}
-  for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){let q=re[i];re[i]=re[j];re[j]=q;q=im[i];im[i]=im[j];im[j]=q}}
-  for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len;for(let i=0;i<n;i+=len)for(let k=0;k<len/2;k++){const wr=Math.cos(a*k),wi=Math.sin(a*k),p2=i+k+len/2,xr=re[p2]*wr-im[p2]*wi,xi=re[p2]*wi+im[p2]*wr;re[p2]=re[i+k]-xr;im[p2]=im[i+k]-xi;re[i+k]+=xr;im[i+k]+=xi}}
-  let tot=0,low=0;const lim=Math.round(250/sr*n),L=new Float32Array(255);for(let k=1;k<n/2;k++){const m=re[k]*re[k]+im[k]*im[k];tot+=m;if(k<=lim)low+=m;if(k<256)L[k-1]=Math.log(m+1e-10)}
-  let st=0;if(prevL){let ma=0,mb=0;for(let k=0;k<255;k++){ma+=L[k];mb+=prevL[k]}ma/=255;mb/=255;let sab=0,saa=0,sbb=0;for(let k=0;k<255;k++){const a=L[k]-ma,b=prevL[k]-mb;sab+=a*b;saa+=a*a;sbb+=b*b}st=sab/Math.sqrt(saa*sbb+1e-12)}prevL=L;
-  fr.push({db:10*Math.log10(e/n+1e-12),low:low/(tot+1e-12),st})}
- if(!fr.length)return 0;const top=[...fr].map(f=>f.db).sort((a,b)=>b-a)[Math.floor(fr.length*.05)]||0;
- // piano rings on: its spectrum stays steady from one tenth of a second to the next (measured: 65–100% of any 2 s with piano);
- // speech keeps changing (at most 10% of any 2 s). The piano starts in the first 2 s that are steady at least half the time.
- const on=fr.map(f=>f.db>top-45&&f.st>.72);const need=20;
- for(let i=0;i+need<=on.length;i++){let c=0;for(let k=i;k<i+need;k++)if(on[k])c++;if(c>=need*.5){let j=i;while(!on[j])j++;const t0=j*hop/sr-.35;return t0<.6?0:t0}}
- return 0}
+// a page can offer an example recording (the preview does)
+if(window.__trExample){const x=document.createElement('button');x.type='button';x.className='tr-link';x.textContent='Try the example';$('trUnder').append(x);
+ x.addEventListener('click',()=>{try{const ex=window.__trExample,m=/^data:([^;]+);base64,(.*)$/.exec(ex.url);let b;   // decoded here: published pages don't allow fetching it
+  if(m){const s=atob(m[2]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);b=new Blob([u],{type:m[1]})}
+  readFile(b?new File([b],ex.name,{type:b.type}):null)}catch(e){status('Could not load the example.')}})}
 // ===== The player: a recording to listen to, a passage to loop, slower without changing the pitch =====
 const PL_PLAY='<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 3.2v13.6c0 .7.8 1.1 1.4.7l10.2-6.8c.5-.3.5-1.1 0-1.4L6.4 2.5C5.8 2.1 5 2.5 5 3.2z" fill="currentColor"/></svg>',PL_PAUSE='<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="4" y="3" width="4.2" height="14" rx="1.2" fill="currentColor"/><rect x="11.8" y="3" width="4.2" height="14" rx="1.2" fill="currentColor"/></svg>';
 const PL={el:null,peaks:null,dur:0,a:null,b:null,loop:false,raf:0,down:null};
@@ -823,7 +683,7 @@ function keyFromName(k){const minor=/m$/.test(k),root=k.replace(/m$/,'');const P
 async function newSheet(){const meter=$('trNMeter').value,[mn,md]=meter.split('/').map(Number),upq=4,unitsBar=Math.round(mn*4/md*upq),bpm=Math.min(260,Math.max(30,Number($('trNBpm').value)||90));
  if(!window.ABCJS){status('Opening…');try{await loadScript(V+'abcjs-basic-min.js')}catch(e){status('The score library could not be loaded. Check the connection and try again.');return}}
  stopPlay();if(P.on)endTurn(false);curId=null;midiNotes=null;if(engine==='midi'){engine=engineBefore||'piano';engineBefore=null}$('trTracks').hidden=true;
- fileName=$('trNTitle').value.trim()||'Transcription';last={t0:0,secU:60/bpm/upq,unitsBar,bars:4,ev:[],rests:[],key:keyFromName($('trNKey').value),meter,bpm,upq};undo=[];sel=null;ENT.cursor=0;ENT.lastS=null;
+ fileName=$('trNTitle').value.trim()||'Transcription';last={t0:0,secU:60/bpm/upq,unitsBar,bars:4,ev:[],rests:[],slurs:[],key:keyFromName($('trNKey').value),meter,bpm,upq};undo=[];sel=null;ENT.cursor=0;ENT.lastS=null;
  $('trBpm').value=bpm;$('trMeter').value=meter;status('');showSheetKey();
  draw();setupPractice();$('trResult').hidden=false;$('trNew').hidden=true;showScore(true);updCur();saveCurrent()}
 $('trNGo').addEventListener('click',newSheet);
@@ -875,6 +735,28 @@ function applyDurToSelection(){if(!last)return false;const L=last,nd=ENT.dot&&EN
   restSel=null;$('trEdit').hidden=true;ENT.cursor=s+d;ENT.lastS=null;updCur();return true}
  if(sel&&sel.length&&!ENT.justEntered){const which=sel.slice();edit(()=>{for(const x of which)x.d=Math.max(1,Math.min(nd,(x.bar+1)*L.unitsBar-x.s))});return true}
  return false}
+// ===== Slurs: S on a selected note slurs it to the next note on its staff; on a slur's last note, S takes it one note further; on its first, S removes it =====
+function slur(){if(!last||!sel||!sel.length){status('Select a note to start a slur from it.');return}
+ const L=last,x=sel.slice().sort((a,b)=>b.p-a.p)[0],st=staffOf(x),onStaff=L.ev.filter(e=>staffOf(e)===st),nextS=s=>{const n=onStaff.filter(e=>e.s>s).sort((a,b)=>a.s-b.s)[0];return n?n.s:null};
+ L.slurs=L.slurs||[];const ending=L.slurs.find(q=>q.st===st&&q.b===x.s),starting=L.slurs.find(q=>q.st===st&&q.a===x.s);
+ if(ending){const n=nextS(x.s);if(n==null){status('There is no next note to take the slur to.');return}edit(()=>{ending.b=n});status('Slur taken to the next note.');return}
+ if(starting){edit(()=>{L.slurs=L.slurs.filter(q=>q!==starting)});status('Slur removed.');return}
+ const n=nextS(x.s);if(n==null){status('There is no next note on this staff to slur to.');return}
+ edit(()=>{L.slurs.push({a:x.s,b:n,st})});status('Slur added — press S on its last note to take it further.')}
+// ===== Bars: insert an empty one, delete, copy and paste — the bar of the selection, else of the cursor =====
+let barClip=null;
+const curBar=()=>sel&&sel.length?sel[0].bar:restSel?Math.floor(restSel.s/last.unitsBar):Math.floor(ENT.cursor/last.unitsBar);
+function shiftFrom(from,by){const L=last;for(const e of L.ev)if(e.s>=from){e.s+=by;e.bar=Math.floor(e.s/L.unitsBar)}for(const r of L.rests||[])if(r.s>=from){r.s+=by;r.bar=Math.floor(r.s/L.unitsBar)}for(const q of L.slurs||[]){if(q.a>=from)q.a+=by;if(q.b>=from)q.b+=by}}
+function barOp(k){if(!last)return;const L=last,U=L.unitsBar,b=curBar(),s0=b*U,s1=s0+U;
+ if(k==='insert'){edit(()=>{shiftFrom(s0,U);L.bars+=1;sel=null});ENT.cursor=s0;status('Empty bar inserted as bar '+(b+1)+'.')}
+ else if(k==='delete'){if(L.bars<=1)return;edit(()=>{L.ev=L.ev.filter(e=>e.bar!==b);L.rests=(L.rests||[]).filter(r=>r.bar!==b);L.slurs=(L.slurs||[]).filter(q=>!(q.a>=s0&&q.a<s1)&&!(q.b>=s0&&q.b<s1));shiftFrom(s1,-U);L.bars=Math.max(1,L.bars-1);sel=null});ENT.cursor=Math.min(s0,(L.bars-1)*U);status('Bar '+(b+1)+' deleted.')}
+ else if(k==='copy'){barClip={ev:L.ev.filter(e=>e.bar===b).map(e=>({...e,s:e.s-s0})),rests:(L.rests||[]).filter(r=>r.bar===b).map(r=>({...r,s:r.s-s0})),slurs:(L.slurs||[]).filter(q=>q.a>=s0&&q.b<s1).map(q=>({...q,a:q.a-s0,b:q.b-s0}))};status('Bar '+(b+1)+' copied — choose a bar and Paste.');return}
+ else if(k==='paste'){if(!barClip){status('Copy a bar first.');return}
+  edit(()=>{L.ev=L.ev.filter(e=>e.bar!==b);L.rests=(L.rests||[]).filter(r=>r.bar!==b);L.slurs=(L.slurs||[]).filter(q=>!(q.a>=s0&&q.a<s1));
+   for(const e of barClip.ev){const n={...e,s:e.s+s0,bar:b};delete n.tie;L.ev.push(n)}for(const r of barClip.rests)L.rests.push({...r,s:r.s+s0,bar:b});for(const q of barClip.slurs)L.slurs.push({...q,a:q.a+s0,b:q.b+s0});if(b+2>L.bars)L.bars=b+2;sel=null});
+  status('Pasted over bar '+(b+1)+'.')}
+ updCur();setupPractice()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.tr-barops [data-bar]');if(b)barOp(b.dataset.bar)});
 function setDur(d){ENT.dur=d;for(const b of document.querySelectorAll('.tr-durs [data-dur]'))b.classList.toggle('on',Number(b.dataset.dur)===d);if(d===1&&ENT.dot)toggleDot(false)}
 function toggleDot(v){if(v==null&&sel&&sel.length&&!ENT.justEntered){dotSelection();return}
  ENT.dot=v==null?!ENT.dot:v;if(ENT.dur===1)ENT.dot=false;$('trDot').setAttribute('aria-pressed',String(ENT.dot));$('trDot').classList.toggle('on',ENT.dot)}
@@ -883,7 +765,7 @@ function drawEntryKeys(){const lo=36,hi=84;let w='',b='';const whites=[];for(let
  whites.forEach((m,i)=>{w+='<button type="button" class="w" data-ek="'+m+'" style="left:'+(i*W)+'%;width:'+W+'%"><span>'+(m%12===0?'C'+(Math.floor(m/12)-1):'')+'</span></button>';if(m+1<=hi&&[1,3,6,8,10].includes((m+1)%12))b+='<button type="button" class="b" data-ek="'+(m+1)+'" style="left:'+((i+1)*W-W*.3)+'%;width:'+(W*.6)+'%"></button>'});
  $('trEKeys').innerHTML=w+b}
 document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('.tr-durs [data-dur]');if(d){setDur(Number(d.dataset.dur));applyDurToSelection();return}
- const bt=e.target.closest&&e.target.closest('button'),id=bt&&bt.id;if(id==='trDot')toggleDot();else if(id==='trRest')addRest();else if(id==='trChord')toggleChord();else if(id==='trTie')addTie();
+ const bt=e.target.closest&&e.target.closest('button'),id=bt&&bt.id;if(id==='trDot')toggleDot();else if(id==='trRest')addRest();else if(id==='trChord')toggleChord();else if(id==='trTie')addTie();else if(id==='trSlur')slur();
  else if(id==='trKbBtn'){const box=$('trEKeys'),on=box.hidden;box.hidden=!on;if(on&&!box.innerHTML)drawEntryKeys();bt.setAttribute('aria-pressed',String(on));bt.classList.toggle('on',on)}
  else if(id==='trCurL'){ENT.cursor=Math.max(0,ENT.cursor-entDur());ENT.lastS=null;updCur()}else if(id==='trCurR'){ENT.cursor+=entDur();ENT.lastS=null;updCur()}});
 document.addEventListener('pointerdown',e=>{const k=e.target.closest&&e.target.closest('#trEKeys [data-ek]');if(!k)return;e.preventDefault();gather(Number(k.dataset.ek))});
@@ -891,7 +773,9 @@ addEventListener('pp-midi-note',e=>{if(!P.on&&last&&!$('trResult').hidden&&$('tr
 // ⌘Z undoes, ⌘⇧Z (or ⌘Y) redoes; with a note selected ⌘↑ / ⌘↓ move it an octave
 document.addEventListener('keydown',e=>{const pan=$('transcribePanel');if(!pan.offsetParent||P.on||!last||!(e.metaKey||e.ctrlKey))return;const f=document.activeElement;if(f&&(f.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(f.tagName)))return;
  const k=e.key.toLowerCase();
- if(k==='z'&&!e.shiftKey){e.preventDefault();e.stopImmediatePropagation();const b=document.querySelector('[data-ed="undo"]');if(b&&undo.length)b.click()}
+ if(k==='c'&&!getSelection().toString()){e.preventDefault();e.stopImmediatePropagation();barOp('copy')}
+ else if(k==='v'){e.preventDefault();e.stopImmediatePropagation();barOp('paste')}
+ else if(k==='z'&&!e.shiftKey){e.preventDefault();e.stopImmediatePropagation();const b=document.querySelector('[data-ed="undo"]');if(b&&undo.length)b.click()}
  else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();e.stopImmediatePropagation();doRedo()}
  else if(sel&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();e.stopImmediatePropagation();const d=e.key==='ArrowUp'?12:-12,which=sel.slice();edit(()=>{for(const x of which)x.p=Math.max(21,Math.min(108,x.p+d))})}},true);
 function doRedo(){if(!redo.length||!last)return;undo.push(snapNow());restoreSnap(redo.pop());sel=null;scheduleSave();stopPlay();draw();select(null,true);$('trUndo').disabled=!undo.length}
@@ -932,8 +816,8 @@ document.addEventListener('keydown',e=>{const pan=$('transcribePanel');if(!pan.o
  const map={'3':1,'4':2,'5':4,'6':8,'7':16};   // as in MuseScore
  if(e.code==='Space'&&PL.el&&PL.el.src){e.preventDefault();e.stopImmediatePropagation();PL.el.paused?plPlay():PL.el.pause();return}
  if(!last)return;
- if(map[e.key]){setDur(map[e.key]);applyDurToSelection();e.preventDefault()}else if(e.key==='+'){addTie();e.preventDefault()}else if(e.key==='.'){toggleDot();e.preventDefault()}else if(e.key==='0'||e.key==='r'||e.key==='R'){addRest();e.preventDefault()}
+ if(map[e.key]){setDur(map[e.key]);applyDurToSelection();e.preventDefault()}else if(e.key==='+'){addTie();e.preventDefault()}else if((e.key==='s'||e.key==='S')&&!e.shiftKey){slur();e.preventDefault()}else if(e.key==='.'){toggleDot();e.preventDefault()}else if(e.key==='0'||e.key==='r'||e.key==='R'){addRest();e.preventDefault()}
  else if(/^[a-gA-G]$/.test(e.key)){placeLetter(e.key.toUpperCase(),e.shiftKey);e.preventDefault()}
  else if(!sel&&e.key==='ArrowLeft'){ENT.cursor=Math.max(0,ENT.cursor-entDur());ENT.lastS=null;updCur();e.preventDefault()}else if(!sel&&e.key==='ArrowRight'){ENT.cursor+=entDur();ENT.lastS=null;updCur();e.preventDefault()}},true);
-window.ppTranscribe={render:()=>notesRaw&&render(),abc:()=>window.__trAbc||'',targets:()=>P.targets.map(e=>e.p),notes:()=>{try{return pickNotes().map(n=>[n.pitchMidi,+n.startTimeSeconds.toFixed(2),+n.durationSeconds.toFixed(2)])}catch(e){return []}},engine:()=>engine,start:()=>pianoStart,startOf:(x,sr)=>detectPianoStart(x,sr),midi:()=>last?Array.from(midiBytes()):[],chords:()=>last?chartBars().map(b=>b.chords.join(' ')):[],xml:()=>{exportXML();return window.__trXml||''},evs:()=>last?last.ev.map(e=>[e.p,e.s,e.d]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]):[]};
+window.ppTranscribe={render:()=>notesRaw&&render(),abc:()=>window.__trAbc||'',targets:()=>P.targets.map(e=>e.p),notes:()=>{try{return pickNotes().map(n=>[n.pitchMidi,+n.startTimeSeconds.toFixed(2),+n.durationSeconds.toFixed(2)])}catch(e){return []}},engine:()=>engine,midi:()=>last?Array.from(midiBytes()):[],chords:()=>last?chartBars().map(b=>b.chords.join(' ')):[],xml:()=>{exportXML();return window.__trXml||''},evs:()=>last?last.ev.map(e=>[e.p,e.s,e.d]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]):[]};
 })();

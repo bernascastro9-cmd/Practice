@@ -99,7 +99,7 @@ function altHistoryInit(shell,top,ICON){
   const list=$('hDayList');list.innerHTML='';
   const items=Object.entries(D.ex).filter(([,s])=>s>=30).sort((a,b)=>b[1]-a[1]);
   if(!items.length){list.innerHTML='<p class="alt-hempty">'+(sel===today()?'No practice yet today. Start the timer and it’s recorded here.':'No practice recorded.')+'</p>'}
- {const tr=[];for(const [n,c] of Object.entries(D.counts||{}))if(c)tr.push([n,c+' '+(/interval/i.test(n)?(c===1?'interval':'intervals'):'')]);
+ {const tr=[];
   for(const [n,a] of Object.entries(D.scores||{}))if(a.length){const best=Math.max(...a),avg=Math.round(a.reduce((x,y)=>x+y,0)/a.length);tr.push([n,a.length+' session'+(a.length===1?'':'s')+' · best '+best+'%'+(a.length>1?' · average '+avg+'%':'')])}
   if(tr.length){const box=document.createElement('div');box.className='alt-htrain';box.innerHTML='<h4>Training</h4>';for(const [n,txt] of tr){const r=document.createElement('div');r.className='alt-htrain-row';r.innerHTML='<span class="n"></span><span class="m"></span>';r.querySelector('.n').textContent=n.replace(/ intervals$/i,'');r.querySelector('.m').textContent=txt.trim();box.append(r)}setTimeout(()=>list.append(box),0)}}
   const max=Math.max(1,...items.map(x=>x[1]));
@@ -211,7 +211,7 @@ function altShellInit(){
   progressions:'<svg viewBox="0 0 24 24" class="alt-ico-chords"><ellipse cx="4.2" cy="20.2" rx="2.75" ry="1.85" transform="rotate(-24 4.2 20.2)"/><ellipse cx="4.2" cy="15.2" rx="2.75" ry="1.85" transform="rotate(-24 4.2 15.2)"/><ellipse cx="4.2" cy="10.2" rx="2.75" ry="1.85" transform="rotate(-24 4.2 10.2)"/><ellipse cx="12" cy="17.2" rx="2.75" ry="1.85" transform="rotate(-24 12 17.2)"/><ellipse cx="12" cy="12.2" rx="2.75" ry="1.85" transform="rotate(-24 12 12.2)"/><ellipse cx="12" cy="7.2" rx="2.75" ry="1.85" transform="rotate(-24 12 7.2)"/><ellipse cx="19.8" cy="14.2" rx="2.75" ry="1.85" transform="rotate(-24 19.8 14.2)"/><ellipse cx="19.8" cy="9.2" rx="2.75" ry="1.85" transform="rotate(-24 19.8 9.2)"/><ellipse cx="19.8" cy="4.2" rx="2.75" ry="1.85" transform="rotate(-24 19.8 4.2)"/></svg>',
   transcribe:'<svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg>',
   repertoire:'<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>'};
- const TOOLS=[['ear','Ear Training','earTraining'],['dice','Chord Dice','chordDice'],['progressions','Progressions','progressionGenerator'],['repertoire','Fake Book','repertoirePanel'],['transcribe','Transcribe','transcribePanel']];
+ const TOOLS=[['ear','Ear Training','earTraining'],['dice','Chord Dice','chordDice'],['progressions','Progressions','progressionGenerator'],['repertoire','Fake Book','repertoirePanel']];   // Transcribe is left out for now (transcribe.js stays in the folder)
  const main=document.querySelector('main'),oldHeader=main.querySelector('header');
  const shell=document.createElement('div');shell.className='alt-shell';
  let saved={};try{saved=JSON.parse(localStorage.getItem('pp-alt-shell')||'{}')||{}}catch(e){}
@@ -244,9 +244,16 @@ function altShellInit(){
  if(oldHeader)oldHeader.hidden=true;
  // behaviour
  const setView=v=>{shell.dataset.view=v;top.querySelectorAll('.alt-tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===v));store();window.scrollTo({top:0})};
- const setTool=t=>{shell.dataset.tool=t;sw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));store()};
+ // on phones the Transcribe tool is left out (writing a score needs a bigger screen); the Fake Book opens instead
+ // a phone is a phone whatever way it is held (its width in landscape can be wider than 700 px)
+ const phoneUA=/iPhone|iPod|Android.+Mobile|Windows Phone/i.test(navigator.userAgent),narrow=matchMedia('(max-width: 700px)');
+ const phone={get matches(){return phoneUA||narrow.matches},addEventListener:(t,f)=>narrow.addEventListener?narrow.addEventListener(t,f):narrow.addListener(f)};
+ if(phoneUA)document.documentElement.classList.add('pp-phone');
+ const setTool=t=>{if(t==='transcribe')t='repertoire';shell.dataset.tool=t;sw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));store()};
  top.querySelectorAll('.alt-tabs button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
  sw.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.tool)));
+ const onPhone=()=>{const tb=sw.querySelector('[data-tool="transcribe"]');if(tb)tb.hidden=phone.matches;if(phone.matches&&shell.dataset.tool==='transcribe')setTool('repertoire')};
+ phone.addEventListener('change',onPhone);setTimeout(onPhone,0);
  const toolOf=p=>typeof exerciseTool==='function'?exerciseTool(p):(p?(p.tool||(typeof inferTool==='function'?inferTool(p.name):null)):null);
  let lastIndex=-1;
  const sync=()=>{
@@ -434,6 +441,53 @@ function altShellInit(){
  try{const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   if(ios&&!standalone&&!localStorage.getItem('pp-install-hint-off')&&!window.__noSW){const n=document.createElement('div');n.className='pp-install';n.innerHTML='<span>Install Practice: tap <b>Share</b> <span aria-hidden="true">⬆︎</span> then <b>Add to Home Screen</b>. It opens like an app and works offline.</span><button type="button" aria-label="Dismiss">✕</button>';
    n.querySelector('button').addEventListener('click',()=>{n.remove();try{localStorage.setItem('pp-install-hint-off','1')}catch(e){}});setTimeout(()=>document.body.append(n),2500)}}catch(e){}
+ // ===== Welcome: once, for someone opening the app for the first time (no data of their own yet) =====
+ setTimeout(()=>{try{
+  if(localStorage.getItem('pp-welcomed'))return;
+  // what a person made themselves (the app saves its sample plan on its own at the first start, so the plan doesn't count)
+  const filled=k=>{const v=localStorage.getItem(k);if(!v)return false;try{const o=JSON.parse(v);return Array.isArray(o)?o.length>0:o&&typeof o==='object'?Object.keys(o.days||o).length>0:!!o}catch(e){return true}};
+  // the Fake Book starts with its own sample songs (artist "Practice example"; the preview's demo: "Practice"): only other songs count
+  const ownSongs=()=>{try{return (JSON.parse(localStorage.getItem('piano-practice-repertoire-v1')||'[]')||[]).some(s=>s&&!/^Practice( example)?$/.test(s.artist||''))}catch(e){return false}};
+  const has=['pp-practice-log-v1','pp-transcriptions-v1'].some(filled)||ownSongs();
+  if(has){localStorage.setItem('pp-welcomed','1');return}
+  const w=document.createElement('div');w.className='pp-welcome';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Welcome');
+  w.innerHTML='<div class="pp-welcome-card"><h2>Welcome to Practice</h2><p>A place to plan your piano practice, keep time, and train your ear and your hands.</p><ul>'+
+   '<li><b>Plan</b> — your practice list. The timer at the top counts each exercise; tap a time to set your own.</li>'+
+   '<li><b>Ear Training</b> — hear an interval or a chord and name it.</li>'+
+   '<li><b>Chord Dice</b> and <b>Progressions</b> — random chords and progressions to play through.</li>'+
+   '<li><b>Fake Book</b> — your songs as chord charts, with a band to play along with.</li>'+
+   
+   '<li><b>History</b> — your practice days and results. Turn on sync or back up there to keep them safe.</li></ul>'+
+   '<button type="button" class="alt-btn-primary pp-welcome-go">Start</button></div>';
+  document.body.append(w);const go=()=>{w.remove();try{localStorage.setItem('pp-welcomed','1')}catch(e){}};w.querySelector('.pp-welcome-go').addEventListener('click',go);w.addEventListener('click',e=>{if(e.target===w)go()});
+  addEventListener('keydown',function esc(e){if(e.key==='Escape'&&w.isConnected){go();removeEventListener('keydown',esc)}});setTimeout(()=>w.querySelector('.pp-welcome-go').focus(),50)
+ }catch(e){}},400);
+ // ===== Back up everything / restore: all of this app's data in this browser, in one file (never the GitHub key, nor this device's sync state) =====
+ setTimeout(()=>{const syncCard=document.querySelector('.alt-sync');if(!syncCard||document.querySelector('.alt-backup'))return;
+  const c=document.createElement('div');c.className='alt-hcard alt-backup';syncCard.after(c);
+  const SKIP=/^(pp-sync-token|pp-sync-gist|pp-sync-last|pp-sync-devices|pp-sync-others|pp-sync-plan-last|pp-sync-deleted|pp-device-id)$/;
+  const ours=k=>/^(pp-|piano-practice-|piano-study-)/.test(k)&&!SKIP.test(k);   // the plan and the timer are piano-study-…
+  const safari=/^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  let tokOn=false;try{tokOn=!!localStorage.getItem('pp-sync-token')}catch(e){}
+  c.innerHTML='<h3>Back up</h3>'+(safari&&!standalone&&!tokOn?'<p class="alt-bk-warn">Safari may clear this app’s data if you don’t open it for 7 days. To keep it safe, add the app to your Home Screen, turn on sync above, or back up now and then.</p>':'')+
+   '<p class="alt-sync-p">Save all of this app’s data on this device — plan, history, songs and transcriptions (their notes; recordings stay on the device) — in one file, to bring it back here or on another device. The GitHub key is never in it.</p>'+
+   '<div class="alt-sync-row"><button type="button" class="alt-btn-primary alt-bk-save">Back up everything</button><button type="button" class="alt-bk-load">Restore from a backup…</button></div><div class="alt-bk-ask" hidden></div><p class="alt-sync-msg alt-bk-msg"></p>';
+  const msg=t=>{c.querySelector('.alt-bk-msg').textContent=t};
+  c.querySelector('.alt-bk-save').addEventListener('click',()=>{const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(ours(k))data[k]=localStorage.getItem(k)}
+   const file={app:'Practice',version:1,saved:new Date().toISOString(),data},blob=new Blob([JSON.stringify(file)],{type:'application/json'}),a=document.createElement('a');
+   a.href=URL.createObjectURL(blob);a.download='practice-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+   msg('Backed up '+Object.keys(data).length+' parts of your data.');try{localStorage.setItem('pp-last-backup',new Date().toISOString())}catch(e){}});
+  c.querySelector('.alt-bk-load').addEventListener('click',()=>{const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
+   inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;let file;try{file=JSON.parse(await f.text())}catch(e){msg('That file isn’t a Practice backup.');return}
+    if(!file||file.app!=='Practice'||!file.data||typeof file.data!=='object'){msg('That file isn’t a Practice backup.');return}
+    const ask=c.querySelector('.alt-bk-ask');ask.hidden=false;
+    ask.innerHTML='<p>Replace everything in the app on this device with the backup from '+new Date(file.saved||Date.now()).toLocaleDateString()+'?</p><div class="alt-sync-row"><button type="button" class="alt-btn-primary alt-bk-yes">Yes, restore</button><button type="button" class="alt-bk-no">Cancel</button></div>';
+    ask.querySelector('.alt-bk-no').addEventListener('click',()=>{ask.hidden=true;ask.innerHTML=''});
+    ask.querySelector('.alt-bk-yes').addEventListener('click',()=>{const drop=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(ours(k))drop.push(k)}
+     try{for(const k of drop)localStorage.removeItem(k);for(const [k,v] of Object.entries(file.data))if(ours(k)&&typeof v==='string')localStorage.setItem(k,v)}catch(e){msg('This browser is out of space for the backup.');return}
+     ask.innerHTML='<p>Restored. Opening it…</p>';setTimeout(()=>location.reload(),700)})};
+   inp.click()});
+ },0);
  // a quiet note when the browser has no MIDI (Safari without an extension), where a keyboard can be used
  setTimeout(()=>{if(navigator.requestMIDIAccess)return;const txt='To use a MIDI keyboard in Safari, add a Web MIDI extension (e.g. “Web MIDI for Safari”) or open the app in Chrome.';
   for(const [sel,where] of [['#repSongWorkspace','append'],['#trPractice','append']]){const host=document.querySelector(sel);if(!host||host.querySelector('.pp-midi-note'))continue;const n=document.createElement('p');n.className='pp-midi-note';n.textContent=txt;host[where](n)}},6000);
