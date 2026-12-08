@@ -932,3 +932,9 @@ svg.alt-ico-whole path{fill:currentColor!important;stroke:none!important}
 /* iPhone: how to install */
 .pp-install{position:fixed;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:90;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#1b1f26;color:#fff;font-size:.88rem;line-height:1.4;box-shadow:0 12px 30px rgba(0,0,0,.3)}
 .pp-install button{flex:none;background:transparent;border:0;color:#fff;font-size:1rem;padding:2px 4px;cursor:pointer}
+/* Transcribe: tracks of an imported MIDI file */
+#transcribePanel .tr-tracks{display:grid;gap:6px;margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#transcribePanel .tr-tracks .tr-sub{margin:0 0 4px}
+#transcribePanel .tr-track{display:flex;align-items:center;gap:10px;font-size:.92rem}
+#transcribePanel .tr-track small{color:var(--muted);margin-left:auto}
+#transcribePanel .tr-track.off{opacity:.5}
