@@ -22,6 +22,14 @@ Web app de estudo de piano: um plano de exercícios com temporizador, quatro fer
 - **Progressions (Key Generator):** sorteia tonalidades para praticar progressões.
 - **Fake Book:** biblioteca de grelhas de acordes com uma banda de acompanhamento (piano, baixo e bateria).
 
+## Abertura
+
+Ao abrir, a app mostra só a colcheia do logótipo e faz zoom para o centro dela, pela haste (cerca de 1,5 s): no modo claro, a colcheia clara sobre o azul-escuro do ícone, e o zoom termina na cor de fundo da app; no modo escuro, o contrário. Com *Reduzir movimento* ligado no aparelho, é só um desvanecer curto. Está no início de `index.html` (`#pp-splash`).
+
+## Ear Training — Name it
+
+No Ear Training há dois modos: **Sing it** (o treino de cantar ou tocar o intervalo) e **Name it**, para quando não há um piano à frente: a app toca um intervalo a partir de uma nota ao acaso e escolhe-se o nome (m2 a P8). Acertos a verde; num erro, a escolha fica a vermelho, a certa a verde, e o intervalo toca outra vez. Depois de responder, o botão grande passa a **Next**, e **Hear it again** volta a tocar o intervalo. Em **Settings**: **Up**, **Down**, **Together** (as duas notas juntas) ou **Mix** (ao acaso), e os intervalos do jogo (ou *Thirds, 4th, 5th, octave*; **All** escolhe todos e passa a **None**, que os tira todos, para escolher só alguns; são precisos pelo menos dois). Barra de espaços: tocar (outra vez); Enter: o seguinte. A cada 10 respostas, a percentagem fica no History (*Ear Training — name it*). Ficheiro: `ear-identify.js`.
+
 ## Transcribe (fora da app por agora)
 
 O Transcribe fica de fora por agora: não aparece nas ferramentas e a página não carrega `transcribe.js`. Os ficheiros continuam na pasta (`transcribe.js`, `vendor/abcjs-basic-min.js`, `vendor/fonts/`) e as transcrições guardadas ficam no browser, para o voltar a ligar mais tarde (em `index.html` há uma nota com o que repor; em `interface.js`, voltar a pôr a linha do Transcribe na lista `TOOLS`). O que está abaixo descreve a ferramenta como ficou.

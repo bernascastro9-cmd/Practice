@@ -781,12 +781,10 @@ svg.alt-ico-whole path{fill:currentColor!important;stroke:none!important}
  .alt-shell .alt-timerbar .alt-ring,.alt-shell .alt-timerbar svg.alt-ring{width:30px!important;height:30px!important}
 }
 
-@media (max-width:700px){
- /* in Tools the tool shows what you're doing: the timer keeps just the time, the tool icon and its buttons */
- .alt-shell[data-view="tools"] .alt-timerbar #timerPanel #exercise,.alt-shell[data-view="tools"] .alt-timerbar #timerPanel #stepLabel,.alt-shell[data-view="tools"] .alt-timerbar #timerPanel .alt-info{display:none!important}
- /* in Plan too: the exercise is already highlighted in the list */
- .alt-shell[data-view="plan"] .alt-timerbar #timerPanel .alt-info{display:none!important}
-}
+/* the timer's exercise name and step: always on a computer; never on a phone (there the buttons leave no room for it) */
+html.pp-phone .alt-shell[data-view="tools"] .alt-timerbar #timerPanel #exercise,html.pp-phone .alt-shell[data-view="tools"] .alt-timerbar #timerPanel #stepLabel,html.pp-phone .alt-shell[data-view="tools"] .alt-timerbar #timerPanel .alt-info{display:none!important}
+html.pp-phone .alt-shell[data-view="plan"] .alt-timerbar #timerPanel .alt-info{display:none!important}
+html.pp-phone .alt-shell[data-view="history"] .alt-timerbar #timerPanel .alt-info{display:none!important}
 
 /* ===== Transcribe ===== */
 #transcribePanel .tr-head h2{margin:0 0 4px;font:700 1.25rem var(--body)}
@@ -1008,3 +1006,67 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 /* the tool switcher shares its width among the tools there are (4 now; 5 if Transcribe comes back) */
 @media (max-width:700px){.alt-shell .alt-switch{grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;width:100%!important}}
 html.pp-phone .alt-shell .alt-switch{grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;width:100%!important}
+/* Ear Training: Sing it / Name it */
+#earTraining .ear-mode{display:inline-flex;gap:2px;padding:3px;margin:4px 0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+#earTraining .ear-mode button{border:0;background:transparent;border-radius:999px;padding:7px 16px;font:600 .9rem var(--body);color:var(--muted);cursor:pointer}
+#earTraining .ear-mode button.on{background:var(--ink);color:var(--bg)}
+#earTraining.ear-naming>:not(.ear-top):not(.ear-mode):not(.ear-name){display:none!important}
+#earTraining .ear-name{display:grid;gap:14px}
+#earTraining .ear-name[hidden]{display:none}
+#earTraining .ear-name-sub{margin:0;color:var(--muted)}
+#earTraining .ear-name-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#earTraining .ear-seg{display:inline-flex;gap:2px;padding:3px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
+#earTraining .ear-seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;font:600 .86rem var(--body);color:var(--text);cursor:pointer}
+#earTraining .ear-seg button.on{background:var(--accent);color:var(--accentText,#fff)}
+#earTraining .ear-name-score{font:700 1rem var(--body);font-variant-numeric:tabular-nums;color:var(--muted)}
+#earTraining .ear-name-play{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:72px;border:0;border-radius:18px;background:var(--accent);color:var(--accentText,#fff);font:700 1.1rem var(--body);cursor:pointer}
+#earTraining .ear-name-answers{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+#earTraining .ear-name-answers button{display:grid;gap:2px;justify-items:center;padding:10px 6px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer}
+#earTraining .ear-name-answers button b{font:800 1.1rem var(--body)}
+#earTraining .ear-name-answers button span{font:500 .74rem var(--body);color:var(--muted)}
+#earTraining .ear-name-answers .good,#earTraining .ear-name-answers .was{background:#d7f5e6;border-color:#22a06b}
+#earTraining .ear-name-answers .bad{background:#fbe1e1;border-color:#d93636}
+#earTraining .ear-name-feedback{margin:0;min-height:1.3em;font-weight:600}
+#earTraining .ear-name-next{padding:10px 22px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:700 .95rem var(--body);cursor:pointer}
+#earTraining .ear-name-next:disabled{opacity:.45;cursor:default}
+#earTraining .ear-name-pick summary{cursor:pointer;font:600 .9rem var(--body);color:var(--muted)}
+#earTraining .ear-name-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#earTraining .ear-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:.84rem;cursor:pointer}
+#earTraining .ear-name-presets{display:flex;gap:8px;flex-wrap:wrap}
+#earTraining .ear-name-presets button{padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:600 .82rem var(--body);cursor:pointer}
+#earTraining.ear-naming #earScore{display:none!important}
+#earTraining .ear-name-top{justify-content:flex-end}
+#earTraining .ear-name-play.is-next{background:var(--ink);color:var(--bg)}
+#earTraining .ear-name-play.is-next svg{display:none}
+#earTraining .ear-name-fbrow{align-items:baseline}
+#earTraining .ear-name-again{border:0;background:none;color:var(--accent);font:600 .88rem var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:2px 0}
+#earTraining .ear-name-again[hidden]{display:none}
+#earTraining .ear-name-lab{margin:12px 0 6px;font:700 .74rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#earTraining .ear-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#earTraining:not(.ear-naming) .ear-name-score{display:none}
+#earTraining .ear-name-play.is-off{opacity:.4;cursor:default}
+#earTraining .ear-name-few{grid-column:1/-1;margin:0;padding:14px;border:1.5px dashed var(--line);border-radius:14px;text-align:center;color:var(--muted)}
+/* faders: the box is as tall as the thumb and the ring is drawn inside the thumb, so nothing can be clipped at 0 or 100 (iOS Safari clips what leaves the slider's box) */
+.alt-shell input[type=range],.alt-shell #repTempo,.alt-shell .rep-fader,.alt-shell #repVolume{-webkit-appearance:none!important;appearance:none!important;height:26px!important;min-height:26px!important;max-height:none!important;background:transparent!important;margin:2px 0!important;padding:0!important;overflow:visible}
+.alt-shell input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:var(--line);border:0}
+.alt-shell input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-8px;border:0!important;box-shadow:none!important;border-radius:50%;background:radial-gradient(circle,var(--accent) 0 6.5px,var(--panel) 7px 8.4px,var(--accent) 8.9px 11px,transparent 11.2px)}
+.alt-shell input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:var(--line);border:0}
+.alt-shell input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;box-shadow:none;border-radius:50%;background:radial-gradient(circle,var(--accent) 0 6.5px,var(--panel) 7px 8.4px,var(--accent) 8.9px 11px,transparent 11.2px)}
+.alt-shell input[type=range]:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px;box-shadow:none!important}
+/* Ear Training: title and score on one line; the mode switch full width, two equal halves */
+#earTraining .ear-top{display:flex!important;align-items:center;justify-content:space-between;gap:10px}
+#earTraining .ear-mode{display:grid!important;grid-template-columns:1fr 1fr;width:100%;margin:2px 0 16px!important;padding:4px!important;border-radius:14px!important;background:var(--panel2)!important;border:0!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 55%,transparent)}
+#earTraining .ear-mode button{border-radius:11px!important;padding:10px 0!important;font-size:.95rem!important}
+#earTraining .ear-mode button.on{background:var(--panel)!important;color:var(--text)!important;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#earTraining .ear-name-score{font:700 .9rem var(--body)!important;color:var(--text)!important;font-variant-numeric:tabular-nums}
+/* answers sized by how many there are */
+#earTraining .ear-name-answers{grid-template-columns:repeat(3,minmax(0,1fr))}
+#earTraining .ear-name-answers[data-size="l"] button{min-height:92px;border-radius:18px}
+#earTraining .ear-name-answers[data-size="l"] button b{font-size:1.7rem}
+#earTraining .ear-name-answers[data-size="l"] button span{font-size:.86rem}
+#earTraining .ear-name-answers[data-size="m"] button{min-height:76px}
+#earTraining .ear-name-answers[data-size="m"] button b{font-size:1.35rem}
+#earTraining .ear-name-answers[data-size="s"] button{min-height:62px}
+#earTraining .ear-name-answers{display:flex!important;flex-wrap:wrap;justify-content:center;gap:8px;--cols:3}
+#earTraining .ear-name-answers>button{flex:0 0 calc((100% - (var(--cols) - 1) * 8px) / var(--cols));min-width:0}
+#earTraining .ear-name-answers>.ear-name-few{flex:1 1 100%}
