@@ -9,11 +9,15 @@ function altHistoryInit(shell,top,ICON){
  const today=()=>dkey(new Date());
  const day=k=>log.days[k]||(log.days[k]={ex:{},done:[]});
  let others={days:{}};try{const o=JSON.parse(localStorage.getItem('pp-sync-others')||'null');if(o&&o.days)others=o}catch(e){}
- const allDays=()=>{const out={};for(const src of [log.days,others.days])for(const [k,v] of Object.entries(src||{})){const D=out[k]||(out[k]={ex:{},done:[]});for(const [n,s] of Object.entries(v.ex||{}))D.ex[n]=(D.ex[n]||0)+s;for(const n of v.done||[])if(!D.done.includes(n))D.done.push(n);for(const n of v.free||[]){if(!D.free)D.free=[];if(!D.free.includes(n))D.free.push(n)}}return out};
+ const allDays=()=>{const out={};for(const src of [log.days,others.days])for(const [k,v] of Object.entries(src||{})){const D=out[k]||(out[k]={ex:{},done:[]});for(const [n,s] of Object.entries(v.ex||{}))D.ex[n]=(D.ex[n]||0)+s;for(const n of v.done||[])if(!D.done.includes(n))D.done.push(n);for(const n of v.free||[]){if(!D.free)D.free=[];if(!D.free.includes(n))D.free.push(n)}
+   for(const [n,c] of Object.entries(v.counts||{})){D.counts=D.counts||{};D.counts[n]=(D.counts[n]||0)+c}
+   for(const [n,a] of Object.entries(v.scores||{})){D.scores=D.scores||{};D.scores[n]=(D.scores[n]||[]).concat(a)}}return out};
  let VD=null;const days=()=>VD||allDays();
  const daySecs=k=>{const d=days()[k];return d?Object.values(d.ex).reduce((a,b)=>a+b,0):0};
  window.ppHistoryOwn=()=>log;window.ppHistoryOthers=o=>{others=o&&o.days?o:{days:{}};try{localStorage.setItem('pp-sync-others',JSON.stringify(others))}catch(e){}if(view==='history')renderSoon()};
  window.ppHistorySave=()=>{dirty=true;save()};
+ window.ppHistoryCount=(name,n=1)=>{const D=day(today());D.counts=D.counts||{};D.counts[name]=(D.counts[name]||0)+n;dirty=true;if(view==='history')renderSoon()};
+ window.ppHistoryScore=(name,pct)=>{const D=day(today());D.scores=D.scores||{};(D.scores[name]=D.scores[name]||[]).push(Math.round(pct));dirty=true;save();if(view==='history')renderSoon()};
  window.ppHistoryUndoFree=s=>{const D=log.days[today()];if(!D||!D.ex['Free timer'])return;D.ex['Free timer']=Math.max(0,D.ex['Free timer']-s);if(!D.ex['Free timer']){delete D.ex['Free timer'];D.free=(D.free||[]).filter(x=>x!=='Free timer')}dirty=true;save();lastFreeRem=null;if(view==='history')renderSoon()};
  const fmt=s=>{const m=Math.round(s/60);if(m<60)return m+' min';return Math.floor(m/60)+' h '+pad(m%60)};
  // --- recording: follow the app's own timer (its remaining seconds), so a throttled background tab still counts right
@@ -95,6 +99,9 @@ function altHistoryInit(shell,top,ICON){
   const list=$('hDayList');list.innerHTML='';
   const items=Object.entries(D.ex).filter(([,s])=>s>=30).sort((a,b)=>b[1]-a[1]);
   if(!items.length){list.innerHTML='<p class="alt-hempty">'+(sel===today()?'No practice yet today. Start the timer and it’s recorded here.':'No practice recorded.')+'</p>'}
+ {const tr=[];for(const [n,c] of Object.entries(D.counts||{}))if(c)tr.push([n,c+' '+(/interval/i.test(n)?(c===1?'interval':'intervals'):'')]);
+  for(const [n,a] of Object.entries(D.scores||{}))if(a.length){const best=Math.max(...a),avg=Math.round(a.reduce((x,y)=>x+y,0)/a.length);tr.push([n,a.length+' session'+(a.length===1?'':'s')+' · best '+best+'%'+(a.length>1?' · average '+avg+'%':'')])}
+  if(tr.length){const box=document.createElement('div');box.className='alt-htrain';box.innerHTML='<h4>Training</h4>';for(const [n,txt] of tr){const r=document.createElement('div');r.className='alt-htrain-row';r.innerHTML='<span class="n"></span><span class="m"></span>';r.querySelector('.n').textContent=n.replace(/ intervals$/i,'');r.querySelector('.m').textContent=txt.trim();box.append(r)}setTimeout(()=>list.append(box),0)}}
   const max=Math.max(1,...items.map(x=>x[1]));
   for(const [n,s] of items){const r=document.createElement('div');r.className='alt-hrow';
    r.innerHTML='<span class="n"></span><span class="bar"><i style="width:'+Math.max(4,Math.round(s/max*100))+'%"></i></span><span class="m"></span>';
@@ -150,7 +157,12 @@ function altHistoryInit(shell,top,ICON){
     // write back this device's log with everything else
     window.ppHistorySave&&window.ppHistorySave();
     const own=window.ppHistoryOwn?window.ppHistoryOwn():{days:{}};
-    const out={version:1,updated:new Date().toISOString(),devices:{...(remote.devices||{}),[dev]:{name:devName(),updated:new Date().toISOString(),days:own.days||{}}},songs:merged,deleted,plan:planOut};
+    // transcriptions (without their recordings): both sides together, the latest change of each, minus the deleted ones
+    const TK='pp-transcriptions-v1',TDL='pp-transcriptions-deleted';
+    const tdel=[...new Set([...(remote.tdeleted||[]),...JSON.parse(ls.get(TDL)||'[]')])].slice(-1000);
+    const tById=new Map();for(const x of [...(remote.transcriptions||[]),...JSON.parse(ls.get(TK)||'[]')])if(x&&x.id&&!tdel.includes(x.id)){const o=tById.get(x.id);if(!o||(x.updated||0)>(o.updated||0))tById.set(x.id,x)}
+    const tmerged=[...tById.values()].sort((a,b)=>(b.updated||0)-(a.updated||0));ls.set(TK,JSON.stringify(tmerged));ls.set(TDL,JSON.stringify(tdel));if(window.ppTranscribeSync)window.ppTranscribeSync();
+    const out={version:1,updated:new Date().toISOString(),devices:{...(remote.devices||{}),[dev]:{name:devName(),updated:new Date().toISOString(),days:own.days||{}}},songs:merged,deleted,plan:planOut,transcriptions:tmerged,tdeleted:tdel};
     await gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{[FILE]:{content:JSON.stringify(out)}}})});
     ls.set('pp-sync-last',String(Date.now()));ls.set('pp-sync-devices',String(Object.keys(out.devices).length));lastMsg='';
    }catch(e){lastMsg='Sync failed: '+(e&&e.message||e)}
@@ -418,6 +430,13 @@ function altShellInit(){
 
    let on=false;try{on=localStorage.getItem('pp-fb-side')==='hidden'}catch(e){}set(on,false);
   }}
+ // iPhone / iPad in Safari, app not installed yet: how to add it to the home screen (until dismissed)
+ try{const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  if(ios&&!standalone&&!localStorage.getItem('pp-install-hint-off')&&!window.__noSW){const n=document.createElement('div');n.className='pp-install';n.innerHTML='<span>Install Practice: tap <b>Share</b> <span aria-hidden="true">⬆︎</span> then <b>Add to Home Screen</b>. It opens like an app and works offline.</span><button type="button" aria-label="Dismiss">✕</button>';
+   n.querySelector('button').addEventListener('click',()=>{n.remove();try{localStorage.setItem('pp-install-hint-off','1')}catch(e){}});setTimeout(()=>document.body.append(n),2500)}}catch(e){}
+ // a quiet note when the browser has no MIDI (Safari without an extension), where a keyboard can be used
+ setTimeout(()=>{if(navigator.requestMIDIAccess)return;const txt='To use a MIDI keyboard in Safari, add a Web MIDI extension (e.g. “Web MIDI for Safari”) or open the app in Chrome.';
+  for(const [sel,where] of [['#repSongWorkspace','append'],['#trPractice','append']]){const host=document.querySelector(sel);if(!host||host.querySelector('.pp-midi-note'))continue;const n=document.createElement('p');n.className='pp-midi-note';n.textContent=txt;host[where](n)}},6000);
  // ===== Phone layout =====
  // the "Open <tool>" button becomes a round icon in the timer's row (before play), instead of a whole row of its own
  {const ot=document.querySelector('.alt-open-tool'),mq=matchMedia('(max-width:700px)');

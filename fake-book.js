@@ -1807,6 +1807,9 @@ function makeEarBus(ctx){
  const rv=makeReverb(),send=ctx.createGain();send.gain.value=.16;ch.connect(send);send.connect(rv);rv.connect(earBus);
  earBus.channels={piano:ch};earBus.mem={};return earBus;
 }
+// another tool (Transcribe) can add a song: it is saved, chosen and shown
+window.ppFakeBookAdd=song=>{if(songs.length>=MAX_SONGS)return null;const s={id:'tr'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),artist:'',style:'swing',bpm:120,meter:'4/4',key:'C',...song};
+ songs.push(s);selected=s.id;save();try{renderList();renderSong()}catch(e){}return s.id};
 window.ppPiano={
  load(){if(samplesDisabled)return Promise.reject(new Error('samples disabled'));try{getAudio()}catch(e){return Promise.reject(e)}return loadBank('piano')},
  ready(){return !samplesDisabled&&!!banks.piano},

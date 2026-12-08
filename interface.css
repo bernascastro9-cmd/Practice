@@ -895,3 +895,40 @@ svg.alt-ico-whole path{fill:currentColor!important;stroke:none!important}
 #transcribePanel .tr-export-body button{width:100%;text-align:left}
 #transcribePanel .tr-export-body small{color:var(--muted);font-size:.75rem}
 #trPrint{display:none} @media print{html.pp-print-score body>*:not(#trPrint){display:none!important}html.pp-print-score #trPrint{display:block!important;background:#fff;color:#000}html.pp-print-score,html.pp-print-score body{background:#fff!important}html.pp-print-score #trPrint svg{width:100%!important;max-width:100%!important;height:auto!important}@page{margin:14mm}} /* #transcribePanel: score-only printing */
+
+/* History: training results of the day */
+.alt-htrain{margin-top:14px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent)}
+.alt-htrain h4{margin:0 0 8px;font:700 .78rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.alt-htrain-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:.92rem}
+.alt-htrain-row .m{color:var(--muted);text-align:right}
+/* no MIDI in this browser */
+.pp-midi-note{margin:12px 0 0;font-size:.8rem;color:var(--muted);text-align:center}
+/* Transcribe: my transcriptions */
+#transcribePanel .tr-saved{margin:0 0 12px}
+#transcribePanel .tr-saved summary{cursor:pointer;list-style:none;font:600 .9rem var(--body);padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:flex;justify-content:space-between}
+#transcribePanel .tr-saved summary::after{content:'▾';color:var(--muted)}
+#transcribePanel .tr-saved[open] summary::after{content:'▴'}
+#transcribePanel .tr-saved summary::-webkit-details-marker{display:none}
+#transcribePanel .tr-saved-list{display:grid;gap:6px;margin-top:8px;max-height:280px;overflow:auto}
+#transcribePanel .tr-saved-item{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:4px}
+#transcribePanel .tr-saved-item.on{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+#transcribePanel .tr-saved-open{flex:1;display:grid;text-align:left;background:transparent!important;border:0!important;padding:8px 10px!important;cursor:pointer}
+#transcribePanel .tr-saved-open b{font:600 .92rem var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#transcribePanel .tr-saved-open small{color:var(--muted);font-size:.76rem}
+#transcribePanel .tr-saved-del{background:transparent!important;border:0!important;color:var(--muted)!important;padding:8px 12px!important;cursor:pointer;border-radius:10px!important}
+#transcribePanel .tr-saved-del.sure{color:#c62828!important;font-weight:700}
+/* Transcribe practice: modes, chord answers, tap pad */
+#transcribePanel .tr-mode{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--panel);justify-self:start}
+#transcribePanel .tr-mode button{border:0!important;background:transparent!important;border-radius:999px!important;padding:6px 14px!important;font:600 .84rem var(--body);color:var(--muted)!important;cursor:pointer}
+#transcribePanel .tr-mode button.on{background:var(--accent)!important;color:var(--accentText,#fff)!important}
+#transcribePanel .tr-qual{display:flex;flex-wrap:wrap;gap:8px}
+#transcribePanel .tr-qual button{padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:600 .9rem var(--body);cursor:pointer}
+#transcribePanel .tr-qual .tr-replay{background:var(--accent);color:var(--accentText,#fff);border-color:transparent}
+#transcribePanel .tr-qual .good{background:#9be3c2!important}#transcribePanel .tr-qual .bad{background:#f3a6a6!important}
+#transcribePanel .tr-tap{width:100%;min-height:120px;border-radius:18px;border:2px dashed color-mix(in srgb,var(--accent) 50%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--panel));color:var(--accent);font:800 1.4rem var(--body);cursor:pointer;touch-action:manipulation;user-select:none}
+#transcribePanel .tr-tap:disabled{opacity:.5}
+#transcribePanel .tr-tap.good{background:color-mix(in srgb,#22a06b 22%,var(--panel))}
+
+/* iPhone: how to install */
+.pp-install{position:fixed;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:90;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#1b1f26;color:#fff;font-size:.88rem;line-height:1.4;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.pp-install button{flex:none;background:transparent;border:0;color:#fff;font-size:1rem;padding:2px 4px;cursor:pointer}
