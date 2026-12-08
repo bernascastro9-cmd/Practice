@@ -938,3 +938,49 @@ svg.alt-ico-whole path{fill:currentColor!important;stroke:none!important}
 #transcribePanel .tr-track{display:flex;align-items:center;gap:10px;font-size:.92rem}
 #transcribePanel .tr-track small{color:var(--muted);margin-left:auto}
 #transcribePanel .tr-track.off{opacity:.5}
+#transcribePanel .tr-chip small{color:var(--muted);font-size:.78rem;margin-right:8px}
+#transcribePanel .tr-ext{margin:8px 0 0;text-align:center;font-size:.8rem;color:var(--muted)}
+#transcribePanel .tr-ext a{color:var(--accent)}
+/* Transcribe, manual: player, new sheet, note entry */
+#transcribePanel .tr-card{display:grid;gap:10px;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+#transcribePanel .tr-card h3{margin:0;font:700 1rem var(--body)}
+#transcribePanel .tr-drop-sm{padding:16px 14px}
+#transcribePanel .tr-wave{display:grid;gap:4px}
+#transcribePanel #trWave{width:100%;height:96px;border-radius:12px;background:color-mix(in srgb,var(--panel2) 70%,transparent);cursor:crosshair;touch-action:none}
+#transcribePanel .tr-wave-hint{font-size:.76rem;color:var(--muted);text-align:center}
+#transcribePanel .tr-pctl{align-items:center;gap:10px;flex-wrap:wrap}
+#transcribePanel .tr-pplay{min-width:52px;font-size:1.05rem}
+#transcribePanel .tr-ptime{font:600 .85rem var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+#transcribePanel .tr-inline{display:inline-flex;align-items:center;gap:6px;flex-direction:row}
+#transcribePanel #trPLoop.on{background:color-mix(in srgb,var(--accent) 14%,var(--panel2));color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+#transcribePanel .tr-new .tr-row{align-items:flex-end}
+#transcribePanel .tr-new input[type=text]{font:600 .95rem var(--body);border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:var(--panel);color:var(--text);min-width:180px}
+#transcribePanel .tr-entry{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#transcribePanel .tr-durs{display:inline-flex;gap:2px;padding:3px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
+#transcribePanel .tr-durs button{min-width:40px;height:38px;padding:0 6px!important;border:0!important;border-radius:9px!important;background:transparent!important;font-size:1.25rem;line-height:1;color:var(--text)!important;cursor:pointer}
+#transcribePanel .tr-durs button.on{background:var(--accent)!important;color:var(--accentText,#fff)!important}
+#transcribePanel .tr-tog{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:600 .86rem var(--body);cursor:pointer}
+#transcribePanel .tr-tog.on{background:color-mix(in srgb,var(--accent) 14%,var(--panel2));color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+#transcribePanel #trDot{font-size:1.3rem;line-height:1;min-width:40px}
+#transcribePanel .tr-cur{display:inline-flex;align-items:center;gap:2px;margin-left:auto;font:600 .84rem var(--body);color:var(--muted)}
+#transcribePanel .tr-ekeys{height:110px}
+#transcribePanel .tr-score svg{cursor:copy}
+@media (max-width:700px){#transcribePanel .tr-cur{margin-left:0;width:100%;justify-content:center}}
+/* Transcribe: MuseScore-like writing */
+#transcribePanel .tr-accs{display:inline-flex;gap:2px}
+#transcribePanel .tr-accs button{min-width:38px;font-size:1.15rem;line-height:1}
+#transcribePanel .tr-cursor{position:absolute;width:2px;background:#2a7de1;box-shadow:0 0 0 2px color-mix(in srgb,#2a7de1 22%,transparent);border-radius:2px;pointer-events:none;z-index:3;animation:trBlink 1.1s steps(2,start) infinite}
+@keyframes trBlink{50%{opacity:.35}}
+#transcribePanel .tr-statusline{margin:4px 2px 0;font:600 .8rem var(--body);color:var(--muted);font-variant-numeric:tabular-nums;min-height:1.2em}
+/* Transcribe: note-value and accidental icons drawn from MuseScore's Leland font */
+#transcribePanel .tr-durs button{min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center}
+#transcribePanel .tr-durs svg,#transcribePanel .tr-accs svg,#transcribePanel #trDot svg,#transcribePanel .tr-restbtn svg{display:block}
+#transcribePanel .tr-accs button,#transcribePanel #trDot{min-width:40px;height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 8px!important}
+#transcribePanel .tr-restbtn{display:inline-flex;align-items:center;gap:6px;height:44px}
+#transcribePanel .tr-tiebtn{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 8px!important}
+/* crisp, solid: the player's play/pause icons and the cursor line */
+#transcribePanel .tr-pplay{display:inline-flex;align-items:center;justify-content:center;opacity:1!important;filter:none!important}
+#transcribePanel .tr-pplay svg{display:block}
+#transcribePanel .tr-cursor{animation:none!important;box-shadow:none!important;opacity:1!important;background:#2a7de1;width:2px}
+#transcribePanel .tr-tempo{position:absolute;display:inline-flex;align-items:flex-end;gap:4px;font:700 15px/1 "Times New Roman",Georgia,serif;color:#000;pointer-events:none;z-index:2}
+#transcribePanel .tr-tempo svg{display:block}

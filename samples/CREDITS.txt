@@ -39,4 +39,5 @@ These libraries are not affiliated with, and do not endorse, this app.
 
 - Metronome tick (inside interface.js): the Woodblock recordings of the Versilian Community Sample Library (VCSL), CC0 1.0, trimmed to about 105 ms.
 
-- Transcribe, piano model (downloaded at first use, not in this folder): Kong, Li, Song, Wan, Wang, "High-resolution Piano Transcription with Pedals by Regressing Onset and Offset Times", IEEE/ACM TASLP 2021 — weights CC BY 4.0 (Zenodo 4034264); ONNX conversions of the note model by musicnote.app (Hugging Face: baroned/musicnote-ondevice-models) and by the Pianino project (Clement11800/pianino-model), CC BY 4.0. Run with ONNX Runtime Web (MIT).
+
+- Transcribe: the note-value, rest and accidental icons are outlines from Leland, MuseScore's music font — Copyright (c) MuseScore BVBA, SIL Open Font License 1.1 (vendor/fonts/LICENSE-Leland.txt).
