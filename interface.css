@@ -872,3 +872,26 @@ svg.alt-ico-whole path{fill:currentColor!important;stroke:none!important}
 }
 #transcribePanel .tr-warn{margin:10px auto 0;max-width:640px;padding:10px 14px;border-radius:12px;background:#fff6d6;border:1px solid #f0d27a;color:#5c4400;font-size:.88rem;line-height:1.4;text-align:left}
 #transcribePanel .tr-warn{margin:10px auto 0;max-width:640px;padding:10px 14px;border-radius:12px;background:#fff4d6;color:#6b4e00;border:1px solid #f1d58a;font-size:.88rem;line-height:1.4;text-align:center}
+/* Transcribe: editing */
+#transcribePanel .tr-scorebox{display:grid;gap:8px}
+#transcribePanel .tr-hint{margin:0;font-size:.82rem;color:var(--muted);text-align:center}
+#transcribePanel .tr-edit{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 6%,var(--panel));position:sticky;top:8px;z-index:4}
+#transcribePanel .tr-chips{display:flex;flex-wrap:wrap;gap:6px}
+#transcribePanel .tr-chip{display:inline-flex;align-items:center;gap:2px;padding:3px 4px 3px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:.88rem}
+#transcribePanel .tr-chip b{margin-right:4px}
+#transcribePanel .tr-chip button{width:28px;height:28px;padding:0!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--muted);cursor:pointer;font-size:.8rem}
+#transcribePanel .tr-chip button:hover{background:var(--panel2)!important;color:var(--text)}
+#transcribePanel .tr-edit-btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#transcribePanel .tr-edit-btns button{padding:7px 12px!important;font-size:.84rem!important}
+#transcribePanel .tr-danger{color:#c62828!important}
+#transcribePanel #trScore svg{cursor:pointer}
+.tr-tip{position:fixed;z-index:80;pointer-events:none;padding:4px 10px;border-radius:10px;background:#1b1f26;color:#fff;font:700 .95rem var(--body,system-ui);box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.tr-tip[hidden]{display:none}
+/* the edit bar floats at the bottom of the screen, so the score never moves when a note is selected */
+#transcribePanel .tr-edit{position:fixed!important;top:auto!important;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom,0px));width:min(760px,calc(100% - 24px));z-index:70;box-shadow:0 12px 32px rgba(0,0,0,.18);background:var(--panel)!important}
+/* Transcribe: export */
+#transcribePanel .tr-export{margin-left:0}
+#transcribePanel .tr-export-body{min-width:190px}
+#transcribePanel .tr-export-body button{width:100%;text-align:left}
+#transcribePanel .tr-export-body small{color:var(--muted);font-size:.75rem}
+#trPrint{display:none} @media print{html.pp-print-score body>*:not(#trPrint){display:none!important}html.pp-print-score #trPrint{display:block!important;background:#fff;color:#000}html.pp-print-score,html.pp-print-score body{background:#fff!important}html.pp-print-score #trPrint svg{width:100%!important;max-width:100%!important;height:auto!important}@page{margin:14mm}} /* #transcribePanel: score-only printing */
