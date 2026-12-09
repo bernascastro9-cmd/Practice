@@ -10,14 +10,14 @@
   
   <title>Practice</title>
   <meta name="app-version" content="2026-11-17-practice">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261209h">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261209aa">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=20261209h">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=20261209aa">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Practice">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="stylesheet" href="fake-book.css?v=20261209n">
+  <link rel="stylesheet" href="fake-book.css?v=20261209ab">
   <style>
     :root{color-scheme:dark;--bg:#171a1f;--panel:#222730;--panel2:#292f39;--line:#39414d;--text:#f4f5f7;--muted:#aab2bf;--accent:#a8d5c2;--accentText:#10231c;--warn:#f2c879}
     *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -383,26 +383,28 @@ h1.brand-title:before{content:none!important;display:none!important}
 .apple-layout,.apple-layout>*,.apple-workspace,.apple-workspace>*,.panel{min-width:0}
 .piano-scroll{max-width:100%;overflow-x:auto}
 </style>
-<link rel="stylesheet" href="theme.css?v=20261209n">
-<link rel="stylesheet" href="interface.css?v=20261209n">
+<link rel="stylesheet" href="theme.css?v=20261209ab">
+<link rel="stylesheet" href="interface.css?v=20261209ab">
   <style id="pp-splash-css">
-  /* opening: the logo's eighth note alone, then a zoom into its centre (on the stem), landing on the app's own background colour */
-  #pp-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#161f2d;overflow:hidden}
-  #pp-splash svg{width:min(9vw,38px);height:auto;fill:#edf0f4;transform-origin:48.8% 50.0%;animation:ppNoteIn .45s cubic-bezier(.2,.8,.3,1) both,ppZoom .7s cubic-bezier(.65,0,.85,.2) .75s forwards}
-  #pp-splash.pp-out{animation:ppOut .28s ease forwards}
-  @media (prefers-color-scheme:dark){#pp-splash{background:#edf0f4}#pp-splash svg{fill:#10141b}}
-  @keyframes ppNoteIn{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
-  @keyframes ppZoom{from{transform:scale(1)}to{transform:scale(1300)}}
+  /* opening: the logo's eighth note alone on the app's background, then a zoom into its stem; drawn at 16× and shown at 1/16, so it stays sharp while it grows */
+  #pp-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#edf0f4;overflow:hidden}
+  #pp-splash svg{position:absolute;left:50%;top:50%;margin:-492.39px 0 0 -500.69px;width:1024px;height:1024px;flex:none;transform-origin:48.82% 47.96%;transform:scale(.0625);will-change:transform;animation:ppIconIn .42s cubic-bezier(.2,.8,.3,1) both,ppZoom .7s cubic-bezier(.65,0,.85,.2) .72s forwards}
+  #pp-splash .pp-nt{fill:#161f2d}
+  @media (prefers-color-scheme:dark){#pp-splash{background:#10141b}#pp-splash .pp-nt{fill:#edf0f4}}
+  @keyframes ppIconIn{from{opacity:0;transform:scale(.05)}to{opacity:1;transform:scale(.0625)}}
+  @keyframes ppZoom{from{transform:scale(.0625)}to{transform:scale(calc(var(--pp-zmax,3200) / 16))}}
+  #pp-splash.pp-out{animation:ppOut .22s ease-out forwards}
   @keyframes ppOut{to{opacity:0;visibility:hidden}}
-  @media (prefers-reduced-motion:reduce){#pp-splash svg{animation:ppNoteIn .3s ease both}}
+  @media (prefers-reduced-motion:reduce){#pp-splash svg{animation:ppIconIn .3s ease both}}
   </style>
 </head>
 <body>
-  <div id="pp-splash" aria-hidden="true"><svg viewBox="172.0 -1493.0 963.0 1503.0" aria-hidden="true" focusable="false"><path transform="scale(1,-1)" d="M592 1493H695Q742 1408 895 1330Q1135 1260 1135 1122Q1135 976 1013 880H1009L979 912Q1040 961 1040 1045Q1040 1115 812 1186Q720 1228 695 1254V188Q695 35 471 -10H414Q172 -10 172 158Q172 289 384 312H407Q503 312 592 248V1493Z"/></svg></div>
+  <div id="pp-splash" aria-hidden="true"><svg viewBox="0 0 140 140" aria-hidden="true" focusable="false"><path class="pp-nt" transform="translate(70 70) scale(2.2) translate(-69.7 -66.3)" d="M68.70 39.28 L67.93 39.47 L67.60 40.70 L67.60 78.62 L67.41 79.20 L66.63 79.79 L63.39 79.33 L61.31 79.33 L59.69 79.66 L56.52 80.95 L54.96 82.06 L53.67 83.42 L52.31 86.20 L52.31 88.67 L53.67 91.32 L56.19 93.01 L58.20 93.27 L61.51 93.07 L64.56 91.84 L67.54 89.57 L69.61 86.66 L70.26 83.81 L70.26 52.11 L70.39 51.53 L70.84 51.07 L71.62 51.01 L73.44 51.92 L77.26 54.57 L79.98 56.91 L81.47 58.46 L82.90 60.41 L83.74 63.13 L83.81 65.01 L82.90 68.44 L80.82 71.69 L77.26 75.44 L76.94 76.09 L77.13 76.94 L77.65 76.94 L79.20 76.03 L80.63 74.86 L83.16 72.27 L85.04 69.55 L86.33 67.15 L86.59 66.31 L87.11 63.06 L86.40 59.18 L84.91 56.32 L82.44 53.02 L80.31 50.88 L73.50 44.85 L71.23 42.45 L69.48 39.73Z"/></svg></div>
   <script>
-  // the opening animation: 0.45 s in, a short hold, 0.7 s zoom, then the app (just a short fade with "Reduce motion" on)
+  // the opening animation: the icon in (0.42 s), a short hold, a 0.75 s zoom into the centre of its note, then the app (just a short fade with "Reduce motion" on)
   (function(){var s=document.getElementById('pp-splash');if(!s)return;var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-   setTimeout(function(){s.classList.add('pp-out')},calm?600:1420);setTimeout(function(){s.remove()},calm?950:1750)})();
+   var g=s.querySelector('svg');if(g){var d=Math.sqrt(innerWidth*innerWidth+innerHeight*innerHeight);g.style.setProperty('--pp-zmax',String(Math.ceil(d/2.82*1.08)))}
+   setTimeout(function(){s.classList.add('pp-out')},calm?600:1420);setTimeout(function(){s.remove()},calm?900:1680)})();
   </script>
 
 <main>
@@ -1264,12 +1266,12 @@ render();
  new MutationObserver(dotStatus).observe(state,{childList:true,subtree:true});
 })();
 </script>
-<script src="import-songs.js?v=20261209n" defer></script>
-<script src="pdf-import.js?v=20261209n" defer></script>
-<script src="fake-book.js?v=20261209n" defer></script>
+<script src="import-songs.js?v=20261209ab" defer></script>
+<script src="pdf-import.js?v=20261209ab" defer></script>
+<script src="fake-book.js?v=20261209ab" defer></script>
 <script>window.addEventListener("load",()=>{if(window.ppPiano)window.ppPiano.load().catch(()=>{});setTimeout(()=>{if(typeof centreEarKey==="function")centreEarKey(60,false)},300)});</script>
-<script src="interface.js?v=20261209n"></script>
-<script src="ear-identify.js?v=20261209n" defer></script>
+<script src="interface.js?v=20261209ab"></script>
+<script src="ear-identify.js?v=20261209ab" defer></script>
 <script>
 // works offline and updates itself (only on the published site: https, or localhost when testing)
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!window.__noSW)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});

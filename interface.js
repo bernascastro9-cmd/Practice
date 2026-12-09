@@ -219,7 +219,7 @@ function altShellInit(){
  const store=()=>{try{localStorage.setItem('pp-alt-shell',JSON.stringify({view:shell.dataset.view,tool:shell.dataset.tool}))}catch(e){}};
  // top bar
  const top=document.createElement('div');top.className='alt-top';top.setAttribute('role','banner');
- top.innerHTML='<div class="alt-brand"><span class="alt-logo" aria-hidden="true">♪</span><span>Practice</span></div>'+
+ top.innerHTML='<div class="alt-brand"><span class="alt-logo" aria-hidden="true"><svg viewBox="0 0 140 140" aria-hidden="true" focusable="false"><path fill="currentColor" d="M68.70 39.28 L67.93 39.47 L67.60 40.70 L67.60 78.62 L67.41 79.20 L66.63 79.79 L63.39 79.33 L61.31 79.33 L59.69 79.66 L56.52 80.95 L54.96 82.06 L53.67 83.42 L52.31 86.20 L52.31 88.67 L53.67 91.32 L56.19 93.01 L58.20 93.27 L61.51 93.07 L64.56 91.84 L67.54 89.57 L69.61 86.66 L70.26 83.81 L70.26 52.11 L70.39 51.53 L70.84 51.07 L71.62 51.01 L73.44 51.92 L77.26 54.57 L79.98 56.91 L81.47 58.46 L82.90 60.41 L83.74 63.13 L83.81 65.01 L82.90 68.44 L80.82 71.69 L77.26 75.44 L76.94 76.09 L77.13 76.94 L77.65 76.94 L79.20 76.03 L80.63 74.86 L83.16 72.27 L85.04 69.55 L86.33 67.15 L86.59 66.31 L87.11 63.06 L86.40 59.18 L84.91 56.32 L82.44 53.02 L80.31 50.88 L73.50 44.85 L71.23 42.45 L69.48 39.73Z"/></svg></span><span>Practice</span></div>'+
   '<nav class="alt-tabs" role="tablist" aria-label="Sections"><button type="button" role="tab" data-view="plan">'+ICON.plan+'Plan</button><button type="button" role="tab" data-view="tools">'+ICON.tools+'Tools</button></nav><div class="alt-actions"></div>';
  const acts=oldHeader&&oldHeader.querySelector('.header-actions');if(acts)top.querySelector('.alt-actions').append(...acts.children);
  // timer bar

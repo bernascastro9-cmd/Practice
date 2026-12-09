@@ -24,7 +24,9 @@ Web app de estudo de piano: um plano de exercícios com temporizador, quatro fer
 
 ## Abertura
 
-Ao abrir, a app mostra só a colcheia do logótipo e faz zoom para o centro dela, pela haste (cerca de 1,5 s): no modo claro, a colcheia clara sobre o azul-escuro do ícone, e o zoom termina na cor de fundo da app; no modo escuro, o contrário. Com *Reduzir movimento* ligado no aparelho, é só um desvanecer curto. Está no início de `index.html` (`#pp-splash`).
+Ao abrir, a app mostra o ícone inteiro, pequeno, sobre a cor de fundo da própria app; depois faz zoom para o centro da colcheia (pela haste) até o ecrã ficar com a cor da colcheia, que é a do fundo da app, e a app aparece (cerca de 1,5 s). No modo escuro, o ícone da animação tem as cores trocadas (quadrado claro, colcheia escura), para o fim ser escuro como a app. Com *Reduzir movimento* ligado no aparelho, é só um desvanecer curto. Está no início de `index.html` (`#pp-splash`).
+
+O logótipo dentro da app, os ícones e a animação usam a mesma colcheia (a do Leland), com a mesma proporção dentro do quadrado.
 
 ## Ear Training — Name it
 

@@ -785,6 +785,8 @@ svg.alt-ico-whole path{fill:currentColor!important;stroke:none!important}
 html.pp-phone .alt-shell[data-view="tools"] .alt-timerbar #timerPanel #exercise,html.pp-phone .alt-shell[data-view="tools"] .alt-timerbar #timerPanel #stepLabel,html.pp-phone .alt-shell[data-view="tools"] .alt-timerbar #timerPanel .alt-info{display:none!important}
 html.pp-phone .alt-shell[data-view="plan"] .alt-timerbar #timerPanel .alt-info{display:none!important}
 html.pp-phone .alt-shell[data-view="history"] .alt-timerbar #timerPanel .alt-info{display:none!important}
+/* on a phone the timer is the same on every tab: no shortcut to the tool (the plan's exercises open it) */
+html.pp-phone .alt-shell .alt-timerbar .alt-open-tool{display:none!important}
 
 /* ===== Transcribe ===== */
 #transcribePanel .tr-head h2{margin:0 0 4px;font:700 1.25rem var(--body)}
@@ -1070,3 +1072,8 @@ html.pp-phone .alt-shell .alt-switch{grid-template-columns:none!important;grid-a
 #earTraining .ear-name-answers{display:flex!important;flex-wrap:wrap;justify-content:center;gap:8px;--cols:3}
 #earTraining .ear-name-answers>button{flex:0 0 calc((100% - (var(--cols) - 1) * 8px) / var(--cols));min-width:0}
 #earTraining .ear-name-answers>.ear-name-few{flex:1 1 100%}
+.alt-logo svg{display:block;width:100%!important;height:100%!important}
+/* the timer: no gap is left for rows that are empty (the "next" button, the tool shortcut on phones), so its contents sit in the middle; a button on a row of its own gets the gap itself */
+.alt-shell #timerPanel{row-gap:0!important}
+.alt-shell #timerPanel #next{margin-top:6px}
+@media (max-width:700px){.alt-shell #timerPanel .alt-open-tool{margin-top:6px}}
