@@ -1505,6 +1505,9 @@ function followBar(el){
  if(Date.now()-userScrollAt<3000)return;
  const r=el.getBoundingClientRect(),vh=innerHeight;
  let topSafe=12;for(const b of document.querySelectorAll('.alt-timerbar,.alt-fbbar.show'))topSafe=Math.max(topSafe,b.getBoundingClientRect().bottom+12);   // under the timer and the Fake Book bar
+ // a chart that fits on the screen doesn't move while the playing bar can be seen
+ const ch=el.closest('.rep-chart'),cr=ch&&ch.getBoundingClientRect();
+ if(cr&&cr.height<=vh-topSafe-8){if(r.top>=topSafe&&r.bottom<=vh)return;const d=r.bottom>vh?cr.bottom-vh+12:cr.top-topSafe;scrollTo({top:Math.max(0,scrollY+d),behavior:'smooth'});return}   // the playing bar hidden: the least movement that shows the whole chart
  if(r.top>=topSafe&&r.bottom<=vh*.72)return;
  const target=Math.max(0,scrollY+r.top-topSafe-Math.min(vh*.16,110));   // the playing line just under the timer bar, with some room
  scrollTo({top:target,behavior:'smooth'});
@@ -1550,8 +1553,10 @@ function playOrder(bars){
  }
  return out.length?out:bars.map((_,k)=>k);
 }
+const onPhone=()=>document.documentElement.classList.contains('pp-phone');   // phones: one button, Play and Stop
 function play(){
  if(playback){
+  if(onPhone()){stop();return}
   const state=playback;
   if(state.paused){audio.resume().then(()=>{if(playback===state){state.paused=false;$('repPlay').textContent='Ⅱ Pause';$('repPlayingStatus').textContent='Playing…'}}).catch(()=>stop());}
   else{state.paused=true;audio.suspend().then(()=>{if(playback===state){$('repPlay').textContent='▶ Resume';$('repPlayingStatus').textContent='Paused'}}).catch(()=>stop());}
@@ -1589,7 +1594,7 @@ function play(){
  const meters=[];{let m=s.meter;for(const b of s.bars){if(b.meter)m=b.meter;meters.push(m)}}
  const state={bus,timer:0,highlights:[],paused:false,next:initialAt+countDuration,bar:order[0],pos:0,order,meters,first:order[0],last,chorus:0,repeats,baseBpm:initialTempo,finished:false};
  playback=state;
- $('repPlay').textContent='Ⅱ Pause';
+ $('repPlay').textContent=onPhone()?'■ Stop':'Ⅱ Pause';
  $('repPlayingStatus').textContent=countIn?'Count in…':'Starting…';
  if(countIn){
   for(let b=0;b<beats;b++){const t=initialAt+b*60/initialTempo*scale;click(t,b===0?.9:.6,bus,b===0)}

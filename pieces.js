@@ -85,6 +85,13 @@ function cover(p){const u=thumbs.get(p.id);
 function badge(p){if(state[p.id]==='down')return '<span class="pc-badge"><i class="pc-spin"></i>Downloading</span>';
  if(p.pdf&&!local.has(p.id)&&!p.pdf.gist)return '<span class="pc-badge">On another device</span>';
  if(!p.pdf)return '<span class="pc-badge">No PDF yet</span>';return ''}
+const practisedSecs=p=>Object.values(p.practice||{}).reduce((a,v)=>a+((v&&v.s)||0),0);
+const practisedLast=p=>Math.max(0,...Object.values(p.practice||{}).map(v=>(v&&v.last)||0));
+function ago(t){const d0=new Date();d0.setHours(0,0,0,0);const d1=new Date(t);d1.setHours(0,0,0,0);const days=Math.round((d0-d1)/864e5);
+ if(days<=0)return 'today';if(days===1)return 'yesterday';if(days<7)return days+' days ago';if(days<35){const w=Math.round(days/7);return w===1?'a week ago':w+' weeks ago'}
+ const m=Math.round(days/30);return m<=1?'a month ago':m+' months ago'}
+function hm(s){const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'')}
+function practised(p){const s=practisedSecs(p);if(s<60)return '';return 'Practised '+ago(practisedLast(p))+' · '+hm(s)}
 function render(){
  const counts={all:pieces.length};for(const [s] of STATUS)counts[s]=pieces.filter(p=>p.status===s).length;
  $('pcCount').textContent=pieces.length?pieces.length+(pieces.length===1?' piece':' pieces')+(counts.ready?' · '+counts.ready+' ready to play':''):'';
@@ -96,7 +103,7 @@ function render(){
   return '<article class="pc-card" data-id="'+p.id+'"><div class="pc-coverwrap"><button type="button" class="pc-cover" aria-label="Open '+esc(p.title)+'">'+cover(p)+badge(p)+'</button>'+
   '<button type="button" class="pc-edit" aria-label="Details of '+esc(p.title)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg></button></div>'+
   '<div class="pc-info"><h3 class="pc-title">'+esc(p.title||'Untitled')+'</h3>'+(p.composer?'<p class="pc-comp">'+esc(p.composer)+'</p>':'')+
-  '<p class="pc-line"><span class="pc-status s-'+esc(p.status||'learning')+'"><i></i>'+statusName(p.status)+'</span>'+(more?'<span class="pc-more">'+esc(more)+'</span>':'')+'</p></div></article>'}).join('');
+  '<p class="pc-line"><span class="pc-status s-'+esc(p.status||'learning')+'"><i></i>'+statusName(p.status)+'</span>'+(more?'<span class="pc-more">'+esc(more)+'</span>':'')+'</p>'+(practised(p)?'<p class="pc-prac">'+esc(practised(p))+'</p>':'')+'</div></article>'}).join('');
 }
 view.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!view.contains(t))return;
  if(t.classList.contains('pc-add'))$('pcFile').click();
@@ -221,59 +228,142 @@ const rd=document.createElement('div');rd.className='pc-reader';rd.hidden=true;r
 rd.innerHTML='<div class="pc-stage" id="pcStage"></div>'+
  '<button type="button" class="pc-zone pc-zprev" aria-label="Previous page"></button><button type="button" class="pc-zone pc-zmid" aria-label="Show or hide the controls"></button><button type="button" class="pc-zone pc-znext" aria-label="Next page"></button>'+
  '<div class="pc-rbar"><button type="button" class="pc-rbtn pc-rclose" aria-label="Close score"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'+
-  '<div class="pc-rtitle"><b id="pcRT"></b><span id="pcRC"></span></div><span class="pc-rpage" id="pcRP"></span>'+
-  '<button type="button" class="pc-rbtn pc-rfs" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>'+
+  '<div class="pc-rtitle"><b id="pcRT"></b><span id="pcRC"></span></div><div class="pc-rnav"><button type="button" class="pc-rbtn pc-rprev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button><button type="button" class="pc-rpage" id="pcRP" aria-label="Go to page" title="Go to page"></button><button type="button" class="pc-rbtn pc-rnext" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button></div>'+
+  '<div class="pc-rzoom"><button type="button" class="pc-rbtn pc-rzout" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" class="pc-rzval" aria-label="Fit the page to the screen">100%</button><button type="button" class="pc-rbtn pc-rzin" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div>'+
+  '<button type="button" class="pc-rbtn pc-rpages" hidden></button><button type="button" class="pc-rbtn pc-rfs" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>'+
  '<div class="pc-rhint" id="pcRH">Tap the right side to turn the page</div>';
 document.body.append(rd);
-const R={doc:null,id:null,page:1,n:0,cache:new Map(),token:0,wake:null};
-const spread=()=>R.n>1&&innerWidth>innerHeight*1.2&&innerWidth>=760;
+const ICON_ONE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3.5" width="10" height="17" rx="1.5"/></svg>',ICON_TWO='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="8.5" height="16" rx="1.3"/><rect x="13" y="4" width="8.5" height="16" rx="1.3"/></svg>';
+const R={zoom:1,doc:null,id:null,page:1,n:0,token:0,wake:null};
+// two pages side by side on a wide screen, unless one page at a time was chosen (remembered)
+const wide=()=>innerWidth>innerHeight*1.2&&innerWidth>=760;
+const spread=()=>R.n>1&&wide()&&ls.get('pp-pieces-pages')!=='1';
+const pagesBtn=()=>{const b=rd.querySelector('.pc-rpages');b.hidden=!(R.n>1&&wide());const two=spread();b.setAttribute('aria-pressed',String(!two));b.setAttribute('aria-label',two?'Show one page at a time':'Show two pages side by side');b.innerHTML=two?ICON_ONE:ICON_TWO};
 const step=()=>spread()?2:1;
-async function pageCanvas(num,boxW,boxH){const dpr=Math.min(window.devicePixelRatio||1,2.5),key=num+'@'+boxW+'x'+boxH+'@'+dpr;
- if(R.cache.has(key))return R.cache.get(key);
- const pr=(async()=>{const pg=await R.doc.getPage(num),v1=pg.getViewport({scale:1}),s=Math.min(boxW/v1.width,boxH/v1.height);
-  const v=pg.getViewport({scale:s*dpr}),c=document.createElement('canvas');c.width=Math.floor(v.width);c.height=Math.floor(v.height);c.style.width=Math.floor(v1.width*s)+'px';c.style.height=Math.floor(v1.height*s)+'px';
-  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;return c})();
- R.cache.set(key,pr);if(R.cache.size>10)R.cache.delete(R.cache.keys().next().value);return pr}
-async function show(){if(!R.doc)return;const t=++R.token,two=spread(),gap=two?10:0,W=Math.floor(two?(innerWidth-gap)/2:innerWidth),H=innerHeight;
+// Drawing the pages. One page is drawn at a time, the page on screen first: a quick, light version
+// so the page turns at once, then the sharp one. Then the next and the previous page get ready.
+// Pages nobody needs any more are dropped (and their drawing stopped), so big scores don't run out of memory.
+const RC={map:new Map(),queue:[],busy:null};
+const rkey=(n,W,H,q)=>n+'@'+W+'x'+H+'@'+q;
+function want(n,W,H,q,prio){const k=rkey(n,W,H,q);let e=RC.map.get(k);
+ if(e){e.prio=Math.min(e.prio,prio);if(!e.c&&RC.busy!==e&&!RC.queue.includes(e))RC.queue.push(e);pump();return e.p}
+ e={k,n,W,H,q,prio,c:null,task:null,doc:R.doc};e.p=new Promise((res,rej)=>{e.res=res;e.rej=rej});e.p.catch(()=>{});
+ RC.map.set(k,e);RC.queue.push(e);pump();return e.p}
+const ready=(n,W,H,q)=>{const e=RC.map.get(rkey(n,W,H,q));return e&&e.c?e.c:null};
+async function pump(){if(RC.busy)return;RC.queue.sort((a,b)=>a.prio-b.prio);const e=RC.queue.shift();if(!e)return;RC.busy=e;
+ try{e.c=await draw(e);if(RC.map.get(e.k)===e)e.res(e.c);else{free(e.c);e.rej(new Error('dropped'))}}
+ catch(err){if(RC.map.get(e.k)===e)RC.map.delete(e.k);e.rej(err)}
+ RC.busy=null;setTimeout(pump,0)}
+async function draw(e){if(!e.doc||e.doc!==R.doc)throw new Error('closed');
+ const pg=await e.doc.getPage(e.n),v1=pg.getViewport({scale:1}),s=Math.min(e.W/v1.width,e.H/v1.height),cw=v1.width*s,ch=v1.height*s;
+ const dpr0=e.q==='lo'?Math.min(.75,window.devicePixelRatio||1):Math.min(window.devicePixelRatio||1,2);
+ const dpr=Math.min(dpr0,Math.sqrt(16e6/(cw*ch)));   // at most about 16 million pixels a page
+ const v=pg.getViewport({scale:s*dpr}),c=document.createElement('canvas');c.width=Math.floor(v.width);c.height=Math.floor(v.height);c.style.width=Math.floor(cw)+'px';c.style.height=Math.floor(ch)+'px';
+ if(e.q==='lo')c.className='pc-lo';
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ if(!RC.map.has(e.k)){free(c);throw new Error('dropped')}
+ e.task=pg.render({canvasContext:x,viewport:v});try{await e.task.promise}catch(err){free(c);throw err}finally{e.task=null}
+ return c}
+const free=c=>{if(c&&!c.isConnected){c.width=0;c.height=0}};   // Safari keeps a canvas's memory until it is emptied
+const dropCanvas=c=>{if(!c)return;for(const [k,e] of [...RC.map])if(e.c===c)RC.map.delete(k);free(c)};
+function prune(keep){for(const [k,e] of [...RC.map])if(!keep.has(k)){RC.map.delete(k);RC.queue=RC.queue.filter(x=>x!==e);
+  if(RC.busy===e&&e.task)try{e.task.cancel()}catch(err){}
+  if(e.c)free(e.c);e.rej(new Error('dropped'))}}
+function resetPages(){prune(new Set())}
+function geom(){const two=spread(),gap=two?10:0,z=R.zoom||1;
  if(two&&R.page%2===0)R.page=Math.max(1,R.page-1);
  const nums=[R.page];if(two&&R.page+1<=R.n)nums.push(R.page+1);
- const cs=await Promise.all(nums.map(n=>pageCanvas(n,W,H)));if(t!==R.token)return;
- const st=$('pcStage');st.replaceChildren(...cs.map(c=>{const w=document.createElement('div');w.className='pc-page';w.append(c);return w}));st.classList.toggle('two',two);
- $('pcRP').textContent=(nums.length>1?nums[0]+'–'+nums[1]:nums[0])+' / '+R.n;
- rd.querySelector('.pc-zprev').disabled=R.page<=1;rd.querySelector('.pc-znext').disabled=R.page+nums.length>R.n;
- for(const n of [R.page+step(),R.page+step()+1].slice(0,two?2:1))if(n<=R.n)pageCanvas(n,W,H).catch(()=>{})}   // the next page is ready before it's needed
-const turn=d=>{if(!R.doc)return;const s=step(),np=R.page+d*s;if(np<1||np>R.n)return;R.page=np;show();hideHint()};
-let barT=null;const bar=on=>{rd.classList.toggle('bar',on);clearTimeout(barT);if(on)barT=setTimeout(()=>rd.classList.remove('bar'),2600)};
+ return {two,z,nums,W:Math.floor((two?(innerWidth-gap)/2:innerWidth)*z),H:Math.floor(innerHeight*z)}}
+function place(cs,g){const st=$('pcStage'),sig=g.nums.join(',')+'@'+g.W+'x'+g.H;let inner=st.firstElementChild;
+ if(inner&&inner.dataset.sig===sig&&inner.children.length===cs.length){cs.forEach((c,i)=>{const w=inner.children[i],old=w.firstElementChild;if(old!==c){w.replaceChildren(c);dropCanvas(old)}});return}   // the sharp page takes the light one's place
+ const olds=inner?[...inner.querySelectorAll('canvas')]:[];
+ inner=document.createElement('div');inner.className='pc-pages';inner.dataset.sig=sig;inner.append(...cs.map(c=>{const w=document.createElement('div');w.className='pc-page';w.append(c);return w}));st.replaceChildren(inner);st.classList.toggle('two',g.two);
+ olds.forEach(c=>{if(!c.isConnected)dropCanvas(c)})}
+// the page number: tap it and type the page to go to
+function pageLabel(nums){const b=$('pcRP');b.textContent=(nums.length>1?nums[0]+'–'+nums[1]:nums[0])+' / '+R.n;b.disabled=R.n<2;b.setAttribute('aria-label','Page '+b.textContent.replace(' / ',' of ')+'. Go to page')}
+let gotoF=null;
+function openGoto(){if(gotoF||!R.doc||R.n<2)return;const b=$('pcRP');
+ gotoF=document.createElement('form');gotoF.className='pc-goto';gotoF.noValidate=true;gotoF.innerHTML='<input type="number" inputmode="numeric" enterkeyhint="go" min="1" aria-label="Page number"><span></span>';
+ const inp=gotoF.querySelector('input');inp.max=R.n;inp.value=R.page;inp.placeholder=R.page;gotoF.querySelector('span').textContent='/ '+R.n;
+ b.hidden=true;b.after(gotoF);rd.classList.add('goto');bar(true);inp.focus();inp.select();
+ gotoF.addEventListener('submit',e=>{e.preventDefault();closeGoto(true)});
+ inp.addEventListener('blur',()=>setTimeout(()=>closeGoto(true),0));
+ inp.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeGoto(false)}})}
+function closeGoto(go){if(!gotoF)return;const f=gotoF;gotoF=null;const v=parseInt(f.querySelector('input').value,10);f.remove();rd.classList.remove('goto');
+ const b=$('pcRP');b.hidden=false;if(!rd.hidden)try{b.focus({preventScroll:true})}catch(e){}
+ if(go&&R.doc&&Number.isFinite(v)){const n=Math.min(R.n,Math.max(1,v));if(n!==R.page&&!(spread()&&n===R.page+1)){R.page=n;hideHint();show(()=>{$('pcStage').scrollTop=0})}}
+ bar(true)}
+async function show(onPlaced){if(!R.doc)return;const t=++R.token,g=geom(),{nums,W,H,z,two}=g;
+ // the controls change at once, before the page is drawn
+ rd.classList.toggle('zoomed',z>1);rd.querySelector('.pc-rzval').textContent=Math.round(z*100)+'%';rd.querySelector('.pc-rzout').disabled=z<=1;rd.querySelector('.pc-rzin').disabled=z>=4;
+ pageLabel(nums);pagesBtn();
+ rd.querySelector('.pc-zprev').disabled=rd.querySelector('.pc-rprev').disabled=R.page<=1;rd.querySelector('.pc-znext').disabled=rd.querySelector('.pc-rnext').disabled=R.page+nums.length>R.n;
+ // what to keep: this spread, and the one before and after
+ const st2=step(),near=[];for(const base of [R.page+st2,R.page-st2])for(let i=0;i<(two?2:1);i++){const n=base+i;if(n>=1&&n<=R.n)near.push(n)}
+ const keep=new Set();for(const n of [...nums,...near]){keep.add(rkey(n,W,H,'hi'));keep.add(rkey(n,W,H,'lo'))}
+ prune(keep);for(const e of RC.map.values())e.prio=99;
+ let placed=false;const done=()=>{if(!placed){placed=true;if(onPlaced)onPlaced()}};
+ if(!nums.every(n=>ready(n,W,H,'hi'))){
+  const lo=await Promise.all(nums.map(n=>ready(n,W,H,'hi')||want(n,W,H,'lo',0))).catch(()=>null);if(t!==R.token)return;
+  if(lo){place(lo,g);done()}}
+ const hi=await Promise.all(nums.map(n=>want(n,W,H,'hi',1))).catch(()=>null);if(t!==R.token)return;
+ if(hi){place(hi,g);done()}
+ // get the neighbours ready: the next page first (light, then sharp), then the previous one
+ let pr=2;for(const n of near){if(!ready(n,W,H,'hi')){want(n,W,H,'lo',pr).catch(()=>{});want(n,W,H,'hi',pr+.5).catch(()=>{})}pr++}}
+const turn=async d=>{if(!R.doc)return;const s=step(),np=R.page+d*s;if(np<1||np>R.n)return;R.page=np;hideHint();show(()=>{if(R.zoom>1)$('pcStage').scrollTop=0})};   // zoomed: the new page starts at its top
+// zoom: 100% to 400%, keeping the point under the fingers (or the cursor) in place
+async function setZoom(z,cx,cy){z=Math.round(Math.min(4,Math.max(1,z))*100)/100;if(!R.doc||Math.abs(z-R.zoom)<.01){bar(true);return}
+ if(cx==null){cx=innerWidth/2;cy=innerHeight/2}const st=$('pcStage'),inner=st.firstElementChild,r=inner?inner.getBoundingClientRect():null;
+ const fx=r&&r.width?(cx-r.left)/r.width:.5,fy=r&&r.height?(cy-r.top)/r.height:.5;
+ R.zoom=z;bar(true);await show(()=>{const ni=st.firstElementChild;if(ni){st.scrollLeft=ni.offsetLeft+fx*ni.offsetWidth-cx;st.scrollTop=ni.offsetTop+fy*ni.offsetHeight-cy}})}
+// while the fingers (or the trackpad) move, the pages are scaled as they are; the sharp pages are drawn when they stop
+const liveScale=(s,cx,cy)=>{const inner=$('pcStage').firstElementChild;if(!inner)return;if(cx!=null){const r=inner.getBoundingClientRect();inner.style.transformOrigin=(cx-r.left)+'px '+(cy-r.top)+'px'}inner.style.transform=s===1?'':'scale('+s+')'};
+let pinch=null;
+rd.addEventListener('touchstart',e=>{if(e.touches.length===2&&R.doc){const [a,b]=e.touches;pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,cx:(a.clientX+b.clientX)/2,cy:(a.clientY+b.clientY)/2,s:1};liveScale(1,pinch.cx,pinch.cy)}},{passive:true});
+rd.addEventListener('touchmove',e=>{if(!pinch||e.touches.length!==2)return;e.preventDefault();const [a,b]=e.touches;const s=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pinch.d;
+ pinch.s=Math.min(4,Math.max(1,R.zoom*s))/R.zoom;liveScale(pinch.s)},{passive:false});
+rd.addEventListener('touchend',e=>{if(!pinch||e.touches.length)return;const p=pinch;pinch=null;liveScale(1);setZoom(R.zoom*p.s,p.cx,p.cy)});
+let wz=null,wzT=null;
+rd.addEventListener('wheel',e=>{if(!R.doc||!(e.ctrlKey||e.metaKey))return;e.preventDefault();   // a pinch on a Mac trackpad, or ⌘ + wheel
+ if(!wz){wz={z:R.zoom,cx:e.clientX,cy:e.clientY};liveScale(1,e.clientX,e.clientY)}wz.z=Math.min(4,Math.max(1,wz.z*Math.exp(-e.deltaY*.006)));liveScale(wz.z/R.zoom);
+ clearTimeout(wzT);wzT=setTimeout(()=>{const w=wz;wz=null;liveScale(1);setZoom(w.z,w.cx,w.cy)},160)},{passive:false});
+let barT=null;const bar=on=>{rd.classList.toggle('bar',on);clearTimeout(barT);if(on&&!(R.zoom>1))barT=setTimeout(()=>{if(!gotoF)rd.classList.remove('bar')},2600)};   // zoomed, the controls stay
 const hideHint=()=>{if(!$('pcRH').hidden){$('pcRH').hidden=true;ls.set('pp-pieces-hint','1')}};
 async function openReader(id){const p=byId(id);if(!p)return;let blob;try{blob=await idb.get('pdf',id)}catch(e){}
  if(!blob){local.delete(id);toast('The PDF isn’t on this device.');render();return}
- R.id=id;R.page=1;R.cache=new Map();$('pcRT').textContent=p.title;$('pcRC').textContent=p.composer||'';$('pcStage').replaceChildren();$('pcRP').textContent='';
+ R.id=id;R.page=1;R.zoom=1;resetPages();rd.classList.remove('zoomed');$('pcRT').textContent=p.title;$('pcRC').textContent=p.composer||'';$('pcStage').replaceChildren();$('pcRP').textContent='';
  $('pcRH').hidden=!!ls.get('pp-pieces-hint');rd.hidden=false;document.documentElement.classList.add('pc-reading');bar(true);
  const fsOK=!!(rd.requestFullscreen||rd.webkitRequestFullscreen);rd.querySelector('.pc-rfs').hidden=!fsOK;
  try{history.pushState({pcReader:1},'')}catch(e){}
  try{if(navigator.wakeLock)R.wake=await navigator.wakeLock.request('screen')}catch(e){}   // keep the screen on at the piano
  try{R.doc=await openDoc(blob);R.n=R.doc.numPages;const c=byId(id);if(c&&c.pdf&&!c.pdf.pages){c.pdf.pages=R.n;save()}await show()}catch(e){closeReader();toast('This PDF couldn’t be opened.')}}
 function closeReader(fromPop){if(rd.hidden)return;rd.hidden=true;document.documentElement.classList.remove('pc-reading');
- if(R.doc){R.doc.destroy();R.doc=null}R.cache=new Map();$('pcStage').replaceChildren();
+ resetPages();$('pcStage').replaceChildren();if(R.doc){R.doc.destroy();R.doc=null}closeGoto(false);
  try{if(R.wake){R.wake.release();R.wake=null}}catch(e){}
  try{if(document.fullscreenElement)document.exitFullscreen();else if(document.webkitFullscreenElement)document.webkitExitFullscreen()}catch(e){}
  if(!fromPop&&history.state&&history.state.pcReader)try{history.back()}catch(e){}}
 addEventListener('popstate',()=>{if(!rd.hidden)closeReader(true)});
 rd.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.classList.contains('pc-znext'))turn(1);else if(t.classList.contains('pc-zprev'))turn(-1);else if(t.classList.contains('pc-zmid'))bar(!rd.classList.contains('bar'));
- else if(t.classList.contains('pc-rclose'))closeReader();
+ else if(t.classList.contains('pc-rclose'))closeReader();else if(t.classList.contains('pc-rpage'))openGoto();
+ else if(t.classList.contains('pc-rnext'))turn(1);else if(t.classList.contains('pc-rprev'))turn(-1);
+ else if(t.classList.contains('pc-rzin'))setZoom(R.zoom*1.25);else if(t.classList.contains('pc-rzout'))setZoom(R.zoom/1.25);else if(t.classList.contains('pc-rzval'))setZoom(1);
+ else if(t.classList.contains('pc-rpages')){ls.set('pp-pieces-pages',spread()?'1':'2');show();bar(true)}
  else if(t.classList.contains('pc-rfs')){try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else (rd.requestFullscreen||rd.webkitRequestFullscreen).call(rd)}catch(e){}bar(true)}});
 // swipe left or right on a touch screen
 let sx=null,sy=0;rd.addEventListener('touchstart',e=>{if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY}else sx=null},{passive:true});
-rd.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){e.preventDefault();turn(dx<0?1:-1)}});
+rd.addEventListener('touchend',e=>{if(sx==null||R.zoom>1)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){e.preventDefault();turn(dx<0?1:-1)}});
 // keys, and Bluetooth page-turner pedals (they send the arrow or page keys)
 addEventListener('keydown',e=>{if(rd.hidden)return;const k=e.key;
+ if(e.target&&e.target.closest&&e.target.closest('.pc-goto'))return;   // typing a page number
+ if(k==='g'||k==='G'){if(!e.metaKey&&!e.ctrlKey){e.preventDefault();openGoto()}return}
  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();turn(1)}
  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();turn(-1)}
- else if(k==='Escape'){e.preventDefault();closeReader()}
+ else if(k==='Escape'){e.preventDefault();if(R.zoom>1)setZoom(1);else closeReader()}
+ else if(k==='+'||k==='='){e.preventDefault();setZoom(R.zoom*1.25)}else if(k==='-'||k==='_'){e.preventDefault();setZoom(R.zoom/1.25)}else if(k==='0'){e.preventDefault();setZoom(1)}
  else if(k==='Home'){R.page=1;show()}else if(k==='End'){R.page=Math.max(1,R.n-(spread()?1:0));show()}},true);
 rd.addEventListener('mousemove',()=>{if(matchMedia('(hover:hover)').matches)bar(true)});
-let rsT=null;addEventListener('resize',()=>{if(rd.hidden)return;clearTimeout(rsT);rsT=setTimeout(()=>{R.cache=new Map();show()},150)});
+let rsT=null;addEventListener('resize',()=>{if(rd.hidden)return;clearTimeout(rsT);rsT=setTimeout(()=>show(),150)});
 document.addEventListener('visibilitychange',async()=>{if(!rd.hidden&&document.visibilityState==='visible'&&navigator.wakeLock&&!R.wake)try{R.wake=await navigator.wakeLock.request('screen')}catch(e){}});
 
 // ---------- start: which PDFs and covers are on this device ----------
@@ -284,5 +374,23 @@ document.addEventListener('visibilitychange',async()=>{if(!rd.hidden&&document.v
   for(const p of pieces)if(local.has(p.id)&&!thumbs.has(p.id)){const b=await idb.get('pdf',p.id);if(b)makeThumb(p.id,b).then(m=>{const c=byId(p.id);if(c&&c.pdf&&!c.pdf.pages){c.pdf.pages=m.pages;save()}render()}).catch(()=>{})}
  }catch(e){}render();if(tok())setTimeout(transfer,4000)})();
 render();
+// ---------- practice time per piece ----------
+// While the timer runs on a Repertoire exercise, the time goes to the piece open in the reader,
+// otherwise to the piece the exercise points to. It is kept per device so two devices add up.
+const DEV=ls.get('pp-device-id')||(()=>{const d='d'+Math.random().toString(36).slice(2,10);ls.set('pp-device-id',d);return d})();
+let pend=0,pendId=null,lastT=Date.now();
+function creditTarget(){try{
+ if(typeof running==='undefined'||!running||typeof plan==='undefined'||typeof exerciseTool!=='function')return null;
+ const ex=plan[index];if(!ex||exerciseTool(ex)!=='pieces')return null;
+ if(!rd.hidden&&R.id&&byId(R.id))return R.id;
+ return ex.piece&&byId(ex.piece)?ex.piece:null}catch(e){return null}}
+function flushPractice(){
+ if(pendId&&pend>=1){const c=byId(pendId);if(c){const pr=c.practice||(c.practice={}),me=pr[DEV]||{s:0,last:0};pr[DEV]={s:Math.round((me.s||0)+pend),last:Date.now()};save();if(rd.hidden)render()}}
+ pend=0}
+setInterval(()=>{const now=Date.now(),dt=Math.min(5,(now-lastT)/1000);lastT=now;const id=creditTarget();
+ if(id!==pendId){flushPractice();pendId=id}
+ if(id){pend+=dt;if(pend>=30)flushPractice()}},1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushPractice()});
+addEventListener('pagehide',flushPractice);
 window.ppPieces={list:()=>pieces,local:()=>[...local],open:openReader,details:openDetails,add:addFiles};
 })(0);

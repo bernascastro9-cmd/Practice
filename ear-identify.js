@@ -71,7 +71,7 @@ document.addEventListener('keydown',e=>{if(box.hidden||!box.offsetParent)return;
  if(e.code==='Space'){e.preventDefault();e.stopImmediatePropagation();S.q&&!S.answered?play(S.q):(S.answered?play(S.q):newQ())}
  else if(e.key==='Enter'&&S.answered){e.preventDefault();newQ()}},true);
 
-function setMode(m){const name=m==='name';box.hidden=!name;if(name)setTimeout(fitAnswers,0);panel.classList.toggle('ear-naming',name);   // the singing game is hidden by a class, so its own show/hide keeps working
+function setMode(m){const name=m==='name';box.hidden=!name;const ed=document.getElementById('earDesc');if(ed)ed.textContent=name?'Hear an interval and name it. No piano needed.':'Hear a starting note, sing the interval, then check it on the keys.';if(name)setTimeout(fitAnswers,0);panel.classList.toggle('ear-naming',name);   // the singing game is hidden by a class, so its own show/hide keeps working
  for(const b of sw.querySelectorAll('button')){const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on))}try{localStorage.setItem('pp-ear-mode',m)}catch(e){}}
 sw.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m)});
 drawChips();drawAnswers();drawDir();score();

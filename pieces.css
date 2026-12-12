@@ -165,3 +165,43 @@ html.pc-reading,html.pc-reading body{overflow:hidden!important}
  .pc-seg{order:3;flex:1 1 100%;display:flex}
  .alt-pieces .pc-seg button{flex:1 1 auto;justify-content:center;padding:7px 6px}
 }
+.pc-rbtn[hidden]{display:none}
+/* reader: zoom and the page arrows */
+.pc-stage{display:grid!important;overflow:hidden;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+.pc-reader.zoomed .pc-stage{overflow:auto;cursor:grab}
+.pc-pages{margin:auto;display:flex;align-items:center;justify-content:center;gap:10px;will-change:transform}
+.pc-reader.zoomed .pc-zone{pointer-events:none}
+.pc-rnav,.pc-rzoom{display:flex;align-items:center;gap:4px;flex:none}
+.pc-rnav .pc-rbtn,.pc-rzoom .pc-rbtn{width:36px;height:36px;background:rgba(255,255,255,.1)}
+.pc-rbtn:disabled{opacity:.35;cursor:default}
+.pc-rzval{min-width:56px;height:36px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:650 .85rem var(--body);font-variant-numeric:tabular-nums;cursor:pointer;padding:0 10px}
+.pc-reader:not(.zoomed) .pc-rzval{background:transparent;opacity:.75}
+@media (max-width:600px){.pc-rzoom .pc-rbtn{display:none}.pc-reader:not(.zoomed) .pc-rzoom{display:none}.pc-rtitle span{display:none}.pc-rbar{gap:8px;padding-left:10px;padding-right:10px}}
+/* the timer bar: only its card takes taps (its see-through margin used to swallow taps on whatever scrolled under it) */
+.alt-shell .alt-timerbar{pointer-events:none}
+.alt-shell .alt-timerbar>*{pointer-events:auto}
+/* phones: more room in the header, the timer, the plan and the Fake Book */
+html.pp-phone .alt-shell[data-view="pieces"] .alt-timerbar #timerPanel .alt-info,html.pp-phone .alt-shell[data-view="pieces"] .alt-timerbar #timerPanel #exercise,html.pp-phone .alt-shell[data-view="pieces"] .alt-timerbar #timerPanel #stepLabel{display:none!important}
+.alt-shell #reset .alt-reset-label{display:none}
+.alt-shell #reset.asking .alt-reset-label{display:inline}
+.alt-shell #reset.asking{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+html.pp-phone .alt-plan-sum{display:none!important}
+html.pp-phone .alt-plan-head{flex-wrap:nowrap!important;align-items:center!important}
+html.pp-phone .alt-plan-head .alt-plan-title{flex:1 1 auto!important}
+html.pp-phone .alt-plan-title .alt-h{margin:0!important}
+html.pp-phone #repStop{display:none!important}
+html.pp-phone .rep-transport .rep-play{flex:1}
+/* practice time under a cover */
+.pc-prac{margin:.3rem 0 0;color:var(--muted);font:500 .74rem var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the plan editor: the piece a Repertoire exercise opens, on its own line */
+.alt-plan .edit-row select.piece-pick{order:6;flex:1 0 calc(100% - 48px);margin-left:48px}
+/* the page number is a button: tap it to type the page to go to */
+.pc-rpage{border:0;color:#fff;cursor:pointer;min-height:36px;white-space:nowrap}
+.pc-rpage:hover:not(:disabled){background:rgba(255,255,255,.24)}
+.pc-rpage:disabled{cursor:default}
+.pc-rpage[hidden]{display:none}
+.pc-goto{display:flex;align-items:center;gap:6px;padding:0 10px 0 4px;min-height:36px;border-radius:999px;background:rgba(255,255,255,.2);font:650 .85rem var(--body);font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}
+.pc-goto input{width:3.4em;height:28px;border:0;border-radius:999px;padding:0 8px;text-align:center;background:#fff;color:#111;font:650 16px var(--body);font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.pc-goto input::-webkit-outer-spin-button,.pc-goto input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.pc-goto input:focus{outline:2px solid #7fb0ff;outline-offset:1px}
+.pc-reader.goto .pc-zone{pointer-events:none}

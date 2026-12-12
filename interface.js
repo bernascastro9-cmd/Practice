@@ -51,7 +51,6 @@ function altHistoryInit(shell,top,ICON){
   <div class="alt-hgrid">
    <div class="alt-hcal-card"><div class="alt-hcal-head"><span>Last 18 weeks</span><span class="alt-hlegend"><em>Less</em><i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i><em>More</em></span></div><div class="alt-hcal" id="hCal" role="grid" aria-label="Practice calendar"></div></div>
    <div class="alt-hday"><div class="alt-hday-head"><h3 id="hDayTitle"></h3><span id="hDayTotal"></span></div><div id="hDayList" class="alt-hlist"></div>
-    <div class="alt-hio"><button type="button" class="secondary alt-btn-ico" id="hExport">Export history</button><button type="button" class="secondary alt-btn-ico" id="hImport">Import history</button><input type="file" id="hImportFile" accept="application/json,.json" hidden></div>
    </div>
   </div>`;
  shell.append(hv);
@@ -165,7 +164,10 @@ function altHistoryInit(shell,top,ICON){
     // repertoire pieces (their PDFs live in secret Gists of their own): both sides together, the latest change of each, minus the deleted ones
     const PK='pp-pieces-v1',PDL='pp-pieces-deleted';
     const pdel=[...new Set([...(remote.pdeleted||[]),...JSON.parse(ls.get(PDL)||'[]')])].slice(-1000);
-    const pById=new Map();for(const x of [...(remote.pieces||[]),...JSON.parse(ls.get(PK)||'[]')])if(x&&x.id&&!pdel.includes(x.id)){const o=pById.get(x.id);if(!o||(x.updated||0)>(o.updated||0))pById.set(x.id,x)}
+    const pById=new Map();for(const x0 of [...(remote.pieces||[]),...JSON.parse(ls.get(PK)||'[]')])if(x0&&x0.id&&!pdel.includes(x0.id)){const o=pById.get(x0.id);let x=x0;
+     // practice time is kept per device, so both sides' time adds up whichever version wins
+     if(o&&(o.practice||x.practice)){const pr={...(o.practice||{})};for(const [k,v] of Object.entries(x.practice||{}))if(!pr[k]||(v&&(v.s||0)>(pr[k].s||0)))pr[k]=v;x={...x,practice:pr};pById.set(x.id,{...o,practice:pr})}
+     if(!o||(x.updated||0)>(o.updated||0))pById.set(x.id,x)}
     const pmerged=[...pById.values()];ls.set(PK,JSON.stringify(pmerged));ls.set(PDL,JSON.stringify(pdel));if(window.ppPiecesSync)window.ppPiecesSync();
     const out={version:1,updated:new Date().toISOString(),devices:{...(remote.devices||{}),[dev]:{name:devName(),updated:new Date().toISOString(),days:own.days||{}}},songs:merged,deleted,plan:planOut,transcriptions:tmerged,tdeleted:tdel,pieces:pmerged,pdeleted:pdel};
     await gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{[FILE]:{content:JSON.stringify(out)}}})});
@@ -176,8 +178,8 @@ function altHistoryInit(shell,top,ICON){
   }
   function draw(state){
    if(!tok()){
-    card.innerHTML='<h3>Sync across devices</h3><p class="alt-sync-p">Keep the same history, songs, plan and repertoire (with its PDFs) on your computer and your phone, through your own GitHub account. Create a key with only the <b>Gists</b> permission, paste it here, and do the same on the other device.</p>'+
-     '<p class="alt-sync-p"><a href="https://github.com/settings/tokens/new?scopes=gist&description=Practice%20app%20sync" target="_blank" rel="noopener">Create the key on GitHub →</a></p>'+
+    card.innerHTML='<h3>Sync across devices</h3><p class="alt-sync-p">The same history, plan, songs and repertoire on all your devices, through your GitHub account.</p>'+
+     '<p class="alt-sync-p"><a href="https://github.com/settings/tokens/new?scopes=gist&description=Practice%20app%20sync" target="_blank" rel="noopener">Create a key on GitHub →</a> It only needs the <b>Gists</b> permission. Paste it here and on your other device.</p>'+
      '<div class="alt-sync-row"><input type="password" class="alt-sync-key" placeholder="Paste the key (ghp_…)" autocomplete="off" spellcheck="false" aria-label="GitHub key"><button type="button" class="alt-btn-primary alt-sync-connect">Connect</button></div><p class="alt-sync-msg"></p>';
     card.querySelector('.alt-sync-connect').addEventListener('click',async()=>{const v=card.querySelector('.alt-sync-key').value.trim();if(!v)return;ls.set('pp-sync-token',v);ls.del('pp-sync-gist');await sync();if(lastMsg){ls.del('pp-sync-token');draw()}});
     if(lastMsg)card.querySelector('.alt-sync-msg').textContent=lastMsg;return;
@@ -194,11 +196,10 @@ function altHistoryInit(shell,top,ICON){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')sync()});
   window.ppSyncNow=sync;
  }
- $('hExport').onclick=()=>{save();const blob=new Blob([JSON.stringify(log,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='piano-practice-history.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
- $('hImport').onclick=()=>$('hImportFile').click();
- $('hImportFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!d.days)throw 0;
+ // an old "Export history" file (from before the full backup) is added to the history, keeping the larger of each day's times
+ window.ppHistoryImport=d=>{if(!d||!d.days||typeof d.days!=='object')return false;
    for(const [k,v] of Object.entries(d.days)){const D=day(k);for(const [n,s] of Object.entries(v.ex||{}))D.ex[n]=Math.max(D.ex[n]||0,s);for(const n of v.done||[])if(!D.done.includes(n))D.done.push(n);if(v.note&&(!D.note||v.note.length>D.note.length))D.note=v.note}
-   dirty=true;save();render()}catch(err){alert('That file isn’t a Piano Practice history.')}e.target.value=''};
+   dirty=true;save();render();return true};
  // keep the tab state in step with the shell
  new MutationObserver(()=>{view=shell.dataset.view;tb.setAttribute('aria-selected',view==='history');if(view==='history')render()}).observe(shell,{attributes:true,attributeFilter:['data-view']});
  tb.addEventListener('click',()=>{shell.dataset.view='history';nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b===tb));try{const s=JSON.parse(localStorage.getItem('pp-alt-shell')||'{}');s.view='history';localStorage.setItem('pp-alt-shell',JSON.stringify(s))}catch(e){};window.scrollTo({top:0})});
@@ -217,6 +218,7 @@ function altShellInit(){
   progressions:'<svg viewBox="0 0 24 24" class="alt-ico-chords"><ellipse cx="4.2" cy="20.2" rx="2.75" ry="1.85" transform="rotate(-24 4.2 20.2)"/><ellipse cx="4.2" cy="15.2" rx="2.75" ry="1.85" transform="rotate(-24 4.2 15.2)"/><ellipse cx="4.2" cy="10.2" rx="2.75" ry="1.85" transform="rotate(-24 4.2 10.2)"/><ellipse cx="12" cy="17.2" rx="2.75" ry="1.85" transform="rotate(-24 12 17.2)"/><ellipse cx="12" cy="12.2" rx="2.75" ry="1.85" transform="rotate(-24 12 12.2)"/><ellipse cx="12" cy="7.2" rx="2.75" ry="1.85" transform="rotate(-24 12 7.2)"/><ellipse cx="19.8" cy="14.2" rx="2.75" ry="1.85" transform="rotate(-24 19.8 14.2)"/><ellipse cx="19.8" cy="9.2" rx="2.75" ry="1.85" transform="rotate(-24 19.8 9.2)"/><ellipse cx="19.8" cy="4.2" rx="2.75" ry="1.85" transform="rotate(-24 19.8 4.2)"/></svg>',
   transcribe:'<svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg>',
   repertoire:'<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>'};
+ ICON.pieces='<svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15.5H6.5A1.5 1.5 0 0 0 5 20z"/><path d="M5 20a1.5 1.5 0 0 0 1.5 1.5H19"/><path d="M13.6 6.6v6.2"/><circle cx="12.1" cy="13" r="1.6"/><path d="M13.6 6.6q2.2.6 2.4 2.6"/></svg>';
  const TOOLS=[['ear','Ear Training','earTraining'],['dice','Chord Dice','chordDice'],['progressions','Progressions','progressionGenerator'],['repertoire','Fake Book','repertoirePanel']];   // Transcribe is left out for now (transcribe.js stays in the folder)
  const main=document.querySelector('main'),oldHeader=main.querySelector('header');
  const shell=document.createElement('div');shell.className='alt-shell';
@@ -261,13 +263,22 @@ function altShellInit(){
  const onPhone=()=>{const tb=sw.querySelector('[data-tool="transcribe"]');if(tb)tb.hidden=phone.matches;if(phone.matches&&shell.dataset.tool==='transcribe')setTool('repertoire')};
  phone.addEventListener('change',onPhone);setTimeout(onPhone,0);
  const toolOf=p=>typeof exerciseTool==='function'?exerciseTool(p):(p?(p.tool||(typeof inferTool==='function'?inferTool(p.name):null)):null);
+ // on a phone the timer bar is slimmer while the timer is stopped
+ const idle=()=>{const on=typeof running!=='undefined'&&!running&&!(typeof waiting!=='undefined'&&waiting);if(shell.classList.contains('alt-idle')===on)return;shell.classList.toggle('alt-idle',on);requestAnimationFrame(()=>{try{alignClock()}catch(e){}})};
+ {const ss=$('sessionState');if(ss)new MutationObserver(idle).observe(ss,{childList:true,characterData:true,subtree:true})}
  let lastIndex=-1;
+ // the Repertoire "tool" is the Repertoire tab, or one piece of it when the exercise points to one
+ const pieceOf=p=>{const id=p&&p.piece;if(!id||!window.ppPieces)return null;try{return ppPieces.list().find(x=>x.id===id)||null}catch(e){return null}};
+ const toolInfo=(p,t)=>{if(t==='pieces'){const pc=pieceOf(p);return ['pieces',pc?(pc.title||'Untitled'):'Repertoire',null,pc]}return TOOLS.find(x=>x[0]===t)};
  const sync=()=>{
-  const p=(typeof plan!=='undefined'&&typeof index!=='undefined')?plan[index]:null,t=toolOf(p),tool=TOOLS.find(x=>x[0]===t);
-  openTool.hidden=!tool||shell.dataset.view==='tools'&&shell.dataset.tool===t;
-  if(tool&&openTool.dataset.tool!==t){openTool.dataset.tool=t;openTool.innerHTML=ICON[t]+'<span>Open '+tool[1]+'</span><span aria-hidden="true">→</span>'}
-  openTool.onclick=()=>{if(tool){setTool(t);setView('tools')}};
-  if(typeof index!=='undefined'&&index!==lastIndex){lastIndex=index;if(tool)setTool(t)}     // the current exercise's tool is pre-selected
+  idle();
+  const p=(typeof plan!=='undefined'&&typeof index!=='undefined')?plan[index]:null,t=toolOf(p),tool=toolInfo(p,t);
+  const pc=tool&&tool[3];
+  openTool.hidden=!tool||(t==='pieces'?(!pc&&shell.dataset.view==='pieces'):(shell.dataset.view==='tools'&&shell.dataset.tool===t));
+  const key=t+'|'+(tool?tool[1]:'');
+  if(tool&&openTool.dataset.key!==key){openTool.dataset.key=key;openTool.dataset.tool=t;openTool.innerHTML=ICON[t]+'<span></span><span aria-hidden="true">→</span>';openTool.querySelector('span').textContent='Open '+tool[1]}
+  openTool.onclick=()=>{if(!tool)return;if(t==='pieces'){if(pc&&window.ppPieces)ppPieces.open(pc.id);else{const tb=top.querySelector('.alt-tabs [data-view="pieces"]');if(tb)tb.click()}return}setTool(t);setView('tools')};
+  if(typeof index!=='undefined'&&index!==lastIndex){lastIndex=index;if(tool&&t!=='pieces')setTool(t)}     // the current exercise's tool is pre-selected
   sw.querySelectorAll('button').forEach(b=>{let n=b.querySelector('.alt-now');if(b.dataset.tool===t){if(!n){n=document.createElement('span');n.className='alt-now';n.title='Current exercise';n.setAttribute('aria-label','current exercise');b.append(n)}}else if(n)n.remove()});
   badges();
  };
@@ -278,13 +289,18 @@ function altShellInit(){
    if(left){let s=left.querySelector('.alt-step');if(!s){s=document.createElement('span');s.className='alt-step';s.setAttribute('aria-hidden','true');left.prepend(s)}
     const num=String(i+1);if(s.textContent!==num)s.textContent=num;}
    const nmEl=it.querySelector('.name');it.classList.toggle('alt-break',typeof isBreak==='function'?isBreak(typeof plan!=='undefined'?plan[i]:null):(!!nmEl&&/^(break|pausa)$/i.test(nmEl.textContent.trim())));
-   const nm=it.querySelector('.name');const tt=toolOf(typeof plan!=='undefined'?plan[i]:null);const tl=TOOLS.find(x=>x[0]===tt);
+   const nm=it.querySelector('.name');const pi=typeof plan!=='undefined'?plan[i]:null,tt=toolOf(pi);const tl=toolInfo(pi,tt);
    let bd=it.querySelector('.alt-badge');
-   if(tl){if(!bd||bd.dataset.tool!==tt){if(bd)bd.remove();bd=document.createElement('span');bd.className='alt-badge';bd.dataset.tool=tt;bd.innerHTML=ICON[tt]+'<span>'+tl[1]+'</span>';(nm||it).after(bd)}}
+   if(tl){const bk=tt+'|'+tl[1];if(!bd||bd.dataset.key!==bk){if(bd)bd.remove();bd=document.createElement('span');bd.className='alt-badge';bd.dataset.tool=tt;bd.dataset.key=bk;bd.innerHTML=ICON[tt]+'<span></span>';bd.lastChild.textContent=tl[1];(nm||it).after(bd)}}
    else if(bd)bd.remove();
   });
  }
  const sched=$('schedule');if(sched)new MutationObserver(()=>{badges();planSummary()}).observe(sched,{childList:true,subtree:true});
+ // tapping a Repertoire badge in the plan opens its piece (or the Repertoire tab), and picks that exercise
+ if(sched)sched.addEventListener('click',e=>{const bd=e.target.closest('.alt-badge[data-tool="pieces"]');if(!bd)return;const it=bd.closest('.item');if(!it)return;
+  e.preventDefault();e.stopPropagation();const i=[...sched.querySelectorAll('.item')].indexOf(it);if(i<0)return;
+  if(typeof selectExercise==='function')selectExercise(i);const pc=pieceOf(plan[i]);
+  if(pc&&window.ppPieces)ppPieces.open(pc.id);else{const tb=top.querySelector('.alt-tabs [data-view="pieces"]');if(tb)tb.click()}},true);
  // plan header: title, a one-line summary and the Edit button on one row, with a progress bar under it
  const pw=planView.querySelector('.alt-plan-wrap'),ph2=pw&&pw.querySelector('.alt-h');
  const phead=document.createElement('div');phead.className='alt-plan-head';
@@ -447,6 +463,16 @@ function altShellInit(){
  try{const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   if(ios&&!standalone&&!localStorage.getItem('pp-install-hint-off')&&!window.__noSW){const n=document.createElement('div');n.className='pp-install';n.innerHTML='<span>Install Practice: tap <b>Share</b> <span aria-hidden="true">⬆︎</span> then <b>Add to Home Screen</b>. It opens like an app and works offline.</span><button type="button" aria-label="Dismiss">✕</button>';
    n.querySelector('button').addEventListener('click',()=>{n.remove();try{localStorage.setItem('pp-install-hint-off','1')}catch(e){}});setTimeout(()=>document.body.append(n),2500)}}catch(e){}
+ // ===== Restart plan: just the icon; the first tap opens it into "Restart plan?", a second tap within 4 s restarts =====
+ setTimeout(()=>{const rs=document.getElementById('reset');if(!rs||rs.dataset.ask)return;rs.dataset.ask='1';
+  for(const n of [...rs.childNodes])if(n.nodeType===3&&n.textContent.trim()){const s=document.createElement('span');s.className='alt-reset-label';s.textContent=n.textContent.trim();n.replaceWith(s)}
+  const lab=rs.querySelector('.alt-reset-label');let t=null;
+  const calm=()=>{rs.classList.remove('asking');if(lab)lab.textContent='Restart plan';clearTimeout(t)};
+  rs.addEventListener('click',e=>{
+   if(!rs.classList.contains('asking')){e.preventDefault();e.stopImmediatePropagation();rs.classList.add('asking');if(lab)lab.textContent='Restart plan?';clearTimeout(t);t=setTimeout(calm,4000);return}
+   calm()},true);
+  document.addEventListener('click',e=>{if(rs.classList.contains('asking')&&!rs.contains(e.target))calm()},true);
+ },0);
  // ===== Welcome: once, for someone opening the app for the first time (no data of their own yet) =====
  setTimeout(()=>{try{
   if(localStorage.getItem('pp-welcomed'))return;
@@ -477,7 +503,7 @@ function altShellInit(){
   const safari=/^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   let tokOn=false;try{tokOn=!!localStorage.getItem('pp-sync-token')}catch(e){}
   c.innerHTML='<h3>Back up</h3>'+(safari&&!standalone&&!tokOn?'<p class="alt-bk-warn">Safari may clear this app’s data if you don’t open it for 7 days. To keep it safe, add the app to your Home Screen, turn on sync above, or back up now and then.</p>':'')+
-   '<p class="alt-sync-p">Save all of this app’s data on this device — plan, history, songs and the details of your repertoire (the PDFs stay on the device) — in one file, to bring it back here or on another device. The GitHub key is never in it.</p>'+
+   '<p class="alt-sync-p">One file with your plan, history, songs and repertoire details, to restore here or on another device. The PDFs and the GitHub key aren’t in it.</p>'+
    '<div class="alt-sync-row"><button type="button" class="alt-btn-primary alt-bk-save">Back up everything</button><button type="button" class="alt-bk-load">Restore from a backup…</button></div><div class="alt-bk-ask" hidden></div><p class="alt-sync-msg alt-bk-msg"></p>';
   const msg=t=>{c.querySelector('.alt-bk-msg').textContent=t};
   c.querySelector('.alt-bk-save').addEventListener('click',()=>{const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(ours(k))data[k]=localStorage.getItem(k)}
@@ -486,6 +512,7 @@ function altShellInit(){
    msg('Backed up '+Object.keys(data).length+' parts of your data.');try{localStorage.setItem('pp-last-backup',new Date().toISOString())}catch(e){}});
   c.querySelector('.alt-bk-load').addEventListener('click',()=>{const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
    inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;let file;try{file=JSON.parse(await f.text())}catch(e){msg('That file isn’t a Practice backup.');return}
+    if(file&&file.days&&!file.app&&window.ppHistoryImport){msg(ppHistoryImport(file)?'Added the practice history from that file.':'That file isn’t a Practice backup.');return}   // an old history export
     if(!file||file.app!=='Practice'||!file.data||typeof file.data!=='object'){msg('That file isn’t a Practice backup.');return}
     const ask=c.querySelector('.alt-bk-ask');ask.hidden=false;
     ask.innerHTML='<p>Replace everything in the app on this device with the backup from '+new Date(file.saved||Date.now()).toLocaleDateString()+'?</p><div class="alt-sync-row"><button type="button" class="alt-btn-primary alt-bk-yes">Yes, restore</button><button type="button" class="alt-bk-no">Cancel</button></div>';

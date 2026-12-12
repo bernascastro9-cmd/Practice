@@ -17,7 +17,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Practice">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="stylesheet" href="fake-book.css?v=20261212a">
+  <link rel="stylesheet" href="fake-book.css?v=20261212i">
   <style>
     :root{color-scheme:dark;--bg:#171a1f;--panel:#222730;--panel2:#292f39;--line:#39414d;--text:#f4f5f7;--muted:#aab2bf;--accent:#a8d5c2;--accentText:#10231c;--warn:#f2c879}
     *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -383,9 +383,9 @@ h1.brand-title:before{content:none!important;display:none!important}
 .apple-layout,.apple-layout>*,.apple-workspace,.apple-workspace>*,.panel{min-width:0}
 .piano-scroll{max-width:100%;overflow-x:auto}
 </style>
-<link rel="stylesheet" href="theme.css?v=20261212a">
-<link rel="stylesheet" href="interface.css?v=20261212a">
-<link rel="stylesheet" href="pieces.css?v=20261212a">
+<link rel="stylesheet" href="theme.css?v=20261212i">
+<link rel="stylesheet" href="interface.css?v=20261212i">
+<link rel="stylesheet" href="pieces.css?v=20261212i">
   <style id="pp-splash-css">
   /* opening: the logo's eighth note alone on the app's background, then a zoom into its stem; drawn at 16× and shown at 1/16, so it stays sharp while it grows */
   #pp-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#edf0f4;overflow:hidden}
@@ -442,7 +442,7 @@ h1.brand-title:before{content:none!important;display:none!important}
 
   <section class="panel dice-only" id="chordDice" aria-label="Chord dice practice" hidden>
     <div class="dice-head">
-      <div><h2>Chord Dice</h2><div class="muted"></div></div>
+      <div><h2>Chord Dice</h2><div class="muted tool-desc">Roll a chord symbol and play it. A round has 36 chords.</div></div>
     </div>
     <div class="dice-progress"><div id="diceBar"></div></div>
     <div class="dice-head">
@@ -459,7 +459,7 @@ h1.brand-title:before{content:none!important;display:none!important}
     <div class="dice-actions">
       <button class="secondary" id="revealChord" type="button" disabled hidden>Reveal answer</button>
     </div>
-    <div class="dice-head" style="margin-top:18px"><h2>History</h2></div>
+    <div class="dice-head" id="diceHistHead" style="margin-top:18px" hidden><h2>History</h2></div>
     <div id="diceHistory" aria-live="polite"></div>
     <div class="dice-actions">
       <button class="secondary" id="reshuffleDice" type="button">Restart round</button>
@@ -467,7 +467,7 @@ h1.brand-title:before{content:none!important;display:none!important}
   </section>
 
   <section class="panel ear-only" id="earTraining" aria-label="Ear training" hidden>
-    <div class="ear-top"><div><h2>Ear Training</h2><div class="muted"></div></div><span class="pill" id="earScore">0</span></div>
+    <div class="ear-top"><div><h2>Ear Training</h2><div class="muted tool-desc" id="earDesc">Hear a starting note, sing the interval, then check it on the keys.</div></div><span class="pill" id="earScore">0</span></div>
     <button class="ear-challenge" id="earChallenge" type="button" aria-label="Get a new interval">
       <span class="eyebrow" id="earCardPrompt"></span>
       <span class="ear-note ear-start" id="earRoot"><span class="starter-stack"><svg class="starter-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22.4v-2.6a12.6 12.6 0 0 1 25.2 0c0 8.1-5.9 11.3-10.2 14.6-3.1 2.4-3.4 7.6-9.4 7.6-4.8 0-7.6-3.5-7.6-7.7"/><path d="M19 23v-3.4a5.6 5.6 0 0 1 11.2 0c0 3-1.7 5.3-4.1 6.8-2.4 1.5-3.7 2.8-3.7 5.5"/></svg><span class="starter-label">TAP TO START</span></span></span>
@@ -482,7 +482,8 @@ h1.brand-title:before{content:none!important;display:none!important}
 
 
   <section class="panel" id="progressionGenerator" aria-label="Key generator for chord progressions" hidden>
-    <h2>Key Generator</h2>
+    <h2>Progressions</h2>
+    <div class="muted tool-desc">Tap for a random key, then build a chord progression in it.</div>
     <button id="generateKey" class="key-empty" type="button" aria-label="Generate a key"><span class="starter-stack"><svg class="starter-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 31.6V10.5L39 6v22"/><path d="M19 15l20-4.5"/><ellipse cx="12.4" cy="34.1" rx="6.8" ry="4.3" transform="rotate(-18 12.4 34.1)"/><ellipse cx="32.4" cy="30.9" rx="6.8" ry="4.3" transform="rotate(-18 32.4 30.9)"/></svg><span class="starter-label">TAP TO GENERATE</span></span></button>
   </section>
   <!-- Transcribe: left out for now (transcribe.js stays in the folder; to bring it back, put back <section class="panel" id="transcribePanel"></section> and its script) -->
@@ -609,7 +610,7 @@ B: | Gm7 | C7 | Fmaj7 | % |"></textarea></label>
   <div class="practice-only" id="editActions" hidden style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
     <button class="secondary" id="addExercise" type="button">+ Add exercise</button>
     <button class="secondary" id="addBreak" type="button">+ Add break</button>
-    <button class="secondary" id="restorePlan" type="button">Reset plan</button>
+    <button class="secondary" id="restorePlan" type="button">Original plan</button>
   </div>
 
   
@@ -628,7 +629,7 @@ const defaultPlan = [
   {name:"Break", minutes:10, kind:"break"},
   {name:"Create chord progressions", minutes:25, tool:"progressions"},
   {name:"Improvise over chords", minutes:25},
-  {name:"Repertoire", minutes:23, tool:"repertoire"}
+  {name:"Repertoire", minutes:23, tool:"pieces"}
 ];
 const $ = id => document.getElementById(id);
 const timerKey="piano-study-timer-v2", planKey="piano-study-custom-plan-v1";
@@ -645,7 +646,8 @@ function inferTool(name){
   if(["ear training","treino auditivo"].includes(n))return "ear";
   if(n==="chord dice"||isOldChordFlashcardName(n)||n==="cartões de acordes")return "dice";
   if(["create chord progressions","create a progression","criar progressões harmónicas"].includes(n))return "progressions";
-  if(["fake book","repertoire","repertório","repertorio"].includes(n))return "repertoire";   // the old names still open the Fake Book
+  if(["repertoire","repertório","repertorio"].includes(n))return "pieces";
+  if(n==="fake book")return "repertoire";
   return null;
 }
 const originalExerciseNames={"Treino auditivo": "Ear training", "Aquecimento Hanon": "Hanon warm-up", "Escalas": "Scales", "Pausa": "Break", "Arpejos": "Arpeggios", "Cartões de acordes": "Chord Dice", "Criar progressões harmónicas": "Create chord progressions", "Improvisar sobre acordes": "Improvise over chords", "Repertório": "Repertoire", "Novo exercício": "New exercise", "Exercício": "Exercise"};
@@ -660,8 +662,10 @@ function loadPlan(){
   try{
     const saved=JSON.parse(localStorage.getItem(planKey)||"null");
     if(Array.isArray(saved)&&!localStorage.getItem("pp-fakebook-name-fix")){saved.forEach(x=>{if(x&&x.name==="Fake Book"&&x.tool==="repertoire")x.name="Repertoire"});try{localStorage.setItem("pp-fakebook-name-fix","1")}catch(e){}}
+    // the "Repertoire" exercise now opens the Repertoire tab (it used to open the Fake Book); done once
+    if(Array.isArray(saved)&&!localStorage.getItem("pp-rep-tool-fix")){saved.forEach(x=>{if(x&&x.tool==="repertoire"&&["repertoire","repertório","repertorio"].includes(String(x.name||"").trim().toLowerCase()))x.tool="pieces"});try{localStorage.setItem("pp-rep-tool-fix","1");localStorage.setItem(planKey,JSON.stringify(saved))}catch(e){}}
     if(Array.isArray(saved)&&saved.length&&saved.every(x=>typeof x.name==="string"&&Number.isFinite(x.minutes)&&x.minutes>0)){
-      const updated=saved.map(x=>({name:normalizeExerciseName(x.name,x.tool),minutes:Math.min(240,Math.max(1,Math.round(x.minutes))),tool:["ear","dice","progressions","repertoire","none"].includes(x.tool)?x.tool:inferTool(x.name),...(isBreak(x)?{kind:"break",tool:"none"}:{})}));
+      const updated=saved.map(x=>({name:normalizeExerciseName(x.name,x.tool),minutes:Math.min(240,Math.max(1,Math.round(x.minutes))),tool:["ear","dice","progressions","repertoire","pieces","none"].includes(x.tool)?x.tool:inferTool(x.name),...(x.piece?{piece:String(x.piece)}:{}),...(isBreak(x)?{kind:"break",tool:"none"}:{})}));
       // Persist the new name without losing the user's custom exercise order or durations.
       if(updated.some((item,i)=>item.name!==saved[i].name)){
         try{localStorage.setItem(planKey,JSON.stringify(updated))}catch(e){}
@@ -900,6 +904,7 @@ function updateChordDice(){
   $("diceRemaining").textContent=`${36-chordDrawn.length} remaining`;
   $("diceBar").style.width=`${100*chordDrawn.length/36}%`;
   $("diceHistory").replaceChildren();
+  $("diceHistHead").hidden=!chordDrawn.length;
   chordDrawn.forEach((chord,i)=>{
     const chip=document.createElement("span");
     chip.className="history-chip"+(currentChord===chord?" current":"");
@@ -1042,14 +1047,24 @@ function renderEditor(){
       else if(i<index)index--;
       saveCustomPlan();renderEditor()});
     const tool=document.createElement("select");tool.className="tool-pick";tool.setAttribute("aria-label","Tool for "+p.name);tool.title="Tool this exercise opens";
-    for(const [v,l] of [["none","No tool"],["ear","Ear Training"],["dice","Chord Dice"],["progressions","Progressions"],["repertoire","Fake Book"]]){const o=document.createElement("option");o.value=v;o.textContent=l;tool.append(o)}
+    for(const [v,l] of [["none","No tool"],["ear","Ear Training"],["dice","Chord Dice"],["progressions","Progressions"],["repertoire","Fake Book"],["pieces","Repertoire"]]){const o=document.createElement("option");o.value=v;o.textContent=l;tool.append(o)}
     tool.value=exerciseTool(p)||"none";
-    tool.addEventListener("change",()=>{p.tool=tool.value;saveCustomPlan()});
+    // a Repertoire exercise can point to one piece: the timer's button then opens it
+    let pick=null;
+    if(tool.value==="pieces"){
+      pick=document.createElement("select");pick.className="tool-pick piece-pick";pick.setAttribute("aria-label","Piece for "+p.name);pick.title="Piece this exercise opens";
+      const list=(window.ppPieces?ppPieces.list():[]).slice().sort((a,b)=>String(a.title||"").localeCompare(String(b.title||"")));
+      const any=document.createElement("option");any.value="";any.textContent=list.length?"Any piece (opens the shelf)":"No pieces yet (opens the shelf)";pick.append(any);
+      for(const pc of list){const o=document.createElement("option");o.value=pc.id;o.textContent=(pc.title||"Untitled")+(pc.composer?" · "+pc.composer:"");pick.append(o)}
+      pick.value=list.some(x=>x.id===p.piece)?p.piece:"";
+      pick.addEventListener("change",()=>{if(pick.value)p.piece=pick.value;else delete p.piece;saveCustomPlan()});
+    }
+    tool.addEventListener("change",()=>{p.tool=tool.value;if(p.tool!=="pieces")delete p.piece;saveCustomPlan();renderEditor()});
     if(isBreak(p)){
       row.classList.add("is-break");
       const label=document.createElement("span");label.className="break-label";label.textContent=p.name||"Break";
       row.append(handle,label,mins,del);
-    }else row.append(handle,name,tool,mins,del);
+    }else{row.append(handle,name,tool,mins,del);if(pick)row.append(pick)}
     wrap.append(row);
   });
 }
@@ -1267,13 +1282,13 @@ render();
  new MutationObserver(dotStatus).observe(state,{childList:true,subtree:true});
 })();
 </script>
-<script src="import-songs.js?v=20261212a" defer></script>
-<script src="pdf-import.js?v=20261212a" defer></script>
-<script src="fake-book.js?v=20261212a" defer></script>
+<script src="import-songs.js?v=20261212i" defer></script>
+<script src="pdf-import.js?v=20261212i" defer></script>
+<script src="fake-book.js?v=20261212i" defer></script>
 <script>window.addEventListener("load",()=>{if(window.ppPiano)window.ppPiano.load().catch(()=>{});setTimeout(()=>{if(typeof centreEarKey==="function")centreEarKey(60,false)},300)});</script>
-<script src="interface.js?v=20261212a"></script>
-<script src="ear-identify.js?v=20261212a" defer></script>
-<script src="pieces.js?v=20261212a" defer></script>
+<script src="interface.js?v=20261212i"></script>
+<script src="ear-identify.js?v=20261212i" defer></script>
+<script src="pieces.js?v=20261212i" defer></script>
 <script>
 // works offline and updates itself (only on the published site: https, or localhost when testing)
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!window.__noSW)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});

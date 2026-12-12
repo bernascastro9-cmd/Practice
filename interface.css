@@ -1077,3 +1077,25 @@ html.pp-phone .alt-shell .alt-switch{grid-template-columns:none!important;grid-a
 .alt-shell #timerPanel{row-gap:0!important}
 .alt-shell #timerPanel #next{margin-top:6px}
 @media (max-width:700px){.alt-shell #timerPanel .alt-open-tool{margin-top:6px}}
+/* one line under each tool's title saying what it does */
+.alt-toolhost .tool-desc{display:block!important;color:var(--muted)!important;font:500 .88rem/1.35 var(--body)!important;margin:.3rem 0 0!important;letter-spacing:0!important;text-transform:none!important}
+#progressionGenerator>.tool-desc{margin:.3rem 0 .9rem!important}
+#diceHistHead[hidden]{display:none!important}
+/* the Fake Book's status line takes no room while it has nothing to say */
+.alt-shell #repNotice:empty{display:none!important}
+/* a Repertoire badge in the plan opens the piece */
+#schedule .alt-badge[data-tool="pieces"]{cursor:pointer}
+#schedule .alt-badge[data-tool="pieces"]:hover{color:var(--text)}
+.alt-badge[data-tool="pieces"] span{max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* phone: while the timer is stopped its bar is slimmer, so more of the page shows; it grows back when the timer runs */
+html.pp-phone .alt-shell.alt-idle .alt-timerbar{padding-top:6px!important;padding-bottom:8px!important}
+html.pp-phone .alt-shell.alt-idle #timerPanel{padding-top:5px!important;padding-bottom:5px!important}
+html.pp-phone .alt-shell.alt-idle #timerPanel .timer-face:before{width:32px!important;height:32px!important}
+html.pp-phone .alt-shell.alt-idle .alt-timerbar #timerPanel #clock{font-size:1.32rem!important}
+html.pp-phone .alt-shell.alt-idle #timerPanel .alt-playpause{width:38px!important;height:38px!important;min-width:38px!important}
+html.pp-phone .alt-shell.alt-idle #timerPanel .controls{min-height:0!important}
+html.pp-phone .alt-shell.alt-idle #timerPanel #finishEarly{width:32px!important;height:32px!important;min-width:32px!important}
+html.pp-phone .alt-shell .alt-timerbar,html.pp-phone .alt-shell #timerPanel{transition:padding .2s ease}
+/* phone: bigger names in the tool switcher */
+@media (max-width:700px){.alt-shell .alt-tools .alt-switch button{font-size:.8rem!important;letter-spacing:-.01em}.alt-shell .alt-tools .alt-switch button svg{width:1.35rem;height:1.35rem}}
+html.pp-phone .alt-shell .alt-tools .alt-switch button{font-size:.8rem!important;letter-spacing:-.01em}

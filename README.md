@@ -4,22 +4,30 @@ Web app de estudo de piano: um plano de exercícios com temporizador, quatro fer
 
 ## Interface
 
-- **Plan:** a lista de exercícios do dia, com resumo e barra de progresso. Em **Edit** escolhe-se a ferramenta de cada exercício, ajustam-se os minutos e juntam-se pausas (**+ Add break**). Os exercícios feitos ficam marcados até ao fim do dia; ao abrir a app, ela começa no primeiro exercício ainda por fazer.
+- **Plan:** a lista de exercícios do dia, com resumo e barra de progresso. Em **Edit** escolhe-se a ferramenta de cada exercício, ajustam-se os minutos e juntam-se pausas (**+ Add break**). Um exercício com a ferramenta **Repertoire** pode apontar para uma peça (segunda linha no Edit): o botão do temporizador passa a dizer "Open <peça>" e abre a partitura, e tocar no selo do exercício na lista também a abre (no telemóvel é este o caminho). Sem peça escolhida, abre a aba Repertoire. O exercício "Repertoire" do plano passou a abrir a aba Repertoire (antes abria o Fake Book); para voltar ao Fake Book, escolhe-se no Edit. **Original plan** repõe os exercícios e os minutos de origem (pergunta antes). Os exercícios feitos ficam marcados até ao fim do dia; ao abrir a app, ela começa no primeiro exercício ainda por fazer.
 - **Tools:** as quatro ferramentas, que se abrem a qualquer momento; a do exercício atual tem uma luz verde.
-- **History:** dias e minutos por exercício (o temporizador livre conta também no histórico, como "Free timer"; clicando no nome dessa linha muda-se o nome lá mesmo, Enter guarda e Esc cancela), sequência de dias (aguenta até 2 dias seguidos de descanso), tempo total, e exportação/importação do histórico.
+- **History:** dias e minutos por exercício (o temporizador livre conta também no histórico, como "Free timer"; clicando no nome dessa linha muda-se o nome lá mesmo, Enter guarda e Esc cancela), sequência de dias (aguenta até 2 dias seguidos de descanso), tempo total. Para guardar ou levar o histórico, usa-se o **Back up** (em baixo, no mesmo separador).
 - **Metrónomo:** um botão ao lado do Restart plan; ao carregar abre um painel com ▶/■ e o andamento (− / + / barra); toca gravações reais de um bloco de madeira (VCSL, CC0), encurtadas para soarem a tique de metrónomo, a alternar entre tic e tac, com o primeiro tempo de cada 4 mais forte; tem o seu próprio motor de áudio; os tiques são marcados no relógio do motor de áudio, e se a página parar um instante nenhum sai fora de tempo.
 - **Temporizador:** sempre visível numa barra no topo, com play/pausa e ✓ para dar o exercício por feito. Clicando no tempo, escreve-se lá mesmo um **temporizador livre** (Free timer) para uma coisa fora do plano: "15" são 15 minutos, "15:30" quinze minutos e meio; Enter (ou clicar fora) começa, Esc cancela; enquanto corre, o botão ✕ ao lado do ✓ cancela-o sem o contar no histórico; o exercício do plano fica onde estava, com o seu tempo, e o temporizador livre não marca nada como feito.
+
+## Restart plan
+
+No telemóvel e no computador, o **Restart plan** é só o ícone: o primeiro toque pergunta "Restart plan?", o segundo (em 4 s) recomeça.
 
 ## No telemóvel
 
 - **Temporizador:** o "Open <ferramenta>" é um botão redondo com o ícone da ferramenta, na linha do tempo; nas Tools e no Plan a barra mostra só o tempo e os botões (no Plan o exercício já está destacado na lista; o nome aparece no History).
+- **Barra do temporizador:** fica mais fina enquanto o temporizador está parado e volta ao tamanho normal quando corre.
+- **Tools:** os nomes das ferramentas no seletor são maiores.
 - **Fake Book:** o estilo, o tempo e o tom estão resumidos numa linha ("Jazz Swing · 140 bpm · C"), que abre os controlos completos; a grelha vem logo a seguir ao Play, e o mixer e a exportação ficam por baixo dela.
 
 ## Ferramentas
 
 - **Ear Training:** uma nota de partida e um intervalo, com teclado de três oitavas (dó3 a dó6) e a resposta só quando se pede.
 - **Chord Dice:** sorteia acordes; o botão **Reveal answer** só aparece quando há um acorde por revelar.
-- **Progressions (Key Generator):** sorteia tonalidades para praticar progressões.
+- **Progressions:** sorteia tonalidades para praticar progressões.
+
+Cada ferramenta tem uma linha por baixo do título a dizer o que faz (no Ear Training muda com o modo, Sing it ou Name it). No Chord Dice, o título History só aparece depois do primeiro acorde.
 - **Fake Book:** biblioteca de grelhas de acordes com uma banda de acompanhamento (piano, baixo e bateria).
 
 ## Abertura
@@ -28,11 +36,23 @@ Ao abrir, a app mostra o ícone inteiro, pequeno, sobre a cor de fundo da própr
 
 O logótipo dentro da app, os ícones e a animação usam a mesma colcheia (a do Leland), com a mesma proporção dentro do quadrado.
 
+## No telemóvel
+
+O plano não mostra o tempo feito e o que falta, e o Edit fica ao lado do título. O temporizador mostra só o tempo e os botões em todas as abas. No Fake Book há um só botão, **Play** / **Stop**.
+
+No Fake Book, uma partitura que cabe no ecrã não se mexe durante o play enquanto o compasso a tocar estiver à vista.
+
 ## Repertoire
 
 Uma aba com as peças que tocas, em PDF (`pieces.js`, `pieces.css`). **Add PDFs** (ou arrastar PDFs para a aba) cria uma peça por ficheiro, com a capa feita a partir da primeira página. Em cada peça (botão •••): título, compositor, estado (**Learning**, **Polishing**, **Ready**), tom, andamento e notas, e trocar ou apagar o PDF. Pesquisa, filtro pelo estado e ordenação (Newest, Title, Composer).
 
-Tocar na capa abre a partitura em ecrã inteiro: um toque à direita avança, à esquerda volta, ao centro mostra os controlos; também com as setas, o PageDown e os pedais Bluetooth de virar páginas. Num ecrã largo (iPad deitado, computador), duas páginas lado a lado. O ecrã não se apaga enquanto a partitura está aberta.
+Tocar na capa abre a partitura em ecrã inteiro: um toque à direita avança, à esquerda volta, ao centro mostra os controlos; também com as setas, o PageDown e os pedais Bluetooth de virar páginas. Num ecrã largo (iPad deitado, computador), duas páginas lado a lado; o botão de páginas, na barra de cima, muda para uma página de cada vez (e a app lembra-se). O ecrã não se apaga enquanto a partitura está aberta. **Zoom** até 400%: pinça com dois dedos (iPad, telemóvel), pinça no trackpad ou ⌘ + roda (Mac), botões − e + na barra (tocar na percentagem volta ao tamanho inteiro) ou teclas + − 0; com zoom, arrasta-se a página e mudam-se as páginas com as setas ‹ › da barra.
+
+**Ir para uma página:** tocar no número da página, na barra de cima (ou carregar em G no teclado), e escrever o número; Enter (ou Go) vai, Esc cancela. Um número maior do que o total vai para a última página.
+
+**Peças grandes:** a página aparece primeiro numa versão leve e logo a seguir nítida; desenha-se uma página de cada vez, a do ecrã primeiro, e depois a seguinte e a anterior ficam prontas. Ao mudar de página depressa, o que já não interessa deixa de ser desenhado, e as páginas longe da atual saem da memória (importante no iPad e no iPhone).
+
+**Tempo de prática por peça:** enquanto o temporizador corre num exercício Repertoire, o tempo conta para a peça aberta na partitura, ou, se nenhuma estiver aberta, para a peça escolhida no exercício. Cada capa mostra "Practised <quando> · <tempo total>" (a partir de 1 minuto). Com a sincronização, o tempo de cada aparelho soma-se.
 
 Com a sincronização ligada, a lista das peças vai no ficheiro de sempre e cada PDF num ficheiro secreto próprio na tua conta do GitHub, para aparecer nos outros aparelhos. O GitHub só deixa ler estes ficheiros até 10 MB, por isso um PDF acima de cerca de 7 MB fica só no aparelho onde foi posto. Apagar uma peça apaga-a também nos outros aparelhos e no GitHub. Os PDFs ficam guardados no aparelho (IndexedDB) e abrem sem internet.
 
@@ -141,6 +161,6 @@ No Safari do iPhone ou do iPad: **Partilhar → Adicionar ao ecrã principal**. 
 
 ## Guardar os dados
 
-Em **History → Back up**: **Back up everything** descarrega um ficheiro com todos os dados da app neste aparelho (plano, histórico, músicas, transcrições sem as gravações; nunca a chave do GitHub), e **Restore from a backup…** repõe-no aqui ou noutro aparelho. No Safari, uma app que não está no ecrã principal pode perder os dados se não for aberta durante 7 dias: aparece um aviso quando não há sincronização ligada.
+Em **History → Back up**: **Back up everything** descarrega um ficheiro com todos os dados da app neste aparelho (plano, histórico, músicas, transcrições sem as gravações, os dados do repertório sem os PDFs; nunca a chave do GitHub), e **Restore from a backup…** repõe-no aqui ou noutro aparelho. O Restore também aceita os ficheiros antigos do "Export history": junta esse histórico ao que já existe. No Safari, uma app que não está no ecrã principal pode perder os dados se não for aberta durante 7 dias: aparece um aviso quando não há sincronização ligada.
 
 Quem abre a app pela primeira vez vê uma página curta de boas-vindas, uma só vez.
