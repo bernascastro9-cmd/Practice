@@ -327,6 +327,11 @@ let wz=null,wzT=null;
 rd.addEventListener('wheel',e=>{if(!R.doc||!(e.ctrlKey||e.metaKey))return;e.preventDefault();   // a pinch on a Mac trackpad, or ⌘ + wheel
  if(!wz){wz={z:R.zoom,cx:e.clientX,cy:e.clientY};liveScale(1,e.clientX,e.clientY)}wz.z=Math.min(4,Math.max(1,wz.z*Math.exp(-e.deltaY*.006)));liveScale(wz.z/R.zoom);
  clearTimeout(wzT);wzT=setTimeout(()=>{const w=wz;wz=null;liveScale(1);setZoom(w.z,w.cx,w.cy)},160)},{passive:false});
+// Safari on a Mac: a pinch on the trackpad comes as "gesture" events, not as ⌘ + wheel
+let gz=null;
+rd.addEventListener('gesturestart',e=>{e.preventDefault();if(!R.doc||pinch)return;gz={z:R.zoom,s:1,cx:e.clientX||innerWidth/2,cy:e.clientY||innerHeight/2};liveScale(1,gz.cx,gz.cy)});
+rd.addEventListener('gesturechange',e=>{e.preventDefault();if(!gz)return;gz.s=Math.min(4,Math.max(1,gz.z*(e.scale||1)))/R.zoom;liveScale(gz.s)});
+rd.addEventListener('gestureend',e=>{e.preventDefault();if(!gz)return;const g=gz;gz=null;liveScale(1);setZoom(R.zoom*g.s,g.cx,g.cy)});
 let barT=null;const bar=on=>{rd.classList.toggle('bar',on);clearTimeout(barT);if(on&&!(R.zoom>1))barT=setTimeout(()=>{if(!gotoF)rd.classList.remove('bar')},2600)};   // zoomed, the controls stay
 const hideHint=()=>{if(!$('pcRH').hidden){$('pcRH').hidden=true;ls.set('pp-pieces-hint','1')}};
 async function openReader(id){const p=byId(id);if(!p)return;let blob;try{blob=await idb.get('pdf',id)}catch(e){}

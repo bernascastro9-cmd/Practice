@@ -1099,3 +1099,6 @@ html.pp-phone .alt-shell .alt-timerbar,html.pp-phone .alt-shell #timerPanel{tran
 /* phone: bigger names in the tool switcher */
 @media (max-width:700px){.alt-shell .alt-tools .alt-switch button{font-size:.8rem!important;letter-spacing:-.01em}.alt-shell .alt-tools .alt-switch button svg{width:1.35rem;height:1.35rem}}
 html.pp-phone .alt-shell .alt-tools .alt-switch button{font-size:.8rem!important;letter-spacing:-.01em}
+/* phone: the tabs sit in the sticky bar, above the timer */
+html.pp-phone .alt-shell .alt-timerbar>.alt-tabs{margin:0 0 8px!important;width:100%;box-sizing:border-box}
+html.pp-phone .alt-fbbar .fb-stop{display:none!important}   /* one Play/Stop button on a phone, as above the chart */

@@ -39,7 +39,7 @@ function altHistoryInit(shell,top,ICON){
  setInterval(save,8000);
  document.addEventListener('visibilitychange',save);window.addEventListener('pagehide',save);
  // --- tab
- const nav=top.querySelector('.alt-tabs');
+ const nav=shell.querySelector('.alt-tabs')||top.querySelector('.alt-tabs');
  const tb=document.createElement('button');tb.type='button';tb.setAttribute('role','tab');tb.dataset.view='history';
  tb.innerHTML='<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>History';
  nav.append(tb);
@@ -251,14 +251,16 @@ function altShellInit(){
  shell.append(top,timerbar,planView,toolsView);main.prepend(shell);
  if(oldHeader)oldHeader.hidden=true;
  // behaviour
- const setView=v=>{shell.dataset.view=v;top.querySelectorAll('.alt-tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===v));store();window.scrollTo({top:0})};
+ const setView=v=>{shell.dataset.view=v;shell.querySelectorAll('.alt-tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===v));store();window.scrollTo({top:0})};
  // on phones the Transcribe tool is left out (writing a score needs a bigger screen); the Fake Book opens instead
  // a phone is a phone whatever way it is held (its width in landscape can be wider than 700 px)
  const phoneUA=/iPhone|iPod|Android.+Mobile|Windows Phone/i.test(navigator.userAgent),narrow=matchMedia('(max-width: 700px)');
  const phone={get matches(){return phoneUA||narrow.matches},addEventListener:(t,f)=>narrow.addEventListener?narrow.addEventListener(t,f):narrow.addListener(f)};
- if(phoneUA)document.documentElement.classList.add('pp-phone');
+ if(phoneUA){document.documentElement.classList.add('pp-phone');
+  // on a phone the tabs stay at the top with the timer, so they can always be reached (a long Fake Book chart scrolls the page while it plays)
+  const tabsEl=top.querySelector('.alt-tabs');if(tabsEl)timerbar.prepend(tabsEl)}
  const setTool=t=>{if(t==='transcribe')t='repertoire';shell.dataset.tool=t;sw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));store()};
- top.querySelectorAll('.alt-tabs button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+ shell.querySelectorAll('.alt-tabs button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
  sw.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.tool)));
  const onPhone=()=>{const tb=sw.querySelector('[data-tool="transcribe"]');if(tb)tb.hidden=phone.matches;if(phone.matches&&shell.dataset.tool==='transcribe')setTool('repertoire')};
  phone.addEventListener('change',onPhone);setTimeout(onPhone,0);
@@ -277,7 +279,7 @@ function altShellInit(){
   openTool.hidden=!tool||(t==='pieces'?(!pc&&shell.dataset.view==='pieces'):(shell.dataset.view==='tools'&&shell.dataset.tool===t));
   const key=t+'|'+(tool?tool[1]:'');
   if(tool&&openTool.dataset.key!==key){openTool.dataset.key=key;openTool.dataset.tool=t;openTool.innerHTML=ICON[t]+'<span></span><span aria-hidden="true">→</span>';openTool.querySelector('span').textContent='Open '+tool[1]}
-  openTool.onclick=()=>{if(!tool)return;if(t==='pieces'){if(pc&&window.ppPieces)ppPieces.open(pc.id);else{const tb=top.querySelector('.alt-tabs [data-view="pieces"]');if(tb)tb.click()}return}setTool(t);setView('tools')};
+  openTool.onclick=()=>{if(!tool)return;if(t==='pieces'){if(pc&&window.ppPieces)ppPieces.open(pc.id);else{const tb=shell.querySelector('.alt-tabs [data-view="pieces"]');if(tb)tb.click()}return}setTool(t);setView('tools')};
   if(typeof index!=='undefined'&&index!==lastIndex){lastIndex=index;if(tool&&t!=='pieces')setTool(t)}     // the current exercise's tool is pre-selected
   sw.querySelectorAll('button').forEach(b=>{let n=b.querySelector('.alt-now');if(b.dataset.tool===t){if(!n){n=document.createElement('span');n.className='alt-now';n.title='Current exercise';n.setAttribute('aria-label','current exercise');b.append(n)}}else if(n)n.remove()});
   badges();
@@ -300,7 +302,7 @@ function altShellInit(){
  if(sched)sched.addEventListener('click',e=>{const bd=e.target.closest('.alt-badge[data-tool="pieces"]');if(!bd)return;const it=bd.closest('.item');if(!it)return;
   e.preventDefault();e.stopPropagation();const i=[...sched.querySelectorAll('.item')].indexOf(it);if(i<0)return;
   if(typeof selectExercise==='function')selectExercise(i);const pc=pieceOf(plan[i]);
-  if(pc&&window.ppPieces)ppPieces.open(pc.id);else{const tb=top.querySelector('.alt-tabs [data-view="pieces"]');if(tb)tb.click()}},true);
+  if(pc&&window.ppPieces)ppPieces.open(pc.id);else{const tb=shell.querySelector('.alt-tabs [data-view="pieces"]');if(tb)tb.click()}},true);
  // plan header: title, a one-line summary and the Edit button on one row, with a progress bar under it
  const pw=planView.querySelector('.alt-plan-wrap'),ph2=pw&&pw.querySelector('.alt-h');
  const phead=document.createElement('div');phead.className='alt-plan-head';
@@ -564,11 +566,13 @@ function altShellInit(){
     const short=st.replace(/^Measure\s+(\d+)\s+of\s+(\d+)/,'$1 / $2');   // "12 / 36 · Chorus 1" fits a phone
     set(bar.querySelector('.fb-status'),short+(bpm&&!/bpm/.test(st)?' · '+bpm.replace(/\s*bpm/i,'')+' bpm':''));
     const m=/Measure\s+(\d+)\s+of\s+(\d+)/.exec(st);bar.querySelector('.fb-prog i').style.width=m?Math.round(m[1]/m[2]*100)+'%':'0%';
-    const playing=/Pause/.test(play.textContent||'');const pb=bar.querySelector('.fb-play');set(pb,playing?ICON.pause:ICON.play,true);pb.setAttribute('aria-label',playing?'Pause':'Play');
+    const lbl=play.textContent||'',playing=/Pause|Stop/.test(lbl),stopsNow=/Stop/.test(lbl);   // on a phone the one button reads "■ Stop" while playing
+    const pb=bar.querySelector('.fb-play');set(pb,playing?(stopsNow?ICON.stop:ICON.pause):ICON.play,true);pb.setAttribute('aria-label',playing?(stopsNow?'Stop':'Pause'):'Play');
    };
-   const place=()=>{const r=tb.getBoundingClientRect(),card=tb.firstElementChild?tb.firstElementChild.getBoundingClientRect():r;wrap.style.top=Math.round(Math.max(0,card.bottom))+'px';bar.style.marginLeft=Math.round(card.left)+'px';bar.style.width=Math.round(card.width)+'px'};
+   const place=()=>{const r=tb.getBoundingClientRect(),tpc=$('timerPanel'),card=tpc?tpc.getBoundingClientRect():r;wrap.style.top=Math.round(Math.max(0,card.bottom))+'px';bar.style.marginLeft=Math.round(card.left)+'px';bar.style.width=Math.round(card.width)+'px'};
    const update=()=>{const sh=document.querySelector('.alt-shell'),inFb=sh&&sh.dataset.view==='tools'&&sh.dataset.tool==='repertoire';
-    const pr=play.getBoundingClientRect(),hidden=pr.bottom<tb.getBoundingClientRect().bottom+4||pr.top>innerHeight;offscreen=inFb&&hidden&&play.offsetParent!==null;
+    const pr=play.getBoundingClientRect(),hidden=pr.bottom<tb.getBoundingClientRect().bottom+pr.height*.7||pr.top>innerHeight;   // the bar comes as soon as Play is mostly under the timer, so there is always a whole button to tap
+   offscreen=inFb&&hidden&&play.offsetParent!==null;
     if(offscreen){place();sync()}wrap.classList.toggle('show',offscreen);bar.classList.toggle('show',offscreen)};
    addEventListener('scroll',update,{passive:true});addEventListener('resize',update);
    new MutationObserver(()=>{if(offscreen)sync();update()}).observe(panel,{subtree:true,childList:true,characterData:true});
