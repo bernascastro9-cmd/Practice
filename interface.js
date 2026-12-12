@@ -162,15 +162,21 @@ function altHistoryInit(shell,top,ICON){
     const tdel=[...new Set([...(remote.tdeleted||[]),...JSON.parse(ls.get(TDL)||'[]')])].slice(-1000);
     const tById=new Map();for(const x of [...(remote.transcriptions||[]),...JSON.parse(ls.get(TK)||'[]')])if(x&&x.id&&!tdel.includes(x.id)){const o=tById.get(x.id);if(!o||(x.updated||0)>(o.updated||0))tById.set(x.id,x)}
     const tmerged=[...tById.values()].sort((a,b)=>(b.updated||0)-(a.updated||0));ls.set(TK,JSON.stringify(tmerged));ls.set(TDL,JSON.stringify(tdel));if(window.ppTranscribeSync)window.ppTranscribeSync();
-    const out={version:1,updated:new Date().toISOString(),devices:{...(remote.devices||{}),[dev]:{name:devName(),updated:new Date().toISOString(),days:own.days||{}}},songs:merged,deleted,plan:planOut,transcriptions:tmerged,tdeleted:tdel};
+    // repertoire pieces (their PDFs live in secret Gists of their own): both sides together, the latest change of each, minus the deleted ones
+    const PK='pp-pieces-v1',PDL='pp-pieces-deleted';
+    const pdel=[...new Set([...(remote.pdeleted||[]),...JSON.parse(ls.get(PDL)||'[]')])].slice(-1000);
+    const pById=new Map();for(const x of [...(remote.pieces||[]),...JSON.parse(ls.get(PK)||'[]')])if(x&&x.id&&!pdel.includes(x.id)){const o=pById.get(x.id);if(!o||(x.updated||0)>(o.updated||0))pById.set(x.id,x)}
+    const pmerged=[...pById.values()];ls.set(PK,JSON.stringify(pmerged));ls.set(PDL,JSON.stringify(pdel));if(window.ppPiecesSync)window.ppPiecesSync();
+    const out={version:1,updated:new Date().toISOString(),devices:{...(remote.devices||{}),[dev]:{name:devName(),updated:new Date().toISOString(),days:own.days||{}}},songs:merged,deleted,plan:planOut,transcriptions:tmerged,tdeleted:tdel,pieces:pmerged,pdeleted:pdel};
     await gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{[FILE]:{content:JSON.stringify(out)}}})});
     ls.set('pp-sync-last',String(Date.now()));ls.set('pp-sync-devices',String(Object.keys(out.devices).length));lastMsg='';
+    if(window.ppPiecesAfterSync)setTimeout(()=>window.ppPiecesAfterSync(),0);   // upload or download the scores' PDFs
    }catch(e){lastMsg='Sync failed: '+(e&&e.message||e)}
    finally{busy=false;draw()}
   }
   function draw(state){
    if(!tok()){
-    card.innerHTML='<h3>Sync across devices</h3><p class="alt-sync-p">Keep the same history, songs and plan on your computer and your phone, through your own GitHub account. Create a key with only the <b>Gists</b> permission, paste it here, and do the same on the other device.</p>'+
+    card.innerHTML='<h3>Sync across devices</h3><p class="alt-sync-p">Keep the same history, songs, plan and repertoire (with its PDFs) on your computer and your phone, through your own GitHub account. Create a key with only the <b>Gists</b> permission, paste it here, and do the same on the other device.</p>'+
      '<p class="alt-sync-p"><a href="https://github.com/settings/tokens/new?scopes=gist&description=Practice%20app%20sync" target="_blank" rel="noopener">Create the key on GitHub →</a></p>'+
      '<div class="alt-sync-row"><input type="password" class="alt-sync-key" placeholder="Paste the key (ghp_…)" autocomplete="off" spellcheck="false" aria-label="GitHub key"><button type="button" class="alt-btn-primary alt-sync-connect">Connect</button></div><p class="alt-sync-msg"></p>';
     card.querySelector('.alt-sync-connect').addEventListener('click',async()=>{const v=card.querySelector('.alt-sync-key').value.trim();if(!v)return;ls.set('pp-sync-token',v);ls.del('pp-sync-gist');await sync();if(lastMsg){ls.del('pp-sync-token');draw()}});
@@ -457,6 +463,7 @@ function altShellInit(){
    '<li><b>Chord Dice</b> and <b>Progressions</b> — random chords and progressions to play through.</li>'+
    '<li><b>Fake Book</b> — your songs as chord charts, with a band to play along with.</li>'+
    
+   '<li><b>Repertoire</b> — your pieces as PDFs, with their details and a full-screen reader for the piano.</li>'+
    '<li><b>History</b> — your practice days and results. Turn on sync or back up there to keep them safe.</li></ul>'+
    '<button type="button" class="alt-btn-primary pp-welcome-go">Start</button></div>';
   document.body.append(w);const go=()=>{w.remove();try{localStorage.setItem('pp-welcomed','1')}catch(e){}};w.querySelector('.pp-welcome-go').addEventListener('click',go);w.addEventListener('click',e=>{if(e.target===w)go()});
@@ -470,7 +477,7 @@ function altShellInit(){
   const safari=/^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   let tokOn=false;try{tokOn=!!localStorage.getItem('pp-sync-token')}catch(e){}
   c.innerHTML='<h3>Back up</h3>'+(safari&&!standalone&&!tokOn?'<p class="alt-bk-warn">Safari may clear this app’s data if you don’t open it for 7 days. To keep it safe, add the app to your Home Screen, turn on sync above, or back up now and then.</p>':'')+
-   '<p class="alt-sync-p">Save all of this app’s data on this device — plan, history, songs and transcriptions (their notes; recordings stay on the device) — in one file, to bring it back here or on another device. The GitHub key is never in it.</p>'+
+   '<p class="alt-sync-p">Save all of this app’s data on this device — plan, history, songs and the details of your repertoire (the PDFs stay on the device) — in one file, to bring it back here or on another device. The GitHub key is never in it.</p>'+
    '<div class="alt-sync-row"><button type="button" class="alt-btn-primary alt-bk-save">Back up everything</button><button type="button" class="alt-bk-load">Restore from a backup…</button></div><div class="alt-bk-ask" hidden></div><p class="alt-sync-msg alt-bk-msg"></p>';
   const msg=t=>{c.querySelector('.alt-bk-msg').textContent=t};
   c.querySelector('.alt-bk-save').addEventListener('click',()=>{const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(ours(k))data[k]=localStorage.getItem(k)}

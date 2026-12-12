@@ -17,7 +17,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Practice">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="stylesheet" href="fake-book.css?v=20261209ab">
+  <link rel="stylesheet" href="fake-book.css?v=20261212a">
   <style>
     :root{color-scheme:dark;--bg:#171a1f;--panel:#222730;--panel2:#292f39;--line:#39414d;--text:#f4f5f7;--muted:#aab2bf;--accent:#a8d5c2;--accentText:#10231c;--warn:#f2c879}
     *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -383,8 +383,9 @@ h1.brand-title:before{content:none!important;display:none!important}
 .apple-layout,.apple-layout>*,.apple-workspace,.apple-workspace>*,.panel{min-width:0}
 .piano-scroll{max-width:100%;overflow-x:auto}
 </style>
-<link rel="stylesheet" href="theme.css?v=20261209ab">
-<link rel="stylesheet" href="interface.css?v=20261209ab">
+<link rel="stylesheet" href="theme.css?v=20261212a">
+<link rel="stylesheet" href="interface.css?v=20261212a">
+<link rel="stylesheet" href="pieces.css?v=20261212a">
   <style id="pp-splash-css">
   /* opening: the logo's eighth note alone on the app's background, then a zoom into its stem; drawn at 16× and shown at 1/16, so it stays sharp while it grows */
   #pp-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#edf0f4;overflow:hidden}
@@ -1266,12 +1267,13 @@ render();
  new MutationObserver(dotStatus).observe(state,{childList:true,subtree:true});
 })();
 </script>
-<script src="import-songs.js?v=20261209ab" defer></script>
-<script src="pdf-import.js?v=20261209ab" defer></script>
-<script src="fake-book.js?v=20261209ab" defer></script>
+<script src="import-songs.js?v=20261212a" defer></script>
+<script src="pdf-import.js?v=20261212a" defer></script>
+<script src="fake-book.js?v=20261212a" defer></script>
 <script>window.addEventListener("load",()=>{if(window.ppPiano)window.ppPiano.load().catch(()=>{});setTimeout(()=>{if(typeof centreEarKey==="function")centreEarKey(60,false)},300)});</script>
-<script src="interface.js?v=20261209ab"></script>
-<script src="ear-identify.js?v=20261209ab" defer></script>
+<script src="interface.js?v=20261212a"></script>
+<script src="ear-identify.js?v=20261212a" defer></script>
+<script src="pieces.js?v=20261212a" defer></script>
 <script>
 // works offline and updates itself (only on the published site: https, or localhost when testing)
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!window.__noSW)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
@@ -1280,6 +1282,11 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 // no pinch zoom on phones (iOS Safari ignores user-scalable=no, so the gesture itself is stopped)
 for(const ev of ["gesturestart","gesturechange","gestureend"])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+</script>
+<script>
+// the installed app on a computer: the first time it opens, its window fills the screen (around the Dock and menu bar); after that it keeps whatever size you give it
+(function(){try{var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(!standalone||/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||localStorage.getItem('pp-win-fitted'))return;
+ localStorage.setItem('pp-win-fitted','1');var x=screen.availLeft||0,y=screen.availTop||0;window.moveTo(x,y);window.resizeTo(screen.availWidth,screen.availHeight)}catch(e){}})();
 </script>
 </body>
 </html>

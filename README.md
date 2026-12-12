@@ -28,6 +28,18 @@ Ao abrir, a app mostra o ícone inteiro, pequeno, sobre a cor de fundo da própr
 
 O logótipo dentro da app, os ícones e a animação usam a mesma colcheia (a do Leland), com a mesma proporção dentro do quadrado.
 
+## Repertoire
+
+Uma aba com as peças que tocas, em PDF (`pieces.js`, `pieces.css`). **Add PDFs** (ou arrastar PDFs para a aba) cria uma peça por ficheiro, com a capa feita a partir da primeira página. Em cada peça (botão •••): título, compositor, estado (**Learning**, **Polishing**, **Ready**), tom, andamento e notas, e trocar ou apagar o PDF. Pesquisa, filtro pelo estado e ordenação (Newest, Title, Composer).
+
+Tocar na capa abre a partitura em ecrã inteiro: um toque à direita avança, à esquerda volta, ao centro mostra os controlos; também com as setas, o PageDown e os pedais Bluetooth de virar páginas. Num ecrã largo (iPad deitado, computador), duas páginas lado a lado. O ecrã não se apaga enquanto a partitura está aberta.
+
+Com a sincronização ligada, a lista das peças vai no ficheiro de sempre e cada PDF num ficheiro secreto próprio na tua conta do GitHub, para aparecer nos outros aparelhos. O GitHub só deixa ler estes ficheiros até 10 MB, por isso um PDF acima de cerca de 7 MB fica só no aparelho onde foi posto. Apagar uma peça apaga-a também nos outros aparelhos e no GitHub. Os PDFs ficam guardados no aparelho (IndexedDB) e abrem sem internet.
+
+## Janela no computador
+
+Instalada no computador (Chrome: ícone de instalar na barra de endereço; Safari: Ficheiro → Adicionar à Dock), a app abre, da primeira vez, com a janela do tamanho do ecrã disponível; depois fica com o tamanho que lhe deres.
+
 ## Ear Training — Name it
 
 No Ear Training há dois modos: **Sing it** (o treino de cantar ou tocar o intervalo) e **Name it**, para quando não há um piano à frente: a app toca um intervalo a partir de uma nota ao acaso e escolhe-se o nome (m2 a P8). Acertos a verde; num erro, a escolha fica a vermelho, a certa a verde, e o intervalo toca outra vez. Depois de responder, o botão grande passa a **Next**, e **Hear it again** volta a tocar o intervalo. Em **Settings**: **Up**, **Down**, **Together** (as duas notas juntas) ou **Mix** (ao acaso), e os intervalos do jogo (ou *Thirds, 4th, 5th, octave*; **All** escolhe todos e passa a **None**, que os tira todos, para escolher só alguns; são precisos pelo menos dois). Barra de espaços: tocar (outra vez); Enter: o seguinte. A cada 10 respostas, a percentagem fica no History (*Ear Training — name it*). Ficheiro: `ear-identify.js`.
