@@ -17,6 +17,8 @@ No telemóvel e no computador, o **Restart plan** é só o ícone: o primeiro to
 ## No telemóvel
 
 - **Temporizador:** o "Open <ferramenta>" é um botão redondo com o ícone da ferramenta, na linha do tempo; nas Tools e no Plan a barra mostra só o tempo e os botões (no Plan o exercício já está destacado na lista; o nome aparece no History).
+- **Botão ✓:** quando o tempo acaba, confirma e passa ao exercício seguinte (como o Next); num exercício já feito, salta para o próximo que falta. Só fica desligado com o plano todo feito.
+- **Edit:** arrastar os exercícios pela pega ⠿ funciona também com o temporizador a correr, e o nome que se está a escrever já não se perde.
 - **Abas:** ficam presas no topo junto ao temporizador, para se poder mudar de aba mesmo quando o Fake Book faz descer a página a seguir a grelha.
 - **Barra do Fake Book:** quando o Play fica quase todo por baixo do temporizador, aparece a barra flutuante com um só botão (▶ / ■).
 - **Barra do temporizador:** fica mais fina enquanto o temporizador está parado e volta ao tamanho normal quando corre.
@@ -49,6 +51,8 @@ No Fake Book, uma partitura que cabe no ecrã não se mexe durante o play enquan
 Uma aba com as peças que tocas, em PDF (`pieces.js`, `pieces.css`). **Add PDFs** (ou arrastar PDFs para a aba) cria uma peça por ficheiro, com a capa feita a partir da primeira página. Em cada peça (botão •••): título, compositor, estado (**Learning**, **Polishing**, **Ready**), tom, andamento e notas, e trocar ou apagar o PDF. Pesquisa, filtro pelo estado e ordenação (Newest, Title, Composer).
 
 Tocar na capa abre a partitura em ecrã inteiro: um toque à direita avança, à esquerda volta, ao centro mostra os controlos; também com as setas, o PageDown e os pedais Bluetooth de virar páginas. Num ecrã largo (iPad deitado, computador), duas páginas lado a lado; o botão de páginas, na barra de cima, muda para uma página de cada vez (e a app lembra-se). O ecrã não se apaga enquanto a partitura está aberta. **Zoom** até 400%: pinça com dois dedos (iPad, telemóvel), pinça no trackpad ou ⌘ + roda (Mac; no Safari também), botões − e + na barra (tocar na percentagem volta ao tamanho inteiro) ou teclas + − 0; com zoom, arrasta-se a página e mudam-se as páginas com as setas ‹ › da barra.
+
+**Metrónomo na partitura:** com a partitura aberta, o botão do metrónomo passa para a barra de cima (ao lado do zoom), com o mesmo painel: play/stop, − / + e o tempo. A barra não se esconde enquanto o painel está aberto. Ao fechar a partitura, o metrónomo volta para o lado do Restart plan e continua a tocar se estava a tocar.
 
 **Ir para uma página:** tocar no número da página, na barra de cima (ou carregar em G no teclado), e escrever o número; Enter (ou Go) vai, Esc cancela. Um número maior do que o total vai para a última página.
 

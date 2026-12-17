@@ -205,3 +205,11 @@ html.pp-phone .rep-transport .rep-play{flex:1}
 .pc-goto input::-webkit-outer-spin-button,.pc-goto input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .pc-goto input:focus{outline:2px solid #7fb0ff;outline-offset:1px}
 .pc-reader.goto .pc-zone{pointer-events:none}
+/* the metronome in the score's bar */
+.pc-rbar .alt-metro{position:relative;flex:none}
+.pc-rbar .alt-metro-btn{width:40px!important;height:40px!important;border-radius:50%!important;border:0!important;background:rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:none!important;min-height:0!important}
+.pc-rbar .alt-metro-btn:hover{background:rgba(255,255,255,.24)!important}
+.pc-rbar .alt-metro.running .alt-metro-btn{background:var(--accent)!important;color:#fff!important}
+.pc-rbar .alt-metro-led{top:7px;right:7px}
+.pc-rbar .alt-metro-pop{top:calc(100% + 10px);right:0;left:auto;color:var(--text);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+@media (max-width:600px){.pc-rbar .alt-metro{position:static}.pc-rbar .alt-metro-pop{left:10px;right:10px;top:calc(100% - 12px);grid-template-columns:auto auto 1fr auto;justify-items:center}.pc-rbar .alt-metro-range{width:100%}}

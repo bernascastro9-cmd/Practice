@@ -332,23 +332,29 @@ let gz=null;
 rd.addEventListener('gesturestart',e=>{e.preventDefault();if(!R.doc||pinch)return;gz={z:R.zoom,s:1,cx:e.clientX||innerWidth/2,cy:e.clientY||innerHeight/2};liveScale(1,gz.cx,gz.cy)});
 rd.addEventListener('gesturechange',e=>{e.preventDefault();if(!gz)return;gz.s=Math.min(4,Math.max(1,gz.z*(e.scale||1)))/R.zoom;liveScale(gz.s)});
 rd.addEventListener('gestureend',e=>{e.preventDefault();if(!gz)return;const g=gz;gz=null;liveScale(1);setZoom(R.zoom*g.s,g.cx,g.cy)});
-let barT=null;const bar=on=>{rd.classList.toggle('bar',on);clearTimeout(barT);if(on&&!(R.zoom>1))barT=setTimeout(()=>{if(!gotoF)rd.classList.remove('bar')},2600)};   // zoomed, the controls stay
+let barT=null;const bar=on=>{rd.classList.toggle('bar',on);clearTimeout(barT);if(on&&!(R.zoom>1))barT=setTimeout(()=>{if(!gotoF&&!rd.querySelector('.alt-metro.open'))rd.classList.remove('bar')},2600)};   // zoomed, the controls stay
 const hideHint=()=>{if(!$('pcRH').hidden){$('pcRH').hidden=true;ls.set('pp-pieces-hint','1')}};
+// the metronome comes into the score's bar while it is open, so it can be changed without leaving the score
+function placeMetro(inReader){const m=document.querySelector('.alt-metro');if(!m)return;
+ if(inReader){const at=rd.querySelector('.pc-rpages');if(m.parentNode!==at.parentNode)at.before(m)}
+ else{const rs=document.getElementById('reset');if(rs&&m.nextSibling!==rs)rs.before(m)}
+ const pop=m.querySelector('.alt-metro-pop'),b=m.querySelector('.alt-metro-btn');if(pop&&!pop.hidden){pop.hidden=true;m.classList.remove('open');if(b)b.setAttribute('aria-expanded','false')}}
 async function openReader(id){const p=byId(id);if(!p)return;let blob;try{blob=await idb.get('pdf',id)}catch(e){}
  if(!blob){local.delete(id);toast('The PDF isn’t on this device.');render();return}
  R.id=id;R.page=1;R.zoom=1;resetPages();rd.classList.remove('zoomed');$('pcRT').textContent=p.title;$('pcRC').textContent=p.composer||'';$('pcStage').replaceChildren();$('pcRP').textContent='';
- $('pcRH').hidden=!!ls.get('pp-pieces-hint');rd.hidden=false;document.documentElement.classList.add('pc-reading');bar(true);
+ $('pcRH').hidden=!!ls.get('pp-pieces-hint');rd.hidden=false;document.documentElement.classList.add('pc-reading');placeMetro(true);bar(true);
  const fsOK=!!(rd.requestFullscreen||rd.webkitRequestFullscreen);rd.querySelector('.pc-rfs').hidden=!fsOK;
  try{history.pushState({pcReader:1},'')}catch(e){}
  try{if(navigator.wakeLock)R.wake=await navigator.wakeLock.request('screen')}catch(e){}   // keep the screen on at the piano
  try{R.doc=await openDoc(blob);R.n=R.doc.numPages;const c=byId(id);if(c&&c.pdf&&!c.pdf.pages){c.pdf.pages=R.n;save()}await show()}catch(e){closeReader();toast('This PDF couldn’t be opened.')}}
-function closeReader(fromPop){if(rd.hidden)return;rd.hidden=true;document.documentElement.classList.remove('pc-reading');
+function closeReader(fromPop){if(rd.hidden)return;rd.hidden=true;document.documentElement.classList.remove('pc-reading');placeMetro(false);
  resetPages();$('pcStage').replaceChildren();if(R.doc){R.doc.destroy();R.doc=null}closeGoto(false);
  try{if(R.wake){R.wake.release();R.wake=null}}catch(e){}
  try{if(document.fullscreenElement)document.exitFullscreen();else if(document.webkitFullscreenElement)document.webkitExitFullscreen()}catch(e){}
  if(!fromPop&&history.state&&history.state.pcReader)try{history.back()}catch(e){}}
 addEventListener('popstate',()=>{if(!rd.hidden)closeReader(true)});
-rd.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+rd.addEventListener('click',e=>{if(e.target.closest('.alt-metro')){bar(true);return}   // the metronome's own buttons
+ const t=e.target.closest('button');if(!t)return;
  if(t.classList.contains('pc-znext'))turn(1);else if(t.classList.contains('pc-zprev'))turn(-1);else if(t.classList.contains('pc-zmid'))bar(!rd.classList.contains('bar'));
  else if(t.classList.contains('pc-rclose'))closeReader();else if(t.classList.contains('pc-rpage'))openGoto();
  else if(t.classList.contains('pc-rnext'))turn(1);else if(t.classList.contains('pc-rprev'))turn(-1);
@@ -356,11 +362,11 @@ rd.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  else if(t.classList.contains('pc-rpages')){ls.set('pp-pieces-pages',spread()?'1':'2');show();bar(true)}
  else if(t.classList.contains('pc-rfs')){try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else (rd.requestFullscreen||rd.webkitRequestFullscreen).call(rd)}catch(e){}bar(true)}});
 // swipe left or right on a touch screen
-let sx=null,sy=0;rd.addEventListener('touchstart',e=>{if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY}else sx=null},{passive:true});
+let sx=null,sy=0;rd.addEventListener('touchstart',e=>{if(e.target.closest&&e.target.closest('.pc-rbar')){sx=null;return}if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY}else sx=null},{passive:true});
 rd.addEventListener('touchend',e=>{if(sx==null||R.zoom>1)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){e.preventDefault();turn(dx<0?1:-1)}});
 // keys, and Bluetooth page-turner pedals (they send the arrow or page keys)
 addEventListener('keydown',e=>{if(rd.hidden)return;const k=e.key;
- if(e.target&&e.target.closest&&e.target.closest('.pc-goto'))return;   // typing a page number
+ if(e.target&&e.target.closest&&(e.target.closest('.pc-goto')||(e.target.tagName==='INPUT'&&e.target.closest('.alt-metro'))))return;   // typing a page number or a tempo
  if(k==='g'||k==='G'){if(!e.metaKey&&!e.ctrlKey){e.preventDefault();openGoto()}return}
  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();turn(1)}
  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();turn(-1)}

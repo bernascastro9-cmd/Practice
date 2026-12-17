@@ -17,7 +17,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Practice">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="stylesheet" href="fake-book.css?v=20261212i">
+  <link rel="stylesheet" href="fake-book.css?v=20261217b">
   <style>
     :root{color-scheme:dark;--bg:#171a1f;--panel:#222730;--panel2:#292f39;--line:#39414d;--text:#f4f5f7;--muted:#aab2bf;--accent:#a8d5c2;--accentText:#10231c;--warn:#f2c879}
     *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -383,9 +383,9 @@ h1.brand-title:before{content:none!important;display:none!important}
 .apple-layout,.apple-layout>*,.apple-workspace,.apple-workspace>*,.panel{min-width:0}
 .piano-scroll{max-width:100%;overflow-x:auto}
 </style>
-<link rel="stylesheet" href="theme.css?v=20261212i">
-<link rel="stylesheet" href="interface.css?v=20261212k">
-<link rel="stylesheet" href="pieces.css?v=20261212i">
+<link rel="stylesheet" href="theme.css?v=20261217b">
+<link rel="stylesheet" href="interface.css?v=20261217b">
+<link rel="stylesheet" href="pieces.css?v=20261217b">
   <style id="pp-splash-css">
   /* opening: the logo's eighth note alone on the app's background, then a zoom into its stem; drawn at 16× and shown at 1/16, so it stays sharp while it grows */
   #pp-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#edf0f4;overflow:hidden}
@@ -696,7 +696,7 @@ function render(){
   $("start").textContent=(remaining===duration)?"Start":"Resume";
   $("pause").disabled=!running;
   $("next").hidden=!waiting;
-  $("finishEarly").disabled=waiting||completedExercises.has(index);
+  $("finishEarly").disabled=!waiting&&completedExercises.has(index)&&completedExercises.size>=plan.length;
   $("status").textContent=waiting?"Finished":running?"":"";
   $("timerPanel").classList.toggle("alert",waiting);
   $("completed").textContent=`${completedExercises.size} of ${plan.length} completed`;
@@ -713,8 +713,14 @@ function render(){
   $("repertoirePanel").hidden=!showRepertoire;
   // in the classic layout the Fake Book is hidden on other exercises, so its band stops; the new interface opens tools at any time
   if(!showRepertoire && window.repertoireStop && !window.ppToolsAnytime)window.repertoireStop();
-  $("schedule").replaceChildren();
-  if(editorMode){renderEditor();save();return;}
+  if(!editorMode)$("schedule").replaceChildren();
+  if(editorMode){
+    // the timer redraws four times a second; rebuilding the editor each time broke dragging and typing
+    const sig=JSON.stringify(plan)+"|"+index+"|"+[...completedExercises].join(",");
+    const busy=document.querySelector(".edit-row.dragging")||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#schedule"));
+    // rebuilt a moment later, never inside the change/blur event that caused it (Chrome refuses to remove a field while it loses focus)
+    if(sig!==lastEditorSig&&!busy)setTimeout(()=>{if(!editorMode)return;const sg=JSON.stringify(plan)+"|"+index+"|"+[...completedExercises].join(",");const bz=document.querySelector(".edit-row.dragging")||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#schedule"));if(sg!==lastEditorSig&&!bz)renderEditor()},0);
+    save();return;}
   plan.forEach((p,i)=>{
     const row=document.createElement("button");
     row.type="button";
@@ -792,7 +798,10 @@ function completeExercise(){
 }
 $("next").addEventListener("click",()=>{if(waiting)completeExercise()});
 $("finishEarly").addEventListener("click",()=>{
-  if(waiting||completedExercises.has(index))return;
+  if(waiting){completeExercise();return}   // the time is up: ✓ confirms it and moves on, like Next
+  if(completedExercises.has(index)){   // this exercise is already done: ✓ goes to the next one still to do
+    const n=plan.findIndex((_,i)=>i>index&&!completedExercises.has(i)),k=n>=0?n:plan.findIndex((_,i)=>!completedExercises.has(i));
+    if(k<0)return;stopAlarm();stop();index=k;remaining=plan[k].minutes*60;waiting=false;render();return}
   stop();stopAlarm();completeExercise();
 });
 $("reset").addEventListener("click",()=>{
@@ -989,7 +998,9 @@ function moveExercise(from,to){
   completedExercises=new Set(plan.flatMap((p,i)=>completedItems.has(p)?[i]:[]));
   saveCustomPlan();
 }
+let lastEditorSig="";
 function renderEditor(){
+  lastEditorSig=JSON.stringify(plan)+"|"+index+"|"+[...completedExercises].join(",");
   const wrap=$("schedule");wrap.replaceChildren();
   plan.forEach((p,i)=>{
     const row=document.createElement("div");row.className="edit-row";
@@ -1023,22 +1034,23 @@ function renderEditor(){
         const target=others.findIndex(el=>e.clientY<el.getBoundingClientRect().top+el.getBoundingClientRect().height/2);
         const destination=target<0?others.length:target;
         const neighbor=others[destination];
-        if(neighbor)wrap.insertBefore(row,neighbor);else wrap.appendChild(row);
+        if(neighbor){if(row.nextElementSibling!==neighbor)wrap.insertBefore(row,neighbor)}else if(wrap.lastElementChild!==row)wrap.appendChild(row);
         current=[...wrap.children].indexOf(row);
       };
       const finish=e=>{
         if(e.pointerId!==pointerId)return;
-        handle.removeEventListener("pointermove",onMove);
-        handle.removeEventListener("pointerup",finish);
-        handle.removeEventListener("pointercancel",cancel);
+        removeEventListener("pointermove",onMove);
+        removeEventListener("pointerup",finish);
+        removeEventListener("pointercancel",cancel);
         row.classList.remove("dragging");
         if(handle.hasPointerCapture(pointerId))handle.releasePointerCapture(pointerId);
         if(current!==origin)moveExercise(origin,current);else renderEditor();
       };
-      const cancel=e=>{if(e.pointerId!==pointerId)return;handle.removeEventListener("pointermove",onMove);handle.removeEventListener("pointerup",finish);handle.removeEventListener("pointercancel",cancel);renderEditor()};
-      handle.addEventListener("pointermove",onMove);
-      handle.addEventListener("pointerup",finish);
-      handle.addEventListener("pointercancel",cancel);
+      const cancel=e=>{if(e.pointerId!==pointerId)return;removeEventListener("pointermove",onMove);removeEventListener("pointerup",finish);removeEventListener("pointercancel",cancel);renderEditor()};
+      // listened on the window: moving the row in the page drops the pointer capture, which stopped the drag after the first step
+      addEventListener("pointermove",onMove);
+      addEventListener("pointerup",finish);
+      addEventListener("pointercancel",cancel);
     });
     const del=document.createElement("button");del.type="button";del.textContent="×";del.title="Delete "+p.name;del.setAttribute("aria-label",del.title);del.className="secondary move-btn";
     del.addEventListener("click",()=>{if(plan.length<=1){alert("The plan must contain at least one exercise.");return}plan.splice(i,1);
@@ -1073,7 +1085,8 @@ function saveCustomPlan(){
   render();
 }
 $("toggleEditor").addEventListener("click",()=>{
-  editorMode=!editorMode;
+  try{const ae=document.activeElement;if(ae&&ae.closest&&ae.closest("#schedule"))ae.blur()}catch(e){}   // a name being typed is saved before the list changes
+  editorMode=!editorMode;lastEditorSig="";
   $("toggleEditor").textContent=editorMode?"Done":"Edit";
   $("editActions").hidden=!editorMode;
   $("planHint").textContent=editorMode?"Drag to reorder":"";
@@ -1282,13 +1295,13 @@ render();
  new MutationObserver(dotStatus).observe(state,{childList:true,subtree:true});
 })();
 </script>
-<script src="import-songs.js?v=20261212i" defer></script>
-<script src="pdf-import.js?v=20261212i" defer></script>
-<script src="fake-book.js?v=20261212i" defer></script>
+<script src="import-songs.js?v=20261217b" defer></script>
+<script src="pdf-import.js?v=20261217b" defer></script>
+<script src="fake-book.js?v=20261217b" defer></script>
 <script>window.addEventListener("load",()=>{if(window.ppPiano)window.ppPiano.load().catch(()=>{});setTimeout(()=>{if(typeof centreEarKey==="function")centreEarKey(60,false)},300)});</script>
-<script src="interface.js?v=20261212k"></script>
-<script src="ear-identify.js?v=20261212i" defer></script>
-<script src="pieces.js?v=20261212j" defer></script>
+<script src="interface.js?v=20261217b"></script>
+<script src="ear-identify.js?v=20261217b" defer></script>
+<script src="pieces.js?v=20261217b" defer></script>
 <script>
 // works offline and updates itself (only on the published site: https, or localhost when testing)
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!window.__noSW)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
