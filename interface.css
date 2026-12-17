@@ -713,7 +713,7 @@ svg.alt-ico-whole path{fill:currentColor!important;stroke:none!important}
 .alt-sync-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22a06b;margin-right:7px;vertical-align:1px}
 .alt-sync-dot.bad{background:#d93636}
 .alt-btn-primary{background:var(--accent);color:var(--accentText);border:0;border-radius:12px;padding:0 16px;height:40px;font:600 .92rem var(--body);cursor:pointer}
-.alt-sync{background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:16px;padding:16px 18px;margin-top:14px}
+.alt-sync,.alt-dice{background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:16px;padding:16px 18px;margin-top:14px}
 
 /* Fake Book side panel: hide button in the list header; a narrow "Songs" rail when hidden (desktop) */
 .alt-lib-hide,.alt-rail{display:none}
@@ -1102,3 +1102,26 @@ html.pp-phone .alt-shell .alt-tools .alt-switch button{font-size:.8rem!important
 /* phone: the tabs sit in the sticky bar, above the timer */
 html.pp-phone .alt-shell .alt-timerbar>.alt-tabs{margin:0 0 8px!important;width:100%;box-sizing:border-box}
 html.pp-phone .alt-fbbar .fb-stop{display:none!important}   /* one Play/Stop button on a phone, as above the chart */
+/* Chord Dice: piano connected, and the flash when a chord is recognised */
+.dice-midi{margin:.45rem 0 0;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--text);font:500 .82rem/1.35 var(--body)}
+.dice-midi[hidden]{display:none}
+#drawChord.dice-hit{animation:dice-hit .35s ease}
+@keyframes dice-hit{0%{box-shadow:0 0 0 0 color-mix(in srgb,#2fb46e 70%,transparent);border-color:#2fb46e}100%{box-shadow:0 0 0 14px transparent}}
+/* History: Chord Dice rounds */
+.alt-dice h3{margin:0 0 10px}
+.alt-dice-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.alt-dice-stats span{display:block;color:var(--muted);font:500 .76rem var(--body)}
+.alt-dice-stats b{font:700 1.25rem var(--body);font-variant-numeric:tabular-nums;color:var(--text)}
+.alt-dice-chart{width:100%;height:auto;display:block;margin:4px 0 8px}
+.alt-dice-chart .g{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}
+.alt-dice-chart text{fill:var(--muted);font:500 13px var(--body)}
+@media (max-width:700px){.alt-dice-chart text{font-size:19px}}
+.alt-dice-chart .l{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+.alt-dice-chart circle.m{fill:var(--accent)}
+.alt-dice-chart circle.t{fill:var(--panel,#fff);stroke:var(--accent);stroke-width:2}
+.alt-dice-chart circle.b{stroke:#e8a33a;stroke-width:3}
+.alt-dice-key{display:inline-flex;align-items:center;gap:5px;margin-left:8px;white-space:nowrap}
+.alt-dice-key i{width:9px;height:9px;border-radius:50%;display:inline-block;border:2px solid var(--accent)}
+.alt-dice-key i.m{background:var(--accent)}
+@media (max-width:700px){.alt-dice-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dice-done{margin:.45rem 0 0;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,#2fb46e 16%,transparent);color:var(--text);font:600 .82rem/1.35 var(--body)}

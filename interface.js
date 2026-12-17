@@ -169,7 +169,10 @@ function altHistoryInit(shell,top,ICON){
      if(o&&(o.practice||x.practice)){const pr={...(o.practice||{})};for(const [k,v] of Object.entries(x.practice||{}))if(!pr[k]||(v&&(v.s||0)>(pr[k].s||0)))pr[k]=v;x={...x,practice:pr};pById.set(x.id,{...o,practice:pr})}
      if(!o||(x.updated||0)>(o.updated||0))pById.set(x.id,x)}
     const pmerged=[...pById.values()];ls.set(PK,JSON.stringify(pmerged));ls.set(PDL,JSON.stringify(pdel));if(window.ppPiecesSync)window.ppPiecesSync();
-    const out={version:1,updated:new Date().toISOString(),devices:{...(remote.devices||{}),[dev]:{name:devName(),updated:new Date().toISOString(),days:own.days||{}}},songs:merged,deleted,plan:planOut,transcriptions:tmerged,tdeleted:tdel,pieces:pmerged,pdeleted:pdel};
+    // Chord Dice round times: every device's rounds together
+    const DK='pp-dice-rounds',dAt=new Map();for(const r of [...(remote.dice||[]),...JSON.parse(ls.get(DK)||'[]')])if(r&&r.at&&r.ms)dAt.set(String(r.at)+'|'+r.ms,r);
+    const dmerged=[...dAt.values()].sort((x,y)=>x.at-y.at).slice(-500);ls.set(DK,JSON.stringify(dmerged));if(window.ppDiceAfterSync)setTimeout(()=>window.ppDiceAfterSync(),0);
+    const out={version:1,updated:new Date().toISOString(),devices:{...(remote.devices||{}),[dev]:{name:devName(),updated:new Date().toISOString(),days:own.days||{}}},songs:merged,deleted,plan:planOut,transcriptions:tmerged,tdeleted:tdel,pieces:pmerged,pdeleted:pdel,dice:dmerged};
     await gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{[FILE]:{content:JSON.stringify(out)}}})});
     ls.set('pp-sync-last',String(Date.now()));ls.set('pp-sync-devices',String(Object.keys(out.devices).length));lastMsg='';
     if(window.ppPiecesAfterSync)setTimeout(()=>window.ppPiecesAfterSync(),0);   // upload or download the scores' PDFs

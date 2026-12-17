@@ -31,6 +31,10 @@ No telemóvel e no computador, o **Restart plan** é só o ícone: o primeiro to
 - **Chord Dice:** sorteia acordes; o botão **Reveal answer** só aparece quando há um acorde por revelar.
 - **Progressions:** sorteia tonalidades para praticar progressões.
 
+**Chord Dice — tempo da ronda:** a app conta o tempo desde o primeiro lançamento até ao 36.º acorde. Sem piano ligado, depois do último acorde toca-se no dado ("TAP WHEN DONE") para fechar a ronda. No fim aparece o tempo e se é o melhor. Rondas com menos de 20 s ou mais de 1 hora não contam. Os tempos ficam no separador **History** (cartão "Chord Dice rounds": última ronda, melhor, média das últimas 5 e gráfico, em que mais abaixo é mais rápido) e sincronizam entre aparelhos.
+
+**Chord Dice com piano MIDI (Chrome):** com o piano ligado por USB, aparece a nota "Piano connected". Ao tocar o acorde (fundamental, 3.ª e 7.ª; a 5.ª é opcional; qualquer inversão, por exemplo baixo na mão esquerda e acorde na direita), a app passa sozinha ao seguinte, com um lançamento rápido. Uma nota errada no meio não deixa avançar. O último acorde fecha a ronda sozinho. Quando a ronda acaba, o tempo aparece em grande no lugar do acorde e, se o exercício atual do plano for o Chord Dice, fica marcado como feito (como carregar em ✓): o temporizador para e passa ao exercício seguinte. No gráfico, as rondas feitas com o piano têm o ponto cheio.
+
 Cada ferramenta tem uma linha por baixo do título a dizer o que faz (no Ear Training muda com o modo, Sing it ou Name it). No Chord Dice, o título History só aparece depois do primeiro acorde.
 - **Fake Book:** biblioteca de grelhas de acordes com uma banda de acompanhamento (piano, baixo e bateria).
 
