@@ -193,7 +193,7 @@ function altHistoryInit(shell,top,ICON){
   }
   function draw(state){
    if(!tok()){
-    card.innerHTML='<h3>Sync across devices</h3><p class="alt-sync-p">The same history, plan, songs and repertoire on all your devices, through your GitHub account.</p>'+
+    card.innerHTML='<h3>Sync across devices</h3><p class="alt-sync-p">The same history, plan, songs and scores on all your devices, through your GitHub account.</p>'+
      '<p class="alt-sync-p"><a href="https://github.com/settings/tokens/new?scopes=gist&description=Practice%20app%20sync" target="_blank" rel="noopener">Create a key on GitHub →</a> It only needs the <b>Gists</b> permission. Paste it here and on your other device.</p>'+
      '<div class="alt-sync-row"><input type="password" class="alt-sync-key" placeholder="Paste the key (ghp_…)" autocomplete="off" spellcheck="false" aria-label="GitHub key"><button type="button" class="alt-btn-primary alt-sync-connect">Connect</button></div><p class="alt-sync-msg"></p>';
     card.querySelector('.alt-sync-connect').addEventListener('click',async()=>{const v=card.querySelector('.alt-sync-key').value.trim();if(!v)return;ls.set('pp-sync-token',v);ls.del('pp-sync-gist');await sync();if(lastMsg){ls.del('pp-sync-token');draw()}});
@@ -282,7 +282,7 @@ function altShellInit(){
  let lastIndex=-1;
  // the Repertoire "tool" is the Repertoire tab, or one piece of it when the exercise points to one
  const pieceOf=p=>{const id=p&&p.piece;if(!id||!window.ppPieces)return null;try{return ppPieces.list().find(x=>x.id===id)||null}catch(e){return null}};
- const toolInfo=(p,t)=>{if(t==='pieces'){const pc=pieceOf(p);return ['pieces',pc?(pc.title||'Untitled'):'Repertoire',null,pc]}return TOOLS.find(x=>x[0]===t)};
+ const toolInfo=(p,t)=>{if(t==='pieces'){const pc=pieceOf(p);return ['pieces',pc?(pc.title||'Untitled'):'Scores',null,pc]}return TOOLS.find(x=>x[0]===t)};
  const sync=()=>{
   idle();
   const p=(typeof plan!=='undefined'&&typeof index!=='undefined')?plan[index]:null,t=toolOf(p),tool=toolInfo(p,t);
@@ -309,7 +309,7 @@ function altShellInit(){
   });
  }
  const sched=$('schedule');if(sched)new MutationObserver(()=>{badges();planSummary()}).observe(sched,{childList:true,subtree:true});
- // tapping a Repertoire badge in the plan opens its piece (or the Repertoire tab), and picks that exercise
+ // tapping a Scores badge in the plan opens its piece (or the Scores tab), and picks that exercise
  if(sched)sched.addEventListener('click',e=>{const bd=e.target.closest('.alt-badge[data-tool="pieces"]');if(!bd)return;const it=bd.closest('.item');if(!it)return;
   e.preventDefault();e.stopPropagation();const i=[...sched.querySelectorAll('.item')].indexOf(it);if(i<0)return;
   if(typeof selectExercise==='function')selectExercise(i);const pc=pieceOf(plan[i]);
@@ -508,7 +508,7 @@ function altShellInit(){
    '<li><b>Chord Dice</b> and <b>Progressions</b> — random chords and progressions to play through.</li>'+
    '<li><b>Fake Book</b> — your songs as chord charts, with a band to play along with.</li>'+
    
-   '<li><b>Repertoire</b> — your pieces as PDFs, with their details and a full-screen reader for the piano.</li>'+
+   '<li><b>Scores</b> — your pieces as PDFs, with their details and a full-screen reader for the piano.</li>'+
    '<li><b>History</b> — your practice days and results. Turn on sync or back up there to keep them safe.</li></ul>'+
    '<button type="button" class="alt-btn-primary pp-welcome-go">Start</button></div>';
   document.body.append(w);const go=()=>{w.remove();try{localStorage.setItem('pp-welcomed','1')}catch(e){}};w.querySelector('.pp-welcome-go').addEventListener('click',go);w.addEventListener('click',e=>{if(e.target===w)go()});
@@ -522,7 +522,7 @@ function altShellInit(){
   const safari=/^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   let tokOn=false;try{tokOn=!!localStorage.getItem('pp-sync-token')}catch(e){}
   c.innerHTML='<h3>Back up</h3>'+(safari&&!standalone&&!tokOn?'<p class="alt-bk-warn">Safari may clear this app’s data if you don’t open it for 7 days. To keep it safe, add the app to your Home Screen, turn on sync above, or back up now and then.</p>':'')+
-   '<p class="alt-sync-p">One file with your plan, history, songs and repertoire details, to restore here or on another device. The PDFs and the GitHub key aren’t in it.</p>'+
+   '<p class="alt-sync-p">One file with your plan, history, songs and score details, to restore here or on another device. The PDFs and the GitHub key aren’t in it.</p>'+
    '<div class="alt-sync-row"><button type="button" class="alt-btn-primary alt-bk-save">Back up everything</button><button type="button" class="alt-bk-load">Restore from a backup…</button></div><div class="alt-bk-ask" hidden></div><p class="alt-sync-msg alt-bk-msg"></p>';
   const msg=t=>{c.querySelector('.alt-bk-msg').textContent=t};
   c.querySelector('.alt-bk-save').addEventListener('click',()=>{const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(ours(k))data[k]=localStorage.getItem(k)}

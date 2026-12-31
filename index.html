@@ -17,7 +17,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Practice">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="stylesheet" href="app.css?v=e9f4b90619">
+  <link rel="stylesheet" href="app.css?v=66d84f8f61">
   <style id="pp-splash-css">
   /* opening: the logo's eighth note alone on the app's background, then a zoom into its stem; drawn at 16× and shown at 1/16, so it stays sharp while it grows */
   #pp-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#edf0f4;overflow:hidden}
@@ -260,7 +260,7 @@ const defaultPlan = [
   {name:"Break", minutes:10, kind:"break"},
   {name:"Create chord progressions", minutes:25, tool:"progressions"},
   {name:"Improvise over chords", minutes:25},
-  {name:"Repertoire", minutes:23, tool:"pieces"}
+  {name:"Scores", minutes:23, tool:"pieces"}
 ];
 const $ = id => document.getElementById(id);
 const timerKey="piano-study-timer-v2", planKey="piano-study-custom-plan-v1";
@@ -655,7 +655,7 @@ function renderEditor(){
       else if(i<index)index--;
       saveCustomPlan();renderEditor()});
     const tool=document.createElement("select");tool.className="tool-pick";tool.setAttribute("aria-label","Tool for "+p.name);tool.title="Tool this exercise opens";
-    for(const [v,l] of [["none","No tool"],["ear","Ear Training"],["dice","Chord Dice"],["progressions","Progressions"],["repertoire","Fake Book"],["pieces","Repertoire"]]){const o=document.createElement("option");o.value=v;o.textContent=l;tool.append(o)}
+    for(const [v,l] of [["none","No tool"],["ear","Ear Training"],["dice","Chord Dice"],["progressions","Progressions"],["repertoire","Fake Book"],["pieces","Scores"]]){const o=document.createElement("option");o.value=v;o.textContent=l;tool.append(o)}
     tool.value=exerciseTool(p)||"none";
     // a Repertoire exercise can point to one piece: the timer's button then opens it
     let pick=null;
@@ -892,8 +892,8 @@ render();
  new MutationObserver(dotStatus).observe(state,{childList:true,subtree:true});
 })();
 </script>
-<script src="app.js?v=605896003c" defer></script><script>window.addEventListener("load",()=>{if(window.ppPiano)window.ppPiano.load().catch(()=>{});setTimeout(()=>{if(typeof centreEarKey==="function")centreEarKey(60,false)},300)});</script>
-<script src="core.js?v=b471a0ddfe"></script>
+<script src="app.js?v=164a16c533" defer></script><script>window.addEventListener("load",()=>{if(window.ppPiano)window.ppPiano.load().catch(()=>{});setTimeout(()=>{if(typeof centreEarKey==="function")centreEarKey(60,false)},300)});</script>
+<script src="core.js?v=5785e25e1f"></script>
 <script>
 // works offline and updates itself (only on the published site: https, or localhost when testing)
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!window.__noSW)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});

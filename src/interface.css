@@ -540,8 +540,7 @@ body dialog.rep-dialog button.primary{background:var(--accent)!important;color:v
  .alt-shell .rep-library.alt-open>label{display:none!important}
 }
 @media (max-width:700px){
- /* tools: no repeated "Tools" title, and the tool switcher on one sliding row */
- .alt-tools>.alt-h{display:none}
+ /* tools: the tool switcher on one sliding row */
  .alt-shell .alt-switch{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:4px 0 12px!important}
  .alt-shell .alt-switch::-webkit-scrollbar{display:none}
  .alt-shell .alt-switch button{flex:none;white-space:nowrap;padding:.55rem .8rem!important}
@@ -555,7 +554,6 @@ body dialog.rep-dialog button.primary{background:var(--accent)!important;color:v
 /* instrument pickers in the side column: one per row, name on the left */
 /* the tool switcher is centred on every screen */
 .alt-tools .alt-switch{margin-left:auto!important;margin-right:auto!important;width:fit-content;max-width:100%}
-.alt-tools>.alt-h{text-align:center}
 @media (max-width:700px){
  /* Plan / Tools / History at the top, under the app name and above the timer (no bottom bar) */
  .alt-shell{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))!important}
@@ -574,8 +572,6 @@ body dialog.rep-dialog button.primary{background:var(--accent)!important;color:v
 .alt-shell #timerPanel #exercise,.alt-shell #timerPanel #stepLabel{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* the Tools title sits on the left, like "Today's plan" and "History", on every screen */
-.alt-tools>.alt-h{text-align:left!important}
-@media (max-width:700px){.alt-tools>.alt-h{display:block!important}}
 
 @media (min-width:701px){.alt-shell .alt-tools .alt-switch{display:flex!important;width:fit-content!important;margin-left:auto!important;margin-right:auto!important}}
 /* ===== the die, drawn like an iOS glyph: one flat filled shape with the pips cut out ===== */
@@ -943,27 +939,6 @@ html.pp-phone .alt-fbbar .fb-stop{display:none!important}   /* one Play/Stop but
 .ear-iv .bar i.lo{background:#d93636}.ear-iv .bar i.mid{background:#e8a33a}.ear-iv .bar i.hi{background:#22a06b}
 #earTraining .ear-iv .v,.alt-earh .ear-iv .v{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 /* ===== History: the week panel ===== */
-.alt-week{background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:16px;padding:16px 18px;margin:14px 0}
-.alt-week .wk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.alt-week h3{margin:0;font:700 1rem var(--body)}
-.alt-week .wk-nav{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
-.alt-week .wk-nav svg{display:block}   /* drawn chevrons: centred exactly, unlike the ‹ › characters */
-.alt-week .wk-nav:disabled{opacity:.35;cursor:default}
-.alt-week .wk-top{display:flex;gap:28px}
-.alt-week .wk-top span{display:block;color:var(--muted);font:500 .78rem var(--body)}
-.alt-week .wk-top b{font:700 1.6rem var(--body);font-variant-numeric:tabular-nums;color:var(--text)}
-.alt-week .wk-cmp{margin:4px 0 0;color:var(--muted);font:600 .84rem var(--body)}
-.alt-week .wk-cmp.up{color:#22a06b}.alt-week .wk-cmp.down{color:#d9822b}
-.alt-week .wk-day:disabled{cursor:default}
-.alt-week .wk-labs .today{color:var(--text);font-weight:800}
-.alt-week .wk-sub,.alt-earh .wk-sub{margin:14px 0 8px;color:var(--muted);font:600 .72rem var(--body);letter-spacing:.09em;text-transform:uppercase}
-.alt-week .wk-list{display:grid;gap:7px}
-.alt-week .wk-row{display:grid;grid-template-columns:minmax(110px,190px) 1fr 64px;align-items:center;gap:10px;font:500 .88rem var(--body)}
-.alt-week .wk-row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.alt-week .wk-row .bar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}
-.alt-week .wk-row .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
-.alt-week .wk-row .v{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.alt-week .wk-empty{color:var(--muted);margin:8px 0 0}
 /* History: Ear Training accuracy */
 .alt-earh{background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:16px;padding:16px 18px;margin-top:14px}
 .alt-earh h3{margin:0 0 10px}
@@ -1014,7 +989,7 @@ html.pp-phone .alt-fbbar .fb-stop{display:none!important}   /* one Play/Stop but
 .pz-piece.pz-out{transition:transform .16s,opacity .16s;transform:scale(.6);opacity:0}
 .pz-piece.playing{transform:translateY(-4px)}
 .pz-piece.playing svg{filter:drop-shadow(0 6px 10px rgba(0,0,0,.28))}
-.pz-fly{position:fixed;z-index:60;margin:0;transition:transform .26s cubic-bezier(.3,.7,.3,1);pointer-events:none}
+.pz-fly{position:fixed;z-index:60;margin:0;pointer-events:none}
 .pz-ghost{position:fixed;z-index:60;pointer-events:none;transform:scale(1.08) rotate(-2deg);opacity:.95}
 .pz-ghost.pz-drop{transition:opacity .2s,transform .2s;opacity:0;transform:scale(.8)}
 body.pz-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
@@ -1039,12 +1014,11 @@ body.pz-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 /* the old "Training" scores in a day: Ear Training has its own card now */
 .alt-history .alt-htrain{display:none}
 /* "This week" is the week panel's total */
-.alt-history .alt-hstats .alt-stat:has(#hWeek){display:none}
 /* Ear Training card: the percentage big, the count small */
 .alt-earh .alt-dice-stats b small{display:block;font:500 .78rem var(--body);color:var(--muted);margin-top:2px}
 @media (max-width:700px){.ear-h-chart text{font-size:20px!important}}
 /* phone: the three History numbers side by side */
-@media (max-width:700px){.alt-history .alt-hstats{grid-template-columns:repeat(3,minmax(0,1fr))!important}.alt-history .alt-stat small{font-size:.7rem;line-height:1.25}}
+@media (max-width:700px){.alt-history .alt-hstats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.alt-history .alt-stat small{font-size:.7rem;line-height:1.25}}
 /* ===== Chord Dice: tidier layout ===== */
 #chordDice .dice-head:has(h2){display:flex!important;flex-direction:row!important;align-items:flex-start;justify-content:space-between;gap:10px}
 #chordDice .dice-midi{flex:none;margin:2px 0 0;padding:4px 10px 4px 8px;border-radius:99px;font:650 .78rem var(--body);background:color-mix(in srgb,#22a06b 14%,var(--panel));color:var(--text);border:1px solid color-mix(in srgb,#22a06b 45%,transparent);cursor:help;white-space:nowrap}
@@ -1205,9 +1179,7 @@ body.pz-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 #progressionGenerator .pz-track{gap:10px 8px!important;min-height:132px!important;align-items:center}
 #progressionGenerator .pz-track .pz-piece.pz-card{width:78px;height:108px}
 #progressionGenerator .pz-track .pz-card .c{font-size:.94rem!important}
-.pz-card.snap{animation:pz-deal .3s cubic-bezier(.2,.9,.3,1.3) both}
-@keyframes pz-deal{0%{transform:translateY(-14px) rotate(-6deg) scale(1.05)}100%{transform:none}}
-.pz-fly.pz-card{transition:transform .28s cubic-bezier(.3,.7,.3,1)}
+.pz-card.snap{animation:pz-land .16s ease-out}   /* it lands where it flew to: only a small settle, no jump */
 @media (max-width:600px){
  #progressionGenerator .pz-palette{padding:12px 0 16px}
  #progressionGenerator .pz-palette .pz-piece.pz-card{width:70px;height:100px;margin-left:-26px}
@@ -1280,7 +1252,7 @@ body.pz-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .pz-chips button{min-width:40px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:600 .85rem var(--body);cursor:pointer}
 .pz-chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accentText)}
 .pz-anyadd{padding:8px 16px;border:0;border-radius:10px;background:var(--accent);color:var(--accentText);font:600 .9rem var(--body);cursor:pointer}
-.pz-fly.pz-mini,.pz-fly.pz-anyadd{position:fixed;z-index:70;pointer-events:none;transition:transform .26s cubic-bezier(.3,.7,.3,1)}
+.pz-fly.pz-mini,.pz-fly.pz-anyadd{position:fixed;z-index:70;pointer-events:none}
 .pz-mini .h,.pz-piece.pz-card.fn-X .pz-fname{text-transform:none;letter-spacing:.02em}
 
 /* Chord Dice · band (In a key mode) */
@@ -1348,7 +1320,9 @@ body.pz-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 #progressionGenerator .pz-savedhead{display:flex;align-items:center;gap:8px;width:100%;padding:8px 2px;border:0;background:none;color:var(--text);cursor:pointer;font:inherit;text-align:left}
 #progressionGenerator .pz-savedhead .pz-lab{margin:0!important}
 #progressionGenerator .pz-count{min-width:20px;padding:0 6px;border-radius:99px;background:var(--panel2);font:700 .72rem/1.6 var(--body);color:var(--muted);text-align:center}
-#progressionGenerator .pz-chev{margin-left:auto;color:var(--muted);transition:transform .2s}
+#progressionGenerator .pz-chev{margin-left:auto;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:var(--muted);transition:transform .18s ease,background .15s}
+#progressionGenerator .pz-savedhead:hover .pz-chev{background:var(--panel2);color:var(--text)}
+#progressionGenerator .pz-savedhead{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #progressionGenerator .pz-savedhead[aria-expanded="false"] .pz-chev{transform:rotate(-90deg)}
 #progressionGenerator .pz-savedlist[hidden]{display:none}
 #progressionGenerator .pz-rowmain{display:flex!important;flex-direction:column;align-items:flex-start;gap:5px!important}
@@ -1421,10 +1395,9 @@ body.pz-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 @media (max-width:700px){.alt-shell #timerPanel #clock{font-size:1.6rem!important}}
 
 /* alignment pass */
-/* History: Backup is a card like Sync; the section switch sits centred, like the Tools switch */
+/* History: Backup is a card like Sync */
 .alt-history .alt-backup{background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:16px;padding:16px 18px;margin-top:14px}
 .alt-history .alt-backup h3{margin:0 0 8px;font:600 1.05rem var(--display,var(--body))}
-@media (min-width:701px){.alt-history .alt-hsec{margin-left:auto;margin-right:auto}}
 /* Ear Training: no empty gap above the keyboard while there is no feedback */
 #earTraining #earFeedback:empty{display:none}
 /* Progressions: saved rows stay readable before a key is chosen */
@@ -1440,22 +1413,27 @@ body.pz-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 #chordDice .dice-toolbar>.dice-keys[open]{flex:1 1 100%!important;min-width:0;max-width:100%}
 #chordDice .dice-toolbar>.db-box:not([open]) summary{display:flex;min-width:0}
 
-/* History week: Screen Time style — thin stacked bars, light grid with the scale on the right, dashed average */
-.alt-week .wk-chart{position:relative;height:150px;margin:18px 0 0;padding-right:46px}
-.alt-week .wk-gl{position:absolute;left:0;right:0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);pointer-events:none}
-.alt-week .wk-gl.base{border-top-color:var(--line)}
-.alt-week .wk-gl span{position:absolute;right:0;top:-8px;color:var(--muted);font:600 .68rem var(--body);font-variant-numeric:tabular-nums;background:var(--panel);padding-left:6px}
-.alt-week .wk-bars{position:absolute;inset:0 46px 0 0;display:grid;grid-template-columns:repeat(7,1fr)}
-.alt-week .wk-day{display:flex;justify-content:center;align-items:stretch;border:0;background:none;padding:0;cursor:pointer;height:100%;border-radius:8px}
-.alt-week .wk-day:disabled{cursor:default}
-.alt-week .wk-day:hover:not(:disabled){background:color-mix(in srgb,var(--line) 25%,transparent)}
-.alt-week .wk-col{width:min(22px,46%);display:flex;flex-direction:column-reverse;justify-content:flex-start;background:none}
-.alt-week .wk-col i{display:block;width:100%;flex:none;transition:height .25s}
-.alt-week .wk-col i:last-child{border-radius:5px 5px 0 0}
-.alt-week .wk-col i:first-child:last-child{border-radius:5px 5px 0 0}
-.alt-week .wk-day.sel{background:color-mix(in srgb,var(--accent) 9%,transparent)}   /* the day shown below */
-.alt-week .wk-labs{display:grid;grid-template-columns:repeat(7,1fr);margin:6px 46px 4px 0;text-align:center;color:var(--muted);font:600 .78rem var(--body)}
-.alt-week .wk-avg{position:absolute;left:0;right:46px;border-top:1.5px dashed #22a06b;pointer-events:none;z-index:1}
-.alt-week .wk-avg span{position:absolute;right:-46px;top:-8px;width:40px;color:#22a06b;font:700 .68rem var(--body);background:var(--panel)}
-.alt-week .wk-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
-@media (max-width:700px){.alt-week .wk-row{grid-template-columns:minmax(0,1fr) 40% 58px}}
+@keyframes pz-land{0%{transform:scale(1.05)}100%{transform:none}}
+/* everything centred: each page's title (and its line under it), the section switches; Edit / Add stay at the right */
+.alt-shell .alt-h{text-align:center}
+.alt-history .alt-hsec{margin-left:auto;margin-right:auto}
+.alt-plan-head{position:relative;justify-content:center!important}
+.alt-plan-title{flex:1;text-align:center;padding:0 90px}
+.alt-plan-head .editor-toggle-wrap{position:absolute!important;right:0;bottom:0;margin:0!important}
+.alt-pieces .pc-head{position:relative;justify-content:center!important;text-align:center}
+.alt-pieces .pc-head>div:first-child{flex:1;padding:0 90px}
+.alt-pieces .pc-head .pc-add{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+@media (max-width:700px){
+ .alt-pieces .pc-head>div:first-child{padding:0 76px}
+ .alt-plan-title{padding:0}.alt-plan-title .alt-h{padding:0 76px}
+ .alt-plan-head .editor-toggle-wrap{top:0;bottom:auto}
+}
+.alt-earh .wk-sub{margin:14px 0 8px;color:var(--muted);font:600 .72rem var(--body);letter-spacing:.09em;text-transform:uppercase}
+/* dark mode: the cards stay white like real playing cards (colours inside the card switch back to light) */
+@media (prefers-color-scheme:dark){
+ .pz-piece.pz-card:not(.pz-addout),.pz-mc{--panel:#fff;--panel2:#f1f3f7;--text:#1b2230;--muted:#5d6676;--line:#d6dbe4;background:#fff!important;border-color:#d6dbe4!important;color:#1b2230}
+ .pz-piece.pz-card:not(.pz-addout){box-shadow:0 1px 2px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.3)!important}
+ .pz-piece.pz-card.fn-T{--suit:#16875a}.pz-piece.pz-card.fn-S{--suit:#c27a0e}.pz-piece.pz-card.fn-D{--suit:#cf3f3b}.pz-piece.pz-card.fn-X{--suit:#6a5cd0}
+ .pz-mc.fn-T{--suit:#16875a}.pz-mc.fn-S{--suit:#c27a0e}.pz-mc.fn-D{--suit:#cf3f3b}.pz-mc.fn-X{--suit:#6a5cd0}
+}
+.pz-card .pz-fname{letter-spacing:.02em;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:clip}   /* "subdominant" fits the card */

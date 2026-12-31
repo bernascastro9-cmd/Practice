@@ -44,17 +44,17 @@ function setThumb(id,blob){const old=thumbs.get(id);if(old)URL.revokeObjectURL(o
 
 // ---------- the tab and the view ----------
 const tab=document.createElement('button');tab.type='button';tab.setAttribute('role','tab');tab.dataset.view='pieces';
-tab.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15.5H6.5A1.5 1.5 0 0 0 5 20z"/><path d="M5 20a1.5 1.5 0 0 0 1.5 1.5H19"/><path d="M13.6 6.6v6.2"/><circle cx="12.1" cy="13" r="1.6"/><path d="M13.6 6.6q2.2.6 2.4 2.6"/></svg>Repertoire';
+tab.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15.5H6.5A1.5 1.5 0 0 0 5 20z"/><path d="M5 20a1.5 1.5 0 0 0 1.5 1.5H19"/><path d="M13.6 6.6v6.2"/><circle cx="12.1" cy="13" r="1.6"/><path d="M13.6 6.6q2.2.6 2.4 2.6"/></svg>Scores';
 const hist=nav.querySelector('[data-view="history"]');nav.insertBefore(tab,hist||null);
 const view=document.createElement('section');view.className='alt-view alt-pieces';view.id='piecesView';
 view.innerHTML=
- '<div class="pc-head"><div><h2 class="alt-h">Repertoire</h2><p class="pc-count" id="pcCount"></p></div>'+
+ '<div class="pc-head"><div><h2 class="alt-h">Scores</h2><p class="pc-count" id="pcCount"></p></div>'+
  '<button type="button" class="pc-add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add PDFs</button></div>'+
  '<div class="pc-tools"><label class="pc-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input type="search" id="pcSearch" placeholder="Search pieces" autocomplete="off"></label>'+
  '<div class="pc-seg" role="radiogroup" aria-label="Show"></div>'+
  '<label class="pc-sort"><span class="pc-vh">Sort</span><select id="pcSort"><option value="recent">Newest</option><option value="title">Title</option><option value="composer">Composer</option></select></label></div>'+
  '<div class="pc-grid" id="pcGrid"></div>'+
- '<div class="pc-empty" id="pcEmpty" hidden><div class="pc-empty-art" aria-hidden="true"><span></span><span></span><span></span></div><h3>Your repertoire starts here</h3>'+
+ '<div class="pc-empty" id="pcEmpty" hidden><div class="pc-empty-art" aria-hidden="true"><span></span><span></span><span></span></div><h3>Your scores start here</h3>'+
   '<p>Add the PDFs of the pieces you play. Each one gets its cover, its details and a full-screen reader for the piano.</p><button type="button" class="pc-add pc-add-big">Add PDFs</button><p class="pc-drophint">or drop them here</p></div>'+
  '<p class="pc-none" id="pcNone" hidden>No pieces match.</p>'+
  '<input type="file" id="pcFile" accept="application/pdf,.pdf" multiple hidden>'+

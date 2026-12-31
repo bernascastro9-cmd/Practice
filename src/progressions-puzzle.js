@@ -75,11 +75,15 @@
   if(!a.length){el.innerHTML='';return}
   const rom=romOf;
   const FN0=['T','S','T','S','D','T','D'],mc=i=>{const c=key?chordOf(i):null,fn=c?c.fn:(typeof i==='number'?FN0[i]:'X');return '<span class="pz-mc fn-'+fn+'"><b>'+esc(rom(i))+'</b>'+(c?'<i>'+esc(c.symbol)+'</i>':'')+'</span>'};
-  el.innerHTML='<button type="button" class="pz-savedhead" aria-expanded="'+!savedMin+'"><span class="pz-lab">Saved</span><span class="pz-count">'+a.length+'</span><span class="pz-chev" aria-hidden="true">▾</span></button>'+
+  el.innerHTML='<button type="button" class="pz-savedhead" aria-expanded="'+!savedMin+'"><span class="pz-lab">Saved</span><span class="pz-count">'+a.length+'</span><span class="pz-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>'+
    '<div class="pz-savedlist"'+(savedMin?' hidden':'')+'>'+a.map(p=>'<div class="pz-row" data-id="'+esc(p.id)+'">'+
    '<button type="button" class="pz-rowmain" data-act="'+(key?'play':'')+'"'+(key?' title="Play"':' disabled')+'>'+(p.name===p.degs.map(rom).join(' – ')?'':'<span class="n">'+esc(p.name)+'</span>')+'<span class="pz-mcs">'+p.degs.map(mc).join('')+'</span></button>'+
    (key?'<button type="button" class="pz-use" data-act="load">Use</button>':'')+'<button type="button" class="pz-del" data-act="del" aria-label="Delete '+esc(p.name)+'" title="Delete">✕</button></div>').join('')+'</div>';
-  el.querySelector('.pz-savedhead').onclick=()=>{savedMin=!savedMin;try{localStorage.setItem('pp-pz-saved-min',savedMin?'1':'')}catch(e){}drawSaved()}}
+  // fold / unfold in place (no redraw), so the arrow turns and the list slides at once
+  const hd=el.querySelector('.pz-savedhead'),ls=el.querySelector('.pz-savedlist');
+  hd.onclick=()=>{savedMin=!savedMin;try{localStorage.setItem('pp-pz-saved-min',savedMin?'1':'')}catch(e){}
+   hd.setAttribute('aria-expanded',String(!savedMin));ls.hidden=savedMin;
+   if(!savedMin&&ls.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)ls.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'})}}
 
  // ---------- adding, with the snap ----------
  function add(i,from){
@@ -89,9 +93,10 @@
   sound(voicing(chordOf(i),0,1.1));
   if(from&&el){   // fly from where it was picked up
    const a=from.getBoundingClientRect(),b=el.getBoundingClientRect(),fly=from.cloneNode(true);fly.classList.add('pz-fly');
-   Object.assign(fly.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});document.body.append(fly);el.style.visibility='hidden';
-   requestAnimationFrame(()=>{fly.style.transform='translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px)'});
-   setTimeout(()=>{fly.remove();el.style.visibility='';snap(el,link)},260)}
+   Object.assign(fly.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',transform:'none'});document.body.append(fly);el.style.visibility='hidden';
+   // a short flight (150 ms, starts at once) so the card lands as you let go
+   const done=()=>{fly.remove();el.style.visibility='';snap(el,link)};
+   if(fly.animate){const an=fly.animate([{transform:'translate(0,0)'},{transform:'translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px)'}],{duration:150,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'});an.onfinish=done;an.oncancel=done}else done()}
   else if(el)snap(el,link)}
  function snap(el,link){el.classList.add('snap');if(link){const b=el.querySelector('.pz-bridge');if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}setTimeout(()=>el.classList.remove('snap'),260)}
 
