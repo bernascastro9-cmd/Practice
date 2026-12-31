@@ -946,23 +946,16 @@ html.pp-phone .alt-fbbar .fb-stop{display:none!important}   /* one Play/Stop but
 .alt-week{background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:16px;padding:16px 18px;margin:14px 0}
 .alt-week .wk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .alt-week h3{margin:0;font:700 1rem var(--body)}
-.alt-week .wk-nav{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:600 1.2rem/1 var(--body);cursor:pointer}
+.alt-week .wk-nav{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
+.alt-week .wk-nav svg{display:block}   /* drawn chevrons: centred exactly, unlike the ‹ › characters */
 .alt-week .wk-nav:disabled{opacity:.35;cursor:default}
 .alt-week .wk-top{display:flex;gap:28px}
 .alt-week .wk-top span{display:block;color:var(--muted);font:500 .78rem var(--body)}
 .alt-week .wk-top b{font:700 1.6rem var(--body);font-variant-numeric:tabular-nums;color:var(--text)}
 .alt-week .wk-cmp{margin:4px 0 0;color:var(--muted);font:600 .84rem var(--body)}
 .alt-week .wk-cmp.up{color:#22a06b}.alt-week .wk-cmp.down{color:#d9822b}
-.alt-week .wk-chart{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:130px;margin:16px 0 0}
-.alt-week .wk-day{display:flex;align-items:stretch;border:0;background:none;padding:0;cursor:pointer;height:100%}
 .alt-week .wk-day:disabled{cursor:default}
-.alt-week .wk-col{flex:1;display:flex;align-items:flex-end;border-radius:8px;background:color-mix(in srgb,var(--line) 35%,transparent)}
-.alt-week .wk-col i{display:block;width:100%;border-radius:8px;background:var(--accent);transition:height .25s}
-.alt-week .wk-day.sel .wk-col{outline:2px solid var(--accent);outline-offset:2px}
-.alt-week .wk-labs{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:6px 0 4px;text-align:center;color:var(--muted);font:600 .78rem var(--body)}
 .alt-week .wk-labs .today{color:var(--text);font-weight:800}
-.alt-week .wk-avg{position:absolute;left:0;right:0;border-top:2px dashed color-mix(in srgb,#22a06b 75%,transparent);pointer-events:none;z-index:1}
-.alt-week .wk-avg span{position:absolute;right:0;top:-17px;color:#22a06b;font:700 .7rem var(--body)}
 .alt-week .wk-sub,.alt-earh .wk-sub{margin:14px 0 8px;color:var(--muted);font:600 .72rem var(--body);letter-spacing:.09em;text-transform:uppercase}
 .alt-week .wk-list{display:grid;gap:7px}
 .alt-week .wk-row{display:grid;grid-template-columns:minmax(110px,190px) 1fr 64px;align-items:center;gap:10px;font:500 .88rem var(--body)}
@@ -1426,3 +1419,43 @@ body.pz-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .alt-shell .alt-timerbar #clock{min-width:4.45ch;justify-content:flex-start!important;box-sizing:content-box}
 .alt-shell .alt-timerbar #clock{min-width:3em!important}
 @media (max-width:700px){.alt-shell #timerPanel #clock{font-size:1.6rem!important}}
+
+/* alignment pass */
+/* History: Backup is a card like Sync; the section switch sits centred, like the Tools switch */
+.alt-history .alt-backup{background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:16px;padding:16px 18px;margin-top:14px}
+.alt-history .alt-backup h3{margin:0 0 8px;font:600 1.05rem var(--display,var(--body))}
+@media (min-width:701px){.alt-history .alt-hsec{margin-left:auto;margin-right:auto}}
+/* Ear Training: no empty gap above the keyboard while there is no feedback */
+#earTraining #earFeedback:empty{display:none}
+/* Progressions: saved rows stay readable before a key is chosen */
+#progressionGenerator .pz-rowmain:disabled{opacity:1!important}
+/* Chord Dice: the Roll / Band switch right under the description */
+#chordDice .db-mode{margin:4px 0 14px!important}
+/* Chord Dice wheel: the middle (number of chords) chooses every key, or clears them */
+#chordDice .dk-centre{cursor:pointer;outline:none}
+#chordDice .dk-centre circle{fill:var(--panel);stroke:var(--line);stroke-width:1.5;transition:fill .15s,stroke .15s}
+#chordDice .dk-centre:hover circle,#chordDice .dk-centre:focus-visible circle{stroke:var(--accent);fill:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+#chordDice .dk-centre text{pointer-events:none}
+#chordDice .dice-toolbar>.dice-keys:not(.db-box):not([open]){flex:none}
+#chordDice .dice-toolbar>.dice-keys[open]{flex:1 1 100%!important;min-width:0;max-width:100%}
+#chordDice .dice-toolbar>.db-box:not([open]) summary{display:flex;min-width:0}
+
+/* History week: Screen Time style — thin stacked bars, light grid with the scale on the right, dashed average */
+.alt-week .wk-chart{position:relative;height:150px;margin:18px 0 0;padding-right:46px}
+.alt-week .wk-gl{position:absolute;left:0;right:0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);pointer-events:none}
+.alt-week .wk-gl.base{border-top-color:var(--line)}
+.alt-week .wk-gl span{position:absolute;right:0;top:-8px;color:var(--muted);font:600 .68rem var(--body);font-variant-numeric:tabular-nums;background:var(--panel);padding-left:6px}
+.alt-week .wk-bars{position:absolute;inset:0 46px 0 0;display:grid;grid-template-columns:repeat(7,1fr)}
+.alt-week .wk-day{display:flex;justify-content:center;align-items:stretch;border:0;background:none;padding:0;cursor:pointer;height:100%;border-radius:8px}
+.alt-week .wk-day:disabled{cursor:default}
+.alt-week .wk-day:hover:not(:disabled){background:color-mix(in srgb,var(--line) 25%,transparent)}
+.alt-week .wk-col{width:min(22px,46%);display:flex;flex-direction:column-reverse;justify-content:flex-start;background:none}
+.alt-week .wk-col i{display:block;width:100%;flex:none;transition:height .25s}
+.alt-week .wk-col i:last-child{border-radius:5px 5px 0 0}
+.alt-week .wk-col i:first-child:last-child{border-radius:5px 5px 0 0}
+.alt-week .wk-day.sel{background:color-mix(in srgb,var(--accent) 9%,transparent)}   /* the day shown below */
+.alt-week .wk-labs{display:grid;grid-template-columns:repeat(7,1fr);margin:6px 46px 4px 0;text-align:center;color:var(--muted);font:600 .78rem var(--body)}
+.alt-week .wk-avg{position:absolute;left:0;right:46px;border-top:1.5px dashed #22a06b;pointer-events:none;z-index:1}
+.alt-week .wk-avg span{position:absolute;right:-46px;top:-8px;width:40px;color:#22a06b;font:700 .68rem var(--body);background:var(--panel)}
+.alt-week .wk-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+@media (max-width:700px){.alt-week .wk-row{grid-template-columns:minmax(0,1fr) 40% 58px}}

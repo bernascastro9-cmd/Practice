@@ -1,7 +1,7 @@
 // Practice — the app works offline and updates itself.
 // The app's own code (page, styles, scripts) comes from the network first, so a new version arrives on its own;
 // without a connection the saved copy is used. Sounds and libraries are big and don't change: saved copy first.
-const VERSION='pp-0298c1c454';
+const VERSION='pp-1ed548f968';
 const CORE=['./','index.html','app.css','core.js','app.js','favicon.svg','manifest.webmanifest','samples/manifest.json','icons/apple-touch-icon.png','icons/icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('pp-')&&k!==VERSION&&k!=='pp-assets').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

@@ -279,3 +279,19 @@ Quem abre a app pela primeira vez vê uma página curta de boas-vindas, uma só 
 - **Chord Dice · Band:** a banda toca só baixo e bateria; os acordes são teus.
 - **Temporizador:** o relógio tem largura fixa (o nome do exercício já não salta quando os números mudam), espaços iguais entre o botão da ferramenta, play e concluído, e no telemóvel mais espaço por baixo da linha de progresso.
 - **Progressions · arrastar cartas:** a carta passa a entrar no sítio certo pela ordem de leitura (antes da primeira carta da linha cujo meio está à direita do dedo), dá para a largar no fim ou no início da progressão e já não salta para trás e para a frente enquanto as outras se afastam.
+
+### Chord Dice só com tonalidades (31/12)
+- Acabou o modo "All 36": o Chord Dice usa sempre a roda das tonalidades, e começa com **todas** escolhidas (botão **All keys** para voltar a escolher todas).
+- Cada acorde sai **uma vez por ronda**, mesmo que exista em várias das tonalidades escolhidas; vem com uma delas ao acaso (ex.: Fm7 como ii em E♭). Com todas as tonalidades são **48 acordes**: 12 notas × maj7, m7, 7 e m7♭5. O centro da roda mostra quantos acordes há.
+- As tonalidades menores usam, por agora, só a **menor natural** (i m7, ii m7♭5, ♭III maj7, iv m7, v m7, ♭VI maj7, ♭VII 7) — sem a harmónica nem a melódica, por isso não há °7. Nas Progressions, o V7 e o vii°7 da harmónica aparecem nas sugestões de fora da tonalidade. As etiquetas das ligações usam os graus da própria tonalidade (ex.: v–i, ♭VII–i em menor).
+- O meio-diminuto passou a chamar-se **m7♭5** em toda a app (sem "ø"; nos graus, ex.: "vii · Bm7♭5").
+- O gráfico do History só conta rondas com todas as tonalidades (48 acordes). As rondas antigas de 36 continuam guardadas, mas não entram no gráfico.
+- Limpeza: saiu a lista antiga dos 36 acordes e o modo "All 36".
+
+### Arrumação e roda (31/12)
+- **Roda das tonalidades:** tocar no centro (onde diz quantos acordes há) escolhe todas as tonalidades; tocar outra vez tira-as todas. Sem tonalidades, o dado diz "Choose keys in Chords" e não rola. Saiu o botão "All keys" (o centro faz isso).
+- **Alinhamentos:** o Roll / Band fica logo por baixo da descrição (como Sing it / Name it), antes das opções; em Band o dado aparece por baixo das opções. O "Back up" do History é um cartão como o "Sync"; as secções do History ficam centradas como o seletor das Tools; no Ear Training saiu o espaço vazio por cima do teclado; as progressões guardadas já não aparecem esbatidas antes de haver tonalidade; o botão "Chords" já não é cortado ao lado do "Band".
+- **Chord Dice · graus só com uma tonalidade:** com várias tonalidades escolhidas, o dado mostra só o acorde (o grau não faz sentido sem uma tonalidade) e o interruptor "Hide the chord" desaparece; com uma só tonalidade, volta o grau e a tonalidade (ex.: iii · Gm7 · in E♭ major). A banda continua a mostrar o grau, porque toca sempre numa tonalidade de cada vez.
+- **History · semana:** as setas ‹ › passaram a ser desenhadas (chevrons) e ficam exatamente ao centro dos botões.
+- **Roda em ecrãs estreitos:** com a janela estreita (ex.: a pré-visualização), a caixa das tonalidades aberta ficava larguíssima e a roda saía do ecrã; agora ocupa a largura disponível e a roda encolhe. Texto de ajuda mais curto.
+- **History · semana ao estilo do Tempo de ecrã:** barras finas com cantos arredondados, divididas por exercício (os três com mais tempo na semana a cores, o resto a cinzento), linhas de escala discretas com os valores à direita (0, 30 min, 1 h…), média tracejada a verde e o dia escolhido com um fundo suave. A lista "By exercise" usa as mesmas cores. Saíram os blocos cinzentos por trás das barras.

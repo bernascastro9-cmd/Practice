@@ -21,7 +21,8 @@
  // ---- Roll / Band switch (above the die) ----
  const seg=document.createElement('div');seg.className='ear-seg db-mode';seg.setAttribute('role','radiogroup');seg.setAttribute('aria-label','Roll yourself or play with the band');
  seg.innerHTML='<button type="button" role="radio" data-mode="roll">Roll</button><button type="button" role="radio" data-mode="band">Band</button>';
- $('drawChord').before(seg);
+ // the switch comes first, under the description (like Sing it / Name it), before the options and the count
+ const tb0=panel.querySelector('.dice-toolbar');(tb0||$('drawChord')).before(seg);
 
  // ---- Band options: a pill like "Chords ▾" ----
  const box=document.createElement('details');box.className='dice-keys db-box';
@@ -36,7 +37,7 @@
  const stage=document.createElement('button');stage.type='button';stage.className='db-stage';stage.hidden=true;
  stage.innerHTML='<div class="alt-die alt-die-roll" aria-hidden="true"><div class="alt-die-body">'+[1,2,3,4,5,6,7,8,9].map(i=>'<i data-p="'+i+'"></i>').join('')+'</div><div class="alt-die-shadow"></div></div>'+
   '<div class="db-cur" aria-live="polite"><span class="r"></span><span class="c"></span></div><div class="db-next"></div><div class="db-dots"></div><span class="db-go">▶ Play</span>';
- seg.after(stage);
+ $('drawChord').before(stage);   // in the die's place, under the options
  const q=s=>(box.querySelector(s)||stage.querySelector(s)),die=stage.querySelector('.alt-die');
  const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
  const face=n=>die.querySelectorAll('i').forEach(p=>p.classList.toggle('on',PIPS[n].includes(+p.dataset.p)));face(5);
@@ -63,7 +64,7 @@
   q('.db-sum').textContent=styleName()+' · '+cfg.bpm;
   if(!run){q('.db-cur .r').textContent='';q('.db-cur .c').textContent='in '+T.keyLabel(k)}
  }
- function drawMode(){const ks=keyList(),band=!!ks&&cfg.mode==='band';
+ function drawMode(){const ks=keyList(),band=!!ks&&cfg.mode==='band';stage.disabled=!(ks&&ks.length);
   seg.hidden=!ks;box.hidden=!band;stage.hidden=!band;panel.classList.toggle('db-band-mode',band);
   seg.querySelectorAll('[data-mode]').forEach(b=>{const on=b.dataset.mode===(band?'band':'roll');b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on))});
   if(!band&&run)stop()}

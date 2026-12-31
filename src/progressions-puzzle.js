@@ -16,7 +16,7 @@
  const QSYM={maj7:'maj7',m7:'m7',dom7:'7',m7b5:'m7♭5',dim7:'°7',aug:'+',dom7s5:'7♯5',maj7s5:'maj7♯5',dom9:'9',maj9:'maj9',m9:'m9',m11:'m11',dom13:'13',dom7b9:'7♭9'};
  const QIV={maj7:[0,4,7,11],m7:[0,3,7,10],dom7:[0,4,7,10],m7b5:[0,3,6,10],dim7:[0,3,6,9],aug:[0,4,8],dom7s5:[0,4,8,10],maj7s5:[0,4,8,11],dom9:[0,4,7,10,14],maj9:[0,4,7,11,14],m9:[0,3,7,10,14],m11:[0,3,7,10,14,17],dom13:[0,4,10,14,21],dom7b9:[0,4,7,10,13]};
  const QBASIC=['maj7','m7','dom7','m7b5','dim7'],QMORE=['aug','dom7s5','maj7s5','dom9','maj9','m9','m11','dom13','dom7b9'],DOMQ=['dom7','dom7s5','dom9','dom13','dom7b9'],LOWQ=['m7','m7b5','dim7','m9','m11'];
- const QROM={maj7:'maj7',m7:'',dom7:'7',m7b5:'ø',dim7:'°',aug:'+',dom7s5:'+7',maj7s5:'+maj7',dom9:'9',maj9:'maj9',m9:'9',m11:'11',dom13:'13',dom7b9:'7♭9'},NUM=['I','II','III','IV','V','VI','VII'],MAJST=[0,2,4,5,7,9,11];
+ const QROM={maj7:'maj7',m7:'',dom7:'7',m7b5:'',dim7:'°',aug:'+',dom7s5:'+7',maj7s5:'+maj7',dom9:'9',maj9:'maj9',m9:'9',m11:'11',dom13:'13',dom7b9:'7♭9'},NUM=['I','II','III','IV','V','VI','VII'],MAJST=[0,2,4,5,7,9,11];
  const LETTER_OF_ST=[0,1,1,2,2,3,3,4,5,5,6,6];   // ♭II ♭III ♯IV ♭VI ♭VII
  const outTok=(lo,st,q)=>'x'+lo+'.'+st+'.'+q;
  function outRoman(t){const m=t.match(OUTRE),lo=+m[1],st=+m[2],q=m[3],acc=((st-MAJST[lo])%12+18)%12-6;
@@ -30,10 +30,11 @@
  // an extended chord on a degree of the key (Dm9 in C) links like the degree itself
  const FAM={maj9:'maj7',m9:'m7',m11:'m7',dom9:'dom7',dom13:'dom7',dom7b9:'dom7',dom7s5:'dom7'};
  function degOf(t){if(typeof t==='number')return t;const c=chordOf(t);if(!c)return null;const f=FAM[c.q]||c.q,k=chords.findIndex(d=>d.pc===c.pc&&d.q===f);return k<0?null:k}
- function linkOf(a,b){const da=degOf(a),db=degOf(b);if(da!=null&&db!=null&&LINKS[da+'-'+db])return da===5&&db===4&&key&&!key.minor?'vi–V':LINKS[da+'-'+db];if(typeof a==='number'&&typeof b==='number')return null;
-  const A=chordOf(a),B=chordOf(b);if(A&&B&&DOMQ.includes(A.q)&&((A.pc-B.pc+12)%12)===7)return 'V/'+B.roman.replace(/(maj7|maj9|\+maj7|\+7|7♭9|7|9|11|13|ø|°|\+)$/,'');return null}
+ const bare=r=>r.replace(/(maj7|7|°)$/,'');
+ function linkOf(a,b){const da=degOf(a),db=degOf(b);if(da!=null&&db!=null&&LINKS[da+'-'+db]){const L=LINKS[da+'-'+db];return /^[a-z]{4,}$/.test(L)?L:bare(chords[da].roman)+'–'+bare(chords[db].roman)}   // named in this key's own degrees (ii–V, iiø… v–i in minor)if(typeof a==='number'&&typeof b==='number')return null;
+  const A=chordOf(a),B=chordOf(b);if(A&&B&&DOMQ.includes(A.q)&&((A.pc-B.pc+12)%12)===7)return 'V/'+B.roman.replace(/(maj7|maj9|\+maj7|\+7|7♭9|7|9|11|13|°|\+)$/,'');return null}
  let key=null,chords=[],track=[],playing=null;
- const ROM_MAJ=['I','ii','iii','IV','V','vi','viiø'];
+ const ROM_MAJ=['I','ii','iii','IV','V','vi','vii'];
  const PATH='M10,6 Q10,0 16,0 H84 Q90,0 90,6 V23 A9,9 0 1 1 90,41 V58 Q90,64 84,64 H16 Q10,64 10,58 V41 A9,9 0 1 0 10,23 Z';
  // a domino: the chord on one half, its degree and function on the other
  const FNAME={T:'tonic',S:'subdominant',D:'dominant',X:'outside'},FSHORT={T:'tonic',S:'subdom.',D:'dominant'};
@@ -157,8 +158,8 @@
 
  // ---------- chords outside the key: suggestions first, then any chord ----------
  // [letter step, semitones, quality, name]
- const SUGG={major:[[5,9,'dom7','V/ii'],[6,11,'dom7','V/iii'],[0,0,'dom7','V/IV'],[1,2,'dom7','V/V'],[2,4,'dom7','V/vi'],[1,1,'dom7','tritone sub'],[3,5,'m7','borrowed iv'],[6,10,'dom7','borrowed'],[5,8,'maj7','borrowed'],[2,3,'maj7','borrowed'],[3,6,'m7b5','♯iv ø'],[4,8,'dim7','passing °']],
-  minor:[[0,0,'dom7','V/iv'],[6,10,'dom7','V/♭III'],[1,2,'dom7','V/V'],[3,5,'dom7','dorian IV'],[1,2,'m7','dorian ii'],[4,7,'m7','natural v'],[1,1,'maj7','Neapolitan'],[1,1,'dom7','tritone sub'],[0,0,'maj7','Picardy I'],[6,10,'maj7','♭VII']]};
+ const SUGG={major:[[5,9,'dom7','V/ii'],[6,11,'dom7','V/iii'],[0,0,'dom7','V/IV'],[1,2,'dom7','V/V'],[2,4,'dom7','V/vi'],[1,1,'dom7','tritone sub'],[3,5,'m7','borrowed iv'],[6,10,'dom7','borrowed'],[5,8,'maj7','borrowed'],[2,3,'maj7','borrowed'],[3,6,'m7b5','♯iv m7♭5'],[4,8,'dim7','passing °']],
+  minor:[[4,7,'dom7','harmonic V'],[6,11,'dim7','harmonic vii°'],[0,0,'dom7','V/iv'],[1,2,'dom7','V/V'],[3,5,'dom7','dorian IV'],[1,2,'m7','dorian ii'],[1,1,'maj7','Neapolitan'],[1,1,'dom7','tritone sub'],[0,0,'maj7','Picardy I'],[6,10,'maj7','♭VII']]};
  let anyRoot=null,anyQ='dom7';
  function drawMore(){if(!key)return;const list=SUGG[key.minor?'minor':'major'];HINT={};list.forEach(([lo,st,q,h])=>{HINT[outTok(lo,st,q)]=h});
   const mini=t=>{const c=chordOf(t);return '<button type="button" class="pz-mini" data-t="'+t+'"><span class="r">'+esc(c.roman)+'</span><span class="c">'+esc(c.symbol)+'</span><span class="h">'+esc(c.hint)+'</span></button>'};

@@ -1,9 +1,11 @@
-// Chord Dice progress: times each round of 36 chords (from the first roll to the last chord) and keeps the rounds,
+// Chord Dice progress: times each round (from the first roll to the last chord) and keeps the rounds with every key chosen (48 chords),
 // shown in History. With a MIDI keyboard connected (Chrome), playing the chord on the screen moves on to the next one.
 (function(){
  const $=id=>document.getElementById(id);
+ const FULLN=48;   // every key, each chord once (natural minor)
  const KEY='pp-dice-rounds',MAXMS=60*60*1000,MINMS=20*1000;   // longer than an hour or shorter than 20 s isn't a real round
- const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a.filter(r=>r&&r.at&&r.ms>0):[]}catch(e){return []}};
+ const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a.filter(r=>r&&r.at&&r.ms>0&&r.n===FULLN):[]}catch(e){return []}};
+ const all=()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};   // older rounds included
  const store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a.slice(-500)))}catch(e){}};
  const mmss=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
  if(!$('drawChord')||typeof chordDeck==='undefined')return;
@@ -14,20 +16,20 @@
  const btn=$('drawChord');
  // the first roll of a round starts the clock
  btn.addEventListener('click',e=>{
-  if(lastWaiting){e.stopImmediatePropagation();finishRound();return}   // after the 36th chord: "tap when done"
+  if(lastWaiting){e.stopImmediatePropagation();finishRound();return}   // after the last chord: "tap when done"
   if(count()===0&&!roundStart)roundStart=Date.now();
  },true);
  function finishRound(){
   if(!roundStart||!lastWaiting)return;
   const ms=Date.now()-roundStart,at=roundStart;roundStart=0;lastWaiting=false;
   btn.disabled=true;btn.setAttribute('aria-label','Round complete');
-  const full=diceDeckSize===36&&!(currentChord&&currentChord.key);   // only rounds of the full 36 chords go on the chart
+  const full=!!(window.ppDiceAllKeys&&window.ppDiceAllKeys())&&diceDeckSize===FULLN;   // only rounds with every key go on the chart
   const ok=full&&ms>=MINMS&&ms<=MAXMS;let best=null;
-  if(ok){const a=load();best=a.length?Math.min(...a.map(r=>r.ms)):null;a.push({at,ms,midi:inputs>0});store(a);drawHistory();try{window.ppSyncNow&&window.ppSyncNow()}catch(e){}}
+  if(ok){const a=load();best=a.length?Math.min(...a.map(r=>r.ms)):null;store([...all(),{at,ms,midi:inputs>0,n:FULLN}]);drawHistory();try{window.ppSyncNow&&window.ppSyncNow()}catch(e){}}
   $('diceEyebrow').textContent='ROUND COMPLETE';
   // the round's time takes the chord's place, big
   if(ok){$('diceChord').textContent=mmss(ms);$('dicePrompt').textContent=best==null?'First timed round':ms<best?'New best!':'Best '+mmss(best)}
-  else if(!full){$('diceChord').textContent=mmss(ms);$('dicePrompt').textContent='In a key · not on the 36-chord chart'}else $('dicePrompt').textContent='Not timed';
+  else if(!full){$('diceChord').textContent=mmss(ms);$('dicePrompt').textContent='Not every key · not on the chart'}else $('dicePrompt').textContent='Not timed';
   const rv=$('revealChord');if(rv){rv.hidden=true;rv.disabled=true}
   // the plan's Chord Dice exercise is done too, as if ✓ had been pressed (the timer stops and the next exercise comes up)
   try{if(typeof plan!=='undefined'&&typeof exerciseTool==='function'&&exerciseTool(plan[index])==='dice'&&!completedExercises.has(index)){
@@ -48,7 +50,7 @@
 
  // ---------- the round's clock, beside the count ----------
  {const row=$('diceRemaining');const clk=document.createElement('span');clk.id='diceClock';clk.className='dice-clock';if(row)row.after(clk);
-  setInterval(()=>{const full=diceDeckSize===36&&!(currentChord&&currentChord.key),a=full?load():[],best=a.length?Math.min(...a.map(r=>r.ms)):null;
+  setInterval(()=>{const full=!!(window.ppDiceAllKeys&&window.ppDiceAllKeys())&&diceDeckSize===FULLN,a=full?load():[],best=a.length?Math.min(...a.map(r=>r.ms)):null;
    const running=roundStart&&(lastWaiting||count()<diceDeckSize||chordDeck.length>0);
    clk.textContent=running?mmss(Date.now()-roundStart)+(best?' · best '+mmss(best):''):(best?'Best '+mmss(best):'');
    clk.classList.toggle('on',!!running)},500)}
@@ -90,7 +92,7 @@
   const grid=document.querySelector('.alt-history .alt-hgrid');if(!grid)return;
   if(!card){card=document.createElement('div');card.className='alt-hcard alt-dice';grid.after(card)}
   const a=load().sort((x,y)=>x.at-y.at);
-  if(!a.length){card.innerHTML='<h3>Chord Dice rounds</h3><p class="alt-sync-p">No rounds yet. Finish a round of 36 chords in Chord Dice and its time shows here, so you can see it come down.</p>';return}
+  if(!a.length){card.innerHTML='<h3>Chord Dice rounds</h3><p class="alt-sync-p">No rounds yet. Finish a round with every key chosen in Chord Dice (48 chords) and its time shows here, so you can see it come down.</p>';return}
   const last=a[a.length-1],best=Math.min(...a.map(r=>r.ms)),recent=a.slice(-5),avg=recent.reduce((s,r)=>s+r.ms,0)/recent.length;
   const pts=a.slice(-30),W=600,H=170,P={l:62,r:12,t:14,b:30};
   const lo=Math.min(...pts.map(r=>r.ms)),hi=Math.max(...pts.map(r=>r.ms)),span=Math.max(hi-lo,30000),y0=lo-span*.1,y1=hi+span*.1;
@@ -102,7 +104,7 @@
    '<path d="'+d+'" class="l"/>'+pts.map((r,i)=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(r.ms).toFixed(1)+'" r="4" class="'+(r.midi?'m':'t')+(r.ms===best?' b':'')+'"><title>'+day(r.at)+' · '+mmss(r.ms)+(r.midi?' · with the piano':'')+'</title></circle>').join('')+
    '<text x="'+P.l+'" y="'+(H-6)+'">'+day(pts[0].at)+'</text><text x="'+(W-P.r)+'" y="'+(H-6)+'" text-anchor="end">'+day(last.at)+'</text></svg>';
   card.innerHTML='<h3>Chord Dice rounds</h3><div class="alt-dice-stats"><div><span>Last round</span><b>'+mmss(last.ms)+'</b></div><div><span>Best</span><b>'+mmss(best)+'</b></div><div><span>Average of last '+recent.length+'</span><b>'+mmss(avg)+'</b></div><div><span>Rounds</span><b>'+a.length+'</b></div></div>'+svg+
-   '<p class="alt-sync-p">Time from the first roll to the 36th chord; lower is better. <span class="alt-dice-key"><i class="m"></i>with the piano</span> <span class="alt-dice-key"><i class="t"></i>tapping</span></p>';
+   '<p class="alt-sync-p">Time from the first roll to the 48th chord, with every key; lower is better. <span class="alt-dice-key"><i class="m"></i>with the piano</span> <span class="alt-dice-key"><i class="t"></i>tapping</span></p>';
  }
  window.ppDiceAfterSync=drawHistory;
  (function wait(n){if(document.querySelector('.alt-history .alt-hgrid'))drawHistory();else if(n<100)setTimeout(()=>wait(n+1),100)})(0);
