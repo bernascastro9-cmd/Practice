@@ -1437,3 +1437,54 @@ body.pz-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
  .pz-mc.fn-T{--suit:#16875a}.pz-mc.fn-S{--suit:#c27a0e}.pz-mc.fn-D{--suit:#cf3f3b}.pz-mc.fn-X{--suit:#6a5cd0}
 }
 .pz-card .pz-fname{letter-spacing:.02em;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:clip}   /* "subdominant" fits the card */
+
+/* iPhone-size screens */
+/* no text selection (it got in the way of tapping and dragging); fields stay selectable */
+.alt-shell,.alt-shell *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.alt-shell input,.alt-shell textarea,.alt-shell select,.alt-shell [contenteditable="true"],dialog input,dialog textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+@media (max-width:700px){
+ /* Edit and Add PDFs: round icon buttons beside the centred title */
+ .alt-plan-head #toggleEditor,.alt-pieces .pc-head .pc-add{font-size:0!important;width:40px;height:40px;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:50%!important;gap:0!important}
+ .alt-pieces .pc-head .pc-add svg{margin:0!important}
+ /* Progressions: the hand fits the card (four a row, no tilt pushing the edge cards out) */
+ /* the key wheel as big as the box allows */
+ #chordDice .dice-keys[open]{padding:0 8px}
+ #chordDice .dk-wheel{max-width:none;margin:4px auto 2px}
+ #chordDice .dk-wheel .dk-seg-min text{font-size:13.5px}
+ #chordDice .dk-wheel text{font-size:16px}
+ #chordDice .dk-wheel .dk-mid{font-size:22px}
+ #chordDice .dk-wheel .dk-mid2{font-size:9.5px}
+}
+/* phone: no scroll bar showing at the side (or on rows that slide) */
+@media (max-width:700px){
+ html,body,.alt-shell *{scrollbar-width:none;-ms-overflow-style:none}
+ html::-webkit-scrollbar,body::-webkit-scrollbar,.alt-shell *::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
+}
+html.pp-phone,html.pp-phone body{scrollbar-width:none}
+html.pp-phone::-webkit-scrollbar,html.pp-phone body::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* phone layout that holds at any text size */
+@media (max-width:700px){
+ /* title in the middle column, the round Edit / Add button in its own column: they can't overlap */
+ .alt-plan-head{display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px}
+ .alt-plan-title{grid-column:2;padding:0!important}.alt-plan-title .alt-h{padding:0!important}
+ .alt-plan-head .editor-toggle-wrap{position:static!important;grid-column:3;justify-self:end;transform:none!important}
+ .alt-pieces .pc-head{display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px}
+ .alt-pieces .pc-head>div:first-child{grid-column:2;padding:0!important}
+ .alt-pieces .pc-head .pc-add{position:static!important;grid-column:3;justify-self:end;align-self:start;transform:none!important}
+ /* Progressions: the hand's cards sized from the screen width (no aspect-ratio, which some iPhones crop) */
+ #progressionGenerator .pz-palette{grid-template-columns:repeat(4,auto)!important;gap:10px 8px!important;justify-content:center}
+ #progressionGenerator .pz-palette .pz-piece.pz-card{--cw:min(72px,calc((100vw - 100px) / 4));width:var(--cw)!important;height:calc(var(--cw) * 1.4)!important;margin:0!important;transform:none!important}
+ /* the progression's buttons: the label gives way first, so Save and Play always fit */
+ #progressionGenerator .pz-buildhead{flex-wrap:nowrap}
+ #progressionGenerator .pz-buildhead .pz-lab{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #progressionGenerator .pz-actions{flex:0 1 auto;flex-wrap:nowrap!important;margin-left:auto!important}
+ #progressionGenerator .pz-actions button{padding-left:10px!important;padding-right:10px!important}
+}
+
+/* phone timer bar: always room under the buttons for the progress line (stopped, paused or running), so they never sit on it */
+@media (max-width:700px){
+ html .alt-shell .alt-timerbar #timerPanel,html.pp-phone .alt-shell.alt-idle #timerPanel,html.pp-phone .alt-shell #timerPanel{padding-bottom:15px!important}
+ .alt-shell #timerPanel .timer-face:after{bottom:5px!important}
+}
+.alt-pieces .pc-head .pc-add[hidden]{display:none!important}

@@ -19,6 +19,7 @@ No telemóvel e no computador, o **Restart plan** é só o ícone: o primeiro to
 - **Temporizador:** o "Open <ferramenta>" é um botão redondo com o ícone da ferramenta, na linha do tempo; nas Tools e no Plan a barra mostra só o tempo e os botões (no Plan o exercício já está destacado na lista; o nome aparece no History).
 - **Botão ✓:** quando o tempo acaba, confirma e passa ao exercício seguinte (como o Next); num exercício já feito, salta para o próximo que falta. Só fica desligado com o plano todo feito.
 - **Edit:** arrastar os exercícios pela pega ⠿ funciona também com o temporizador a correr, e o nome que se está a escrever já não se perde.
+- **Ecrãs pequenos (iPhone mini):** no Progressions as cartas ajustam-se à largura do ecrã e o nome da progressão encolhe (com "…") para o Play caber; o Edit (Plan) e o + (Scores) ficam numa coluna própria ao lado do título; os botões do temporizador ficam sempre acima da linha de progresso. A roda das tonalidades é maior, para se acertar nas menores. Não se seleciona texto e a barra de deslocamento fica escondida.
 - **Abas:** ficam presas no topo junto ao temporizador, para se poder mudar de aba mesmo quando o Fake Book faz descer a página a seguir a grelha.
 - **Barra do Fake Book:** quando o Play fica quase todo por baixo do temporizador, aparece a barra flutuante com um só botão (▶ / ■).
 - **Barra do temporizador:** fica mais fina enquanto o temporizador está parado e volta ao tamanho normal quando corre.
@@ -301,3 +302,11 @@ Quem abre a app pela primeira vez vê uma página curta de boas-vindas, uma só 
 - **History · Overview como no início:** saiu o painel da semana (barras por dia, média, comparação, setas para semanas anteriores e lista por exercício). Voltou o cartão "This week" com o total da semana, ao lado de Streak, Days this month e All time (2×2 no telemóvel); o calendário de 18 semanas e o "Today" ficam. Limpeza: saiu todo o código e estilos do painel.
 - **Progressions · seta das guardadas:** a lista dobra/desdobra no sítio (sem redesenhar), por isso a seta roda logo e a lista aparece com um pequeno deslizar; a seta é desenhada, maior e com uma área de toque redonda.
 - **Progressions em modo escuro:** as cartas (e as mini-cartas das guardadas) ficam brancas como cartas a sério, com sombra mais forte e cores dos naipes um pouco mais escuras para se lerem bem no branco. "Subdominant" já cabe na carta.
+
+### Telemóvel (iPhone 12 mini, 31/12)
+- **Progressions:** as cartas da mão cabem no cartão (quatro por linha, sem inclinação a empurrar as das pontas para fora).
+- **Temporizador parado:** a barra fina já não tem a linha de progresso por cima dos botões (só aparece com o tempo a contar).
+- **Plan e Scores:** o Edit e o Add PDFs são botões redondos só com o ícone, ao lado do título centrado, sem lhe tocar.
+- **Roda das tonalidades (só no telemóvel):** ocupa toda a largura da caixa, e o anel das menores é mais largo (o centro é mais pequeno), para ser fácil tocar nas menores.
+- **Sem selecionar texto:** tocar e arrastar já não seleciona/copia texto (os campos de escrever continuam a funcionar).
+- **Sem barra de deslocar** visível de lado nem nas filas que deslizam.
