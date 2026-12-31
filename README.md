@@ -174,3 +174,108 @@ No Safari do iPhone ou do iPad: **Partilhar → Adicionar ao ecrã principal**. 
 Em **History → Back up**: **Back up everything** descarrega um ficheiro com todos os dados da app neste aparelho (plano, histórico, músicas, transcrições sem as gravações, os dados do repertório sem os PDFs; nunca a chave do GitHub), e **Restore from a backup…** repõe-no aqui ou noutro aparelho. O Restore também aceita os ficheiros antigos do "Export history": junta esse histórico ao que já existe. No Safari, uma app que não está no ecrã principal pode perder os dados se não for aberta durante 7 dias: aparece um aviso quando não há sincronização ligada.
 
 Quem abre a app pela primeira vez vê uma página curta de boas-vindas, uma só vez.
+
+## Novidades (30/12)
+
+- **Tocar sem temporizador conta:** com o piano MIDI ligado (Chrome), o tempo a tocar com o temporizador parado vai para o History como **Free play** (uma pausa de mais de 20 s fecha o bocado). Com o temporizador a correr, conta como sempre no exercício.
+- **Ear Training — progresso:** por baixo do exercício, "Today 8 of 10 right · 80% · 5 in a row (best 12)" (o resumo de hoje). Cada intervalo, com certas/total e %, fica no **History**, no cartão Ear Training (**By interval · last 30 days**, Sing it e Name it lado a lado, os mais fracos primeiro; vermelho abaixo de 60%, amarelo até 80%, verde acima). No **Sing it**, depois de revelar escolhe-se **✓ Got it** ou **✗ Missed**; com o piano ligado, a primeira tecla tocada (que não seja a nota de partida, em qualquer oitava) é a resposta e fica marcada sozinha. No History há um cartão **Ear Training** com a percentagem de cada dia nos dois modos.
+- **Direção dos intervalos:** no Sing it, **Direction: Up / Down / Both**; no Name it, nas Settings, há **Up + Down** (sobe e desce ao acaso, sem harmónicos).
+- **Arrastar no Edit:** o exercício levanta-se, segue o dedo ou o rato e os outros afastam-se para lhe dar lugar; perto do topo ou do fundo a página desce/sobe sozinha.
+- **Semana no History (tipo Tempo de ecrã):** barras por dia, total e média diária, comparação com a semana anterior (pela média diária, para ser justa a meio da semana), tempo por exercício, e setas ‹ › para semanas anteriores. Tocar numa barra mostra esse dia.
+- **Modo escuro:** no Name it, as respostas certa/errada e o botão Next já se leem bem.
+- **Estalidos no Ear Training:** as notas começam com uma entrada de 3 ms e já não têm o som do abafador no fim.
+
+## Tonalidades (30/12)
+
+- **Chord Dice — "In a key":** nas opções por baixo do título (**Chords**) escolhe-se **All 36 chords** (como antes) ou **In a key**, uma ou mais tonalidades maiores e menores (nas menores, o V7 e o vii°7 vêm da menor harmónica), e o que o dado mostra:
+  - **Degree → play the chord:** aparece, por exemplo, "ii · in E♭ major" e toca-se Fm7. Com o piano ligado, avança sozinho quando o acorde está certo.
+  - **Chord → name the degree:** aparece "Fm7 · in E♭ major · which degree?" e pensa-se no grau; o **Reveal answer** mostra o grau e as notas. Neste modo tocar não faz avançar.
+  - Uma ronda tem 7 acordes por tonalidade. Os tempos destas rondas aparecem no fim, mas só as rondas dos 36 acordes entram no gráfico do History.
+- **Progressions — puzzle:** quando sai uma tonalidade, aparecem os seus 7 acordes como peças de puzzle (grau + acorde), com cor pela função: verde tónica, laranja subdominante, vermelho dominante. Tocar numa peça faz soar o acorde e junta-o à progressão (também se pode arrastar). Os caminhos comuns (ii–V, V–I, I–vi, IV–V, vi–ii…) encaixam com brilho e uma etiqueta. Tocar numa peça da progressão tira-a. **▶ Play** toca a progressão, **Undo** e **Clear**, e **Save** guarda-a com nome.
+- **Progressões guardadas:** ficam em graus, por isso mostram-se e tocam na tonalidade que estiver na altura; **Use** volta a pô-la no puzzle. Sincronizam entre aparelhos.
+- O botão da tonalidade escreve agora o nome como se escreve na pauta (C♯ minor em vez de Db minor).
+
+## History em três partes (30/12)
+
+- No topo do History há um seletor **Overview / Progress / Data** (a app lembra-se do último):
+  - **Overview:** sequência de dias, dias do mês e tempo total, a semana (tipo Tempo de ecrã), o calendário e o dia escolhido.
+  - **Progress:** os tempos do Chord Dice e o Ear Training (percentagem por dia e por intervalo).
+  - **Data:** sincronização com o GitHub e cópia de segurança.
+- Saíram repetições: o cartão "This week" (é o total do painel da semana) e a secção "Training" do dia (o Ear Training tem o seu cartão).
+- Os gráficos já não cortam os números da esquerda no telemóvel.
+
+## Chord Dice arrumado (30/12)
+
+- O aviso do piano passou a uma etiqueta pequena "● Piano" ao lado do título (passar o rato ou tocar mostra a explicação).
+- As opções (**Chords**) e o **↺ Restart** ficam numa só linha por cima da barra de progresso.
+- Ao lado do contador ("4 / 36") aparece o relógio da ronda a correr e o melhor tempo ("2:41 · best 12:30"); fora de uma ronda mostra só o melhor.
+- **Show answer** é agora um link discreto por baixo do cartão, e as notas aparecem com ♭ e ♯.
+- Os acordes que já saíram ficam numa linha pequena por baixo, que desliza (o mais recente à direita), sem o título History.
+
+## Chord Dice — roda das tonalidades (30/12)
+
+- Em **Chords → In a key**, os tons escolhem-se numa **roda do ciclo de quintas**: maiores por fora, as relativas menores por dentro. Tocar num tom junta-o ou tira-o (fica sempre pelo menos um); no centro aparece quantos acordes tem a ronda. Para fechar o painel, toca outra vez em **Chords**.
+- Por norma o dado mostra o grau e o acorde ("ii · Fm7"). O interruptor **Hide the chord** esconde o acorde para te testares: aparece só "ii · in E♭ major" e tocas Fm7 (o resumo do botão Chords diz "· test"). O "Chord → degree" saiu.
+
+## Progressions arrumadas (30/12)
+
+- As peças são **cartas**, no estilo da app: o grau nos cantos (como o número de uma carta), o acorde ao meio e a função como naipe (● tónica, ◆ subdominante, ▲ dominante, cada uma com a sua cor). No computador a mão fica em leque e a carta sobe ao passar o rato; no telemóvel fica em 4 + 3. Tocar numa carta "joga-a" para a mesa (a progressão). Os caminhos comuns (ii–V, V–I…) ficam com borda verde e a etiqueta.
+- Depois de sair uma tonalidade, o botão fica um cartão mais pequeno com "↻ Tap for another key"; por baixo, "Chords in … · tap to add" e as 7 peças (no telemóvel em 4 + 3).
+- A progressão monta-se numa caixa com os botões no topo: ↶ (desfazer), ✕ (limpar), **Save** e **▶ Play**.
+- **Saved:** lista simples com o nome, os graus e os acordes na tonalidade atual; tocar na linha toca a progressão, **Use** põe-na no puzzle, ✕ apaga.
+- O ícone das Progressions passou a ser duas cartas (com um ◆), no seletor de ferramentas e no selo do plano.
+- O ícone das Progressions é agora um baralho aberto (três cartas em leque, sem símbolo, no mesmo estilo simples do dado).
+- **Nova tonalidade:** ao tocar no botão da tonalidade, aparece um baralho (costas azuis às riscas) que se baralha duas vezes e depois "dá" as 7 cartas, uma a uma, para a mão, virando-se ao chegar. Com "reduzir movimento" ligado no sistema, as cartas aparecem logo, sem animação.
+
+### Baralhar como o dado (31/12)
+- Ao tocar no botão da tonalidade, o baralho baralha dentro do botão (as duas metades cruzam-se e o maço rodopia, como o dado).
+- Depois as 7 cartas saem do botão viradas para baixo e voltam-se a meio do caminho até à mão.
+- Antes da primeira tonalidade, o botão "Generate" deu lugar a um baralho às riscas em leque, com "Deal" por baixo (como o dado com "Roll" no Chord Dice).
+- As costas das cartas ficaram só às riscas, sem contorno.
+- Arrastar uma carta: a carta volta a seguir o dedo (estava presa no fundo da página).
+
+### Acordes fora da tonalidade nas Progressions (31/12)
+- No fim da mão há uma carta **+ outside the key**. Ao tocar nela abre-se um painel com:
+  - **sugestões** para a tonalidade: em maior, dominantes secundárias (V/ii, V/iii, V/IV, V/V, V/vi), substituto de trítono, acordes emprestados (iv, ♭VII7, ♭VImaj7, ♭IIImaj7), ♯ivø e ♯v°; em menor, V/iv, V/♭III, V/V, IV7 e ii dóricos, v natural, napolitano, trítono, I picardo e ♭VIImaj7;
+  - **Any chord**: escolhe-se a nota e o tipo (maj7, m7, 7, m7♭5, °7) e toca-se em **Add**. Se o acorde já for da tonalidade, entra como carta normal.
+- As cartas de fora são roxas, com contorno tracejado e ✦, e mostram o grau (por exemplo VI7, ♭VII7) e o nome (V/ii, borrowed…).
+- Guardam-se como graus relativos, por isso mudam com a tonalidade como as outras (em C, VI7 é A7; em E♭, é C7).
+- Uma dominante que desce uma quinta (A7 → Dm7) fica ligada como as outras ligações.
+- **Any chord** tem também aumentados e extensões: +, 7♯5, maj7♯5, 9, maj9, m9, m11, 13 e 7♭9. Um acorde com extensão sobre um grau da tonalidade (Dm9 em C) liga-se como o próprio grau (ii9 → V13 é um ii–V).
+
+### Chord Dice · banda (31/12)
+- No modo **In a key** aparece por cima do dado um interruptor **Roll / Band**.
+- Em **Band**, a caixa do dado é da banda: toca-se nela para **▶ Play** / **■ Stop**. A banda do Fake Book (piano, baixo e bateria) conta um compasso e toca pela tonalidade; o dado rola no último compasso de cada acorde e cai quando a banda chega ao acorde novo.
+- Mostra o grau e o acorde em grande, o **próximo acorde diferente** (mesmo com 2 ou 4 compassos por acorde) e uma barrinha com os compassos.
+- Os saltos misturam caminhos habituais (ii→V→I, IV→V, vi→ii…) com um salto ao acaso de vez em quando (cerca de 1 em cada 3).
+- As opções ficam no botão **Band ▾**, ao lado de **Chords ▾**: estilo, tempo (− / +, muda logo), compassos por acorde (1, 2, 4) e a tonalidade (com várias escolhidas, ↻ passa para a seguinte; a tocar, entra no próximo acorde).
+- Em Band escondem-se a contagem, o histórico e o Restart do Roll. Voltar a Roll pára a banda; mudar de ferramenta ou de aba também.
+- Regra dos interruptores: os que mudam de modo (Sing it / Name it, Roll / Band) ocupam a largura toda e são neutros; os que escolhem uma opção (Up / Down / Both, 1 / 2 / 4, All 36 / In a key) são pequenos e azuis.
+
+### Progressions mais limpas (31/12)
+- No computador as cartas continuam com o nome da função (tonic, subdominant…). No telemóvel mostram só o grau e o acorde, e aparece uma legenda por baixo da mão (● tonic · ◆ subdominant · ▲ dominant · ✦ outside).
+- As ligações (ii–V, V–I, V/ii…) ficam escritas numa etiqueta por cima do espaço entre as duas cartas, e não desaparecem.
+- **Saved** dobra-se com um toque no título (com o número de progressões); a escolha fica guardada.
+- Cada progressão guardada aparece como uma fila de mini-cartas com as cores; tocar na fila toca, **Use** abre para editar.
+- Ao trocar Roll ⇄ Band, o dado dá uma volta: num sentido ao entrar em Band, no sentido contrário ao voltar a Roll.
+- Metrónomo: agenda as batidas 0,3 s à frente (antes 0,15 s), para um momento mais pesado da app não o fazer falhar uma batida. O ritmo foi medido e está exato.
+
+### Arrumação geral (31/12)
+- **Larguras:** no computador, todas as páginas (e o topo e a barra do temporizador) usam a mesma coluna de 900 px.
+- **Sliders:** em toda a app, trilho fino preenchido a azul até um botão redondo branco (mais sóbrio que o anel antigo).
+- **Fake Book:** o "Sound & mixer" começa fechado e lembra-se se o abriste; Import e Backup lado a lado por baixo de New song.
+- **Barra do temporizador no telemóvel:** o anel passou a ser uma linha fina de progresso no fundo da barra e o relógio está um pouco mais pequeno, para o nome do exercício caber (até duas linhas).
+- **Repertoire · tempo por peça sem temporizador:** com a partitura aberta, o tempo conta para essa peça enquanto tocas. Com o piano MIDI ligado, conta a partir da primeira nota e até 20 s depois da última (pausas maiores não contam). Sem piano MIDI, conta enquanto a partitura está no ecrã. O total aparece no cartão da peça ("Practised … · 1 h 05").
+
+## Como o código está organizado (31/12)
+- O código que se edita está em **src/** (index.html, estilos e scripts, com comentários).
+- `python3 build.py` gera os ficheiros que o site serve: **app.css** (todos os estilos, pela ordem original, minificados), **core.js** (interface.js), **app.js** (os outros scripts, pela ordem original, cada um minificado), **index.html** e **sw.js**.
+- As versões (`?v=`) e a versão do modo offline saem do conteúdo, por isso só mudam quando o ficheiro muda.
+- Antes: 18 ficheiros de código a pedir ao abrir a app (≈ 600 KB); agora: 4 (≈ 550 KB → muito menos depois de comprimido pelo servidor), e o index.html passou de 100 KB para 67 KB.
+- Removido o que não se usava: a ferramenta Transcribe (transcribe.js, a biblioteca abcjs e os seus estilos), cerca de 260 regras de estilo de versões antigas (dominós, peças de puzzle, a lista antiga de tonalidades do Chord Dice, etc.) e a cache do modelo de piano do Transcribe.
+
+### Últimas mudanças de 31/12
+- **Progressions:** nas cartas da progressão, um toque toca o acorde, dois toques seguidos tiram-no, e arrastar muda a ordem (as outras cartas afastam-se). Há uma linha de ajuda por baixo. O botão de desfazer passou a ser o ícone habitual (seta curva para trás).
+- **Chord Dice · Band:** a banda toca só baixo e bateria; os acordes são teus.
+- **Temporizador:** o relógio tem largura fixa (o nome do exercício já não salta quando os números mudam), espaços iguais entre o botão da ferramenta, play e concluído, e no telemóvel mais espaço por baixo da linha de progresso.
+- **Progressions · arrastar cartas:** a carta passa a entrar no sítio certo pela ordem de leitura (antes da primeira carta da linha cujo meio está à direita do dedo), dá para a largar no fim ou no início da progressão e já não salta para trás e para a frente enquanto as outras se afastam.

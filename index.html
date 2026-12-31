@@ -10,382 +10,14 @@
   
   <title>Practice</title>
   <meta name="app-version" content="2026-11-17-practice">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261209aa">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261230d">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=20261209aa">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=20261230d">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Practice">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="stylesheet" href="fake-book.css?v=20261217c">
-  <style>
-    :root{color-scheme:dark;--bg:#171a1f;--panel:#222730;--panel2:#292f39;--line:#39414d;--text:#f4f5f7;--muted:#aab2bf;--accent:#a8d5c2;--accentText:#10231c;--warn:#f2c879}
-    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
-    main{max-width:760px;margin:0 auto;padding:28px 18px 48px}
-    header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}
-    h1{font-size:1.35rem;margin:0} .sub{color:var(--muted);font-size:.9rem;margin-top:3px}
-    .pill{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:.82rem;white-space:nowrap}
-    .header-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
-    .header-actions #reset{padding:7px 11px;font-size:.82rem;border-radius:999px;white-space:nowrap}
-    @media(max-width:480px){header{align-items:flex-start}.header-actions{flex-direction:column;align-items:flex-end;gap:6px}}
-    .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
-    .timer{text-align:center}
-    .eyebrow{font-size:.76rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
-    #exercise{font-size:clamp(1.35rem,4vw,2rem);font-weight:650;margin:8px 0 4px}
-    #clock{font-variant-numeric:tabular-nums;font-size:clamp(4rem,16vw,6.7rem);font-weight:650;letter-spacing:-.06em;line-height:1.1;margin:18px 0}
-    #details{color:var(--muted);font-size:.9rem}
-    .track{height:8px;background:#3a414b;border-radius:10px;overflow:hidden;margin:18px 0 8px}
-    #bar{height:100%;width:0;background:var(--accent);transition:width .2s linear}
-    .status{min-height:28px;color:var(--warn);font-weight:600;margin:8px 0}
-    .controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
-    button{border:0;border-radius:11px;padding:12px 18px;font:600  .95rem system-ui;cursor:pointer}
-    button:disabled{opacity:.4;cursor:not-allowed}
-    .primary{background:var(--accent);color:var(--accentText)} .secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
-    #next{width:100%;margin-top:10px}
-    .sectionhead{display:flex;justify-content:space-between;align-items:center;margin:25px 2px 10px}
-    h2{font-size:1rem;margin:0}.muted{color:var(--muted);font-size:.85rem}
-    #schedule{display:grid;gap:8px}
-    .item{width:100%;color:var(--text);text-align:left;font-weight:400;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.91rem}
-    .item:hover{border-color:var(--accent)}
-    .edit-row{display:grid;grid-template-columns:38px minmax(0,1fr) 140px 83px 35px;gap:6px;align-items:center}
-    .edit-row select.tool-pick{min-width:0;width:100%;padding:10px 7px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
-    .edit-row .break-label{grid-column:2/4;padding:10px 7px;color:var(--muted);font-weight:600}
-    .edit-row.is-break{border-style:dashed!important}
-    .edit-row input{min-width:0;width:100%;padding:10px 7px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
-    .drag-handle{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:1.45rem;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:0}
-    .drag-handle:active{cursor:grabbing}
-    .edit-row.dragging{opacity:.58;border:1px dashed var(--accent);border-radius:10px;background:var(--panel2)}
-    .edit-row.drag-target{outline:2px solid var(--accent);outline-offset:2px;border-radius:9px}
-    .edit-row .move-btn{padding:9px 0;text-align:center;font-size:1rem}
-    @media(max-width:480px){.edit-row{grid-template-columns:32px minmax(0,1fr) 62px 29px;gap:4px}.edit-row select.tool-pick{grid-column:2/4;grid-row:2;font-size:.85rem;padding:8px 5px}.edit-row .drag-handle{grid-row:1/span 2}.edit-row .move-btn{grid-row:1/span 2}.edit-row input{padding:9px 5px;font-size:.85rem}.edit-row .move-btn{padding:8px 0}}
-    #schedule .edit-row{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 9px}
-    #schedule .edit-row input{font-size:.91rem}
-    #finishEarly{border-color:var(--accent);color:var(--accent)}
-    #finishEarly:disabled{opacity:.4}
-    .item:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-    .item.current{border-color:var(--accent);background:#26352f}
-    .item.done{opacity:.55}.item .left{display:flex;gap:10px;align-items:center;min-width:0}.item .name{overflow-wrap:anywhere}
-    .dot{color:var(--muted);width:15px}.current .dot{color:var(--accent)}.duration{color:var(--muted);white-space:nowrap}
-    footer{color:var(--muted);font-size:.8rem;margin-top:20px;text-align:center}
-
-    #chordDice{margin-top:18px}
-    .dice-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-    .dice-progress{height:8px;background:#3a414b;border-radius:10px;overflow:hidden;margin:10px 0 16px}
-    #diceBar{height:100%;width:0;background:var(--accent);transition:width .2s}
-    #drawChord{width:100%;margin-top:12px;min-height:156px;padding:21px 12px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:17px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;transition:border-color .15s,background .15s,transform .15s}
-    #drawChord:not(:disabled):hover{border-color:var(--accent);background:#303b3a;transform:translateY(-1px)}
-    #drawChord:disabled{opacity:1;cursor:default}
-    #drawChord:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-    #diceChord{font-size:clamp(2rem,7vw,4.2rem);font-weight:750;letter-spacing:-.06em;line-height:1.12}
-    #dicePrompt{font-size:.84rem;font-weight:450;color:var(--muted)}
-    #diceAnswer{color:var(--muted);font-size:.98rem;line-height:1.65;text-align:center;padding:13px 8px 4px}
-    .die-animation{display:none;font-size:clamp(4.8rem,15vw,6.4rem);line-height:1;color:var(--accent);filter:drop-shadow(0 12px 13px #0006);transform-origin:50% 50%;user-select:none}
-    .die-animation.rolling{display:block;animation:die-tumble .72s cubic-bezier(.23,.7,.3,1) both}
-    @keyframes die-tumble{0%{transform:translateY(-32px) rotate(-40deg) scale(.65);opacity:.5}35%{transform:translateY(10px) rotate(155deg) scale(1.18);opacity:1}70%{transform:translateY(-11px) rotate(300deg) scale(.95)}100%{transform:translateY(0) rotate(360deg) scale(1)}}
-    .dice-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
-    .dice-actions button{flex:1;min-width:130px}
-    @media(prefers-reduced-motion:reduce){.die-animation.rolling{animation:none}#drawChord{transition:none}}
-    #diceHistory{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-    .history-chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:5px 9px;color:var(--muted);font-size:.8rem}
-    .history-chip.current{border-color:var(--accent);color:var(--text)}
-
-    .alert{animation:pulse 1s ease-in-out 3}
-    @keyframes pulse{50%{border-color:var(--warn);box-shadow:0 0 0 3px #f2c87933}}
-    @media(max-width:480px){main{padding:20px 13px 35px}.panel{padding:18px 14px}.pill{font-size:.75rem}}
-    #chordDice{margin-top:18px}
-    #earTraining{margin-top:18px}
-    #progressionGenerator{margin-top:18px}
-    #generateKey{width:100%;min-height:132px;margin-top:12px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:clamp(1.5rem,5.5vw,3.1rem);font-weight:750;letter-spacing:-.035em;transition:background .15s,border-color .15s}
-    #generateKey:hover{border-color:var(--accent);background:#303b3a}
-    #generateKey:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-    #generateKey.key-empty{font-size:clamp(1.1rem,3.5vw,1.6rem);letter-spacing:.035em}
-
-    .ear-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
-    .ear-challenge{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:180px;min-height:180px;text-align:center;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:17px;padding:13px 12px;margin:11px 0;transition:transform .15s,border-color .15s,background .15s}
-    .ear-challenge:hover{border-color:var(--accent);background:#303b3a;transform:translateY(-1px)}
-    .ear-challenge:active{transform:scale(.99)}
-    .ear-challenge:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-    /* Compact initial state, with the same fixed card height. */
-    #earRoot.ear-start{font-size:clamp(1.3rem,4vw,2.1rem);font-weight:650;letter-spacing:-.02em;color:var(--accent)}
-    #earCardPrompt{display:none}
-    /* Empty interval/hint elements must not occupy space before starting. */
-    #earInterval:empty,#earHint:empty{display:none}
-    #earChallenge:has(#earRoot.ear-start){gap:0}
-    .ear-hint{color:var(--muted);font-size:.84rem;font-weight:450;line-height:1.3}
-    .ear-note{display:block;color:var(--accent);font-size:clamp(2rem,7vw,4.2rem);font-weight:750;letter-spacing:-.06em;line-height:1.12}
-    [hidden]{display:none!important}
-    .ear-note.revealed{color:#e5b15d}
-    .ear-interval{min-height:1.12em;font-size:clamp(1.55rem,5.4vw,3.25rem);font-weight:750;line-height:1.12;letter-spacing:-.04em;color:var(--text);margin:2px 0;text-wrap:balance}
-    .ear-buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
-    .ear-buttons button{flex:1;min-width:140px}
-    .ear-response{min-height:34px;text-align:center;margin:13px 0;color:var(--muted)}
-    .piano-scroll{width:100%;overflow:hidden;padding:10px 0 13px}
-    .piano{display:flex;position:relative;height:clamp(125px,23vw,174px);width:100%;user-select:none;-webkit-user-select:none;align-items:stretch}
-    .pkey{position:relative;flex:1 1 0;min-width:0;height:100%;border:1px solid #9299a2;border-radius:0 0 6px 6px;background:linear-gradient(#fff,#e2e4e7);color:#30353c;cursor:pointer;display:flex;align-items:end;justify-content:center;padding:0 0 9px;font:600 clamp(.49rem,1.4vw,.75rem) system-ui;touch-action:manipulation}
-    .pkey.black{position:absolute;z-index:2;width:4.1%;height:61%;border:1px solid #111;transform:translateX(-50%);background:linear-gradient(105deg,#34363c,#090a0d);color:#f4f5f7;padding-bottom:7px;box-shadow:1px 4px 4px #0006}
-    .pkey.played{filter:brightness(.89)}
-    .pkey:focus-visible{outline:3px solid var(--accent);outline-offset:2px;z-index:5}
-    .pkey.root{background:linear-gradient(#a8d5c2,#6dbd99);color:#10231c}
-    .pkey.black.root{background:linear-gradient(#66bd9a,#2b7459);color:white}
-    .pkey.target{background:linear-gradient(#ffe2a4,#e5b15d);color:#493314;box-shadow:inset 0 -5px 0 #c68b32}
-    .pkey.black.target{background:linear-gradient(#dfad5e,#966621);color:#fff}
-    .pkey.root::after,.pkey.target::after{content:attr(data-marker);position:absolute;bottom:28px;font-size:clamp(.5rem,1.45vw,.75rem);font-weight:800;white-space:nowrap;z-index:4}
-    .pkey.black.root::after,.pkey.black.target::after{bottom:24px;font-size:clamp(.42rem,1.1vw,.64rem)}
-    .ear-help{font-size:.82rem;color:var(--muted);margin-top:6px}
-    @media(max-width:480px){.piano{height:138px}.pkey{padding-bottom:7px}.pkey.root::after,.pkey.target::after{writing-mode:vertical-rl;bottom:20px}}
-    #planHint:empty,#dicePrompt:empty,#earSoundStatus:empty,#status:empty{display:none}
-  #details[hidden]{display:none}
-
-/* Apple-inspired blue UI redesign: existing app functionality preserved */
-:root{color-scheme:light;--bg:#eef4fd;--panel:rgba(255,255,255,.88);--panel2:#f3f7ff;--line:#dce5f2;--text:#182339;--muted:#68778e;--accent:#1677f5;--accentText:#fff;--warn:#cb8b24}
-html{min-height:100%;background:linear-gradient(135deg,#e9f4ff,#f8faff 47%,#e9f1fc)}
-body{min-height:100vh;background:radial-gradient(ellipse at 14% 0%,#d9eaff 0%,transparent 48%),radial-gradient(ellipse at 100% 100%,#dceaff 0%,transparent 43%);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif;color:var(--text)}
-main{max-width:1320px;margin:28px auto;padding:0 25px 30px}
-header{padding:18px 24px;border:1px solid rgba(255,255,255,.92);background:rgba(255,255,255,.76);box-shadow:0 12px 36px #3a64901a,0 1px 2px #3a649015;border-radius:24px;margin-bottom:18px;backdrop-filter:blur(25px)}
-h1{font-weight:720;font-size:1.6rem;letter-spacing:-.045em}h1:before{content:'🎹';font-size:1.25rem;margin-right:13px;vertical-align:2px}
-.header-actions{gap:12px}.pill{border:0;background:#e8f6ed;color:#28774c;font-weight:650;font-size:.87rem;padding:9px 14px}.pill:before{content:'●';font-size:.66rem;margin-right:8px;color:#26b36a}
-.header-actions #reset{background:#f2f6ff;font-size:.82rem;color:#334a6b;padding:10px 15px;border:1px solid #dfebf9}
-.apple-layout{display:grid;grid-template-columns:minmax(280px,.83fr) minmax(360px,1.17fr);gap:20px;align-items:start}
-.apple-sidebar,.apple-workspace{min-width:0}.apple-sidebar{border-radius:25px;background:rgba(255,255,255,.78);border:1px solid white;box-shadow:0 14px 40px #40648e17;backdrop-filter:blur(18px);padding:20px}.apple-workspace{display:grid;gap:16px}
-.apple-sidebar .sectionhead{margin:0 2px 12px}.apple-sidebar .sectionhead h2{font-size:1.18rem;letter-spacing:-.03em}.apple-sidebar .sectionhead #completed{font-size:.76rem}
-.apple-sidebar #schedule{gap:8px}.apple-sidebar .item{background:#f6f8fd;border:1px solid #eef1f8;border-radius:13px;padding:13px 14px;font-weight:550;box-shadow:none}.apple-sidebar .item.current{background:linear-gradient(110deg,#d7e9ff,#eaf3ff);border-color:#bad8ff;color:#153a72}.apple-sidebar .item .duration{color:#475c79;background:#fff;border-radius:9px;padding:5px 9px;font-weight:620;font-variant-numeric:tabular-nums}.apple-sidebar .item.current .duration{color:#1265d3}.apple-sidebar .dot{color:#a8b8cd}.apple-sidebar .current .dot{color:#1178f7}
-.apple-sidebar .muted{color:#78889f}.apple-sidebar #toggleEditor{font-size:.86rem;padding:10px 16px}.apple-sidebar .editor-toggle-wrap{display:flex;justify-content:flex-end;margin:0 0 11px}.apple-sidebar .edit-row{background:#f6f8fd!important;border-color:#e5ecf6!important}.edit-row input{background:white;color:#17243c;border-color:#d7e3f1}.drag-handle{background:white;color:#7a91ac;border-color:#d7e3f1}
-.panel{background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.97);border-radius:25px;box-shadow:0 14px 40px #40648e17;backdrop-filter:blur(20px);padding:25px}
-#timerPanel{padding:30px 25px 25px}.eyebrow{color:#8292a8;font-size:.69rem;letter-spacing:.12em}#exercise{font-weight:720;font-size:clamp(1.35rem,3vw,1.95rem);margin:4px 0 15px;letter-spacing:-.035em}
-.timer-face{width:min(330px,85%);aspect-ratio:1/1;position:relative;margin:12px auto 19px;display:grid;place-items:center;}
-.timer-face:before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--accent) var(--progress,0%),#dce8f7 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 12px),#000 calc(100% - 11px));mask:radial-gradient(farthest-side,transparent calc(100% - 12px),#000 calc(100% - 11px))}
-#clock{font-size:clamp(3.5rem,6vw,5.7rem);margin:0;font-weight:720;letter-spacing:-.075em;position:relative}#timerPanel .track{display:none}#timerPanel .status{min-height:0;margin:0}#timerPanel .controls{margin-top:13px;gap:13px}
-button{font-family:inherit;transition:filter .15s,transform .15s,background .15s}button:hover:not(:disabled){filter:brightness(.98)}button:active:not(:disabled){transform:scale(.98)}.primary{background:linear-gradient(160deg,#339bff,#0868ec);color:#fff;box-shadow:0 5px 13px #137ef337}.secondary{background:#f4f7fc;color:#36465f;border:1px solid #dce5f2}
-#start{border-radius:50%;height:62px;width:62px;font-size:0;padding:0;position:relative}#start:after{content:'▶';font-size:1.4rem}#start:disabled:after{content:'▶'}#pause{border-radius:50%;height:53px;width:53px;font-size:0;padding:0}#pause:after{content:'Ⅱ';font-size:1.3rem}#finishEarly{border-radius:50%;height:53px;width:53px;font-size:0;padding:0;border:1px solid #bfdaf9;color:#1177f8}#finishEarly:after{content:'✓';font-size:1.45rem}
-#chordDice,#earTraining,#progressionGenerator{margin-top:0}.dice-progress{background:#e2eaf4}.dice-progress #diceBar{background:#1677f5}#drawChord,#generateKey,.ear-challenge{background:#f5f9ff;border-color:#dbe9fa;color:#1579ef}#drawChord:not(:disabled):hover,#generateKey:hover,.ear-challenge:hover{background:#e9f4ff;border-color:#86bdf8}#diceChord,#earRoot{color:#1677f5}.ear-note.revealed{color:#d6a344}.pkey.root{background:linear-gradient(#a9d3fc,#60a9f5);color:#103b69}.pkey.black.root{background:linear-gradient(#4a96ea,#1c56a1)}.pkey.target{background:linear-gradient(#f7dda2,#d6a344)}
-#planHint{display:none}.apple-sidebar #editActions{margin-bottom:8px}.apple-sidebar .sectionhead{align-items:start}
-@media(max-width:800px){main{margin:10px auto;padding:0 12px 24px}.apple-layout{grid-template-columns:1fr;gap:13px}.apple-workspace{grid-row:1}.apple-sidebar{grid-row:2}.timer-face{width:min(265px,78%)}header{padding:15px 16px;border-radius:18px}.panel,.apple-sidebar{border-radius:20px;padding:18px}#timerPanel{padding:23px 15px}.apple-sidebar #schedule{max-height:none}}
-@media(max-width:470px){h1{font-size:1.2rem}h1:before{margin-right:7px}.header-actions{gap:6px}.header-actions #reset{font-size:.72rem;padding:8px 10px}.pill{font-size:.72rem;padding:7px}.timer-face{width:min(245px,80%)}#clock{font-size:3.9rem}}
-
-
-/* Piano Practice — macOS-inspired Midnight Blue */
-:root{
-  color-scheme:dark;
-  --bg:#090d15;
-  --panel:rgba(24,30,43,.95);
-  --panel2:#222b3a;
-  --line:#303c50;
-  --text:#f4f7fc;
-  --muted:#a0aec2;
-  --accent:#3797ff;
-  --accentText:#fff;
-  --warn:#f4c574;
-}
-html{background:#090d15}
-body{
-  background:radial-gradient(ellipse at 11% 6%,rgba(37,72,122,.28),transparent 42%),
-    radial-gradient(ellipse at 99% 87%,rgba(20,82,133,.18),transparent 38%),#090d15;
-  color:var(--text);
-}
-header{
-  background:rgba(23,29,42,.87);
-  border:1px solid rgba(108,133,175,.17);
-  box-shadow:0 12px 38px rgba(0,0,0,.21),inset 0 1px 0 rgba(255,255,255,.035);
-}
-.apple-sidebar,.panel{
-  background:rgba(23,29,42,.92);
-  border:1px solid rgba(118,145,186,.17);
-  box-shadow:0 18px 48px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.035);
-}
-.apple-sidebar .item{
-  background:rgba(40,49,67,.67);
-  border-color:rgba(110,136,178,.1);
-  color:#eaf0fc;
-}
-.apple-sidebar .item:hover{background:#293a51;border-color:#5a90cf}
-.apple-sidebar .item.current{
-  background:linear-gradient(110deg,rgba(39,97,160,.56),rgba(31,69,114,.56));
-  border-color:rgba(80,162,255,.64);
-  color:#f7faff;
-}
-.apple-sidebar .item .duration{
-  color:#c3d1e5;
-  background:#293448;
-  border:1px solid rgba(144,170,208,.13);
-}
-.apple-sidebar .item.current .duration{color:#a9d4ff;background:#233e5e}
-.apple-sidebar .dot{color:#8798b0}.apple-sidebar .current .dot{color:#63aeff}
-.apple-sidebar .muted{color:#a3b1c5}
-.apple-sidebar .edit-row{background:#222b3a!important;border-color:#334154!important}
-.edit-row input{background:#161e2b;color:#f3f7ff;border-color:#3a4b61}
-.edit-row input:focus{outline:2px solid #4298f8;outline-offset:1px}
-.drag-handle{background:#283447;color:#a6b9d1;border-color:#40526b}
-.pill{background:#163b2d;color:#7de0ae;border:1px solid rgba(87,205,144,.19)}
-.pill:before{color:#55d28a}
-.header-actions #reset{background:#252f41;color:#edf2fb;border-color:#3c4c63}
-.eyebrow{color:#8fa2bc}
-#exercise,#clock{color:#f7f9ff}
-.timer-face:before{background:conic-gradient(var(--accent) var(--progress,0%),#344055 0)}
-.secondary{background:#2a3446;color:#e1e9f6;border-color:#41516a}
-.secondary:hover:not(:disabled){background:#35425a;filter:none}
-.primary{background:linear-gradient(160deg,#53abff,#167bfa);color:#fff;box-shadow:0 6px 16px rgba(14,107,241,.23)}
-#finishEarly{background:#293448;color:#8bc4ff;border-color:#476d9b}
-.dice-progress{background:#343f52}
-.dice-progress #diceBar{background:var(--accent)}
-#drawChord,#generateKey,.ear-challenge{background:#1c293b;border-color:#354b69;color:#8bc3ff}
-#drawChord:not(:disabled):hover,#generateKey:hover,.ear-challenge:hover{background:#243b59;border-color:#5baaff;filter:none}
-#diceChord,#earRoot{color:#5aaaff}
-.ear-note.revealed,#earRoot.revealed{color:#edc36b}
-#diceAnswer,#earFeedback{color:#c7d1df}
-.history-chip{background:#202b3a;color:#cbd5e3;border-color:#3a4c63}
-.history-chip.current{border-color:#5aaaff;color:#eaf4ff}
-.pkey.root{background:linear-gradient(#9cd0ff,#469bf5);color:#123a66}
-.pkey.black.root{background:linear-gradient(#458ddd,#1c4b92);color:white}
-.pkey.target{background:linear-gradient(#ffe6b3,#e4b85e);color:#3e2a0d}
-.pkey.black.target{background:linear-gradient(#dbab58,#88581c);color:white}
-.piano-scroll{border-radius:14px}
-#earSoundStatus{color:#b4c1d4}
-@media(max-width:800px){.apple-sidebar,.panel{box-shadow:0 8px 24px rgba(0,0,0,.22)}}
-
-
-/* Apple-inspired launch icons: same three blue outlined symbols as the UI concept. */
-.starter-svg{display:block;width:49px;height:49px;color:#3193ff;flex:none;overflow:visible}
-.starter-stack{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;line-height:1.1}
-.starter-label{color:#a9b8ca;font-size:.78rem;font-weight:650;letter-spacing:.075em;white-space:nowrap}
-#diceChord .starter-svg{width:53px;height:53px}
-#diceChord:has(.starter-svg){display:flex;justify-content:center;align-items:center}
-#drawChord:has(#diceChord .starter-svg) #diceEyebrow{order:2}
-#earRoot.ear-start:has(.starter-stack){display:flex;align-items:center;justify-content:center}
-#generateKey.key-empty:has(.starter-stack){align-items:center;justify-content:center}
-#earRoot .starter-label,#generateKey .starter-label{font-size:.78rem;letter-spacing:.08em;color:#b9c8da}
-@media(max-width:480px){.starter-svg{width:45px;height:45px}#diceChord .starter-svg{width:49px;height:49px}}
-
-/* Initial die is the exact same filled 2D symbol used in the roll animation. */
-.die-animation.die-idle{display:block;font-weight:400;letter-spacing:normal}
-#diceChord:has(.die-idle){display:flex;justify-content:center;align-items:center}
-#drawChord:has(.die-idle) #diceEyebrow{order:2}
-
-/* Key Generator: equal footprint to Ear Training in every state. */
-#generateKey{
-  width:100%;
-  height:180px;
-  min-height:180px;
-  margin:11px 0;
-  padding:13px 12px;
-  border-radius:17px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  font-size:clamp(1.55rem,5.4vw,3.25rem);
-  line-height:1.12;
-  font-weight:750;
-  letter-spacing:-.04em;
-  text-wrap:balance;
-}
-#generateKey.key-empty{
-  font-size:clamp(1.3rem,4vw,2.1rem);
-  letter-spacing:-.02em;
-}
-#generateKey .starter-stack{gap:8px}
-#generateKey .starter-svg{width:49px;height:49px}
-#generateKey .starter-label{font-size:.78rem;font-weight:650;letter-spacing:.08em}
-@media(max-width:480px){#generateKey .starter-svg{width:45px;height:45px}}
-
-
-/* Piano app icon based on the original Apple-style blue square / white keys reference. */
-h1.brand-title{display:flex;align-items:center;gap:13px;font-weight:720;letter-spacing:-.04em}
-h1.brand-title:before{content:none!important;display:none!important}
-.brand-icon{display:block;width:44px;height:44px;flex:0 0 44px;overflow:visible;filter:drop-shadow(0 3px 7px rgba(0,107,235,.24))}
-@media(max-width:470px){h1.brand-title{gap:9px}.brand-icon{width:37px;height:37px;flex-basis:37px}}
-
-
-/* Responsive piano: more playable keys in portrait; no sideways scrolling in landscape. */
-@media (max-width: 600px) and (orientation: portrait) {
-  #earTraining .piano-scroll {
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior-x: contain;
-    scrollbar-width: thin;
-    scrollbar-color: #6c87ab #23344b;
-    padding: 4px 0 7px;
-  }
-  #earTraining .piano-scroll::-webkit-scrollbar { height: 6px; }
-  #earTraining .piano-scroll::-webkit-scrollbar-track { background: #23344b; border-radius: 20px; }
-  #earTraining .piano-scroll::-webkit-scrollbar-thumb { background: #6c87ab; border-radius: 20px; }
-  #earPiano {
-    width: 836px !important; /* 22 white keys at 38 px; overrides the inline 100% used for desktop. */
-    min-width: 836px;
-    height: 152px;
-  }
-  #earTraining .pkey.root::after,
-  #earTraining .pkey.target::after { writing-mode: horizontal-tb; bottom: 23px; }
-  #earTraining .ear-response:empty { display: none; }
-}
-@media (max-width: 950px) and (orientation: landscape) and (max-height: 560px) {
-  /* Landscape phones get the full workspace width for the entire keyboard. */
-  .apple-layout { grid-template-columns: minmax(0,1fr); gap: 12px; }
-  .apple-workspace { grid-row: 1; }
-  .apple-sidebar { grid-row: 2; }
-  #earTraining { padding: 12px 16px 10px; }
-  #earTraining .ear-top { gap: 6px; }
-  #earTraining .ear-top h2 { font-size: .93rem; }
-  #earTraining .ear-challenge {
-    height: 93px;
-    min-height: 93px;
-    padding: 5px 10px;
-    margin: 4px 0 3px;
-    gap: 1px;
-    border-radius: 13px;
-  }
-  #earTraining .ear-note { font-size: clamp(1.5rem, 3.7vw, 2.2rem); line-height: 1.06; }
-  #earTraining .ear-interval { font-size: clamp(1.2rem, 2.8vw, 1.9rem); line-height: 1.04; min-height: 0; margin: 0; }
-  #earTraining .ear-hint { font-size: .73rem; line-height: 1.14; }
-  #earTraining .ear-response { min-height: 0; margin: 0; }
-  #earTraining .ear-response:empty { display: none; }
-  #earTraining .piano-scroll { overflow-x: hidden; overflow-y: hidden; padding: 1px 0 2px; }
-  #earPiano { width: 100% !important; min-width: 0 !important; height: clamp(95px, 26vh, 125px); }
-  #earTraining .pkey { padding-bottom: 5px; }
-  #earTraining .pkey.root::after,
-  #earTraining .pkey.target::after { writing-mode: horizontal-tb; bottom: 20px; }
-  #earTraining .ear-help:empty { display: none; }
-}
-
-</style>
-<style>
-/* Compact timer whenever an exercise has its own interactive tool. */
-#timerPanel.has-tool{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"eyebrow eyebrow" "clock controls" "status status" "next next";align-items:center;column-gap:22px;row-gap:4px;padding:15px 20px}
-#timerPanel.has-tool .eyebrow{grid-area:eyebrow}
-#timerPanel.has-tool #exercise{display:none}
-#timerPanel.has-tool #clock{grid-area:clock;font-size:clamp(2rem,3.1vw,3rem);letter-spacing:-.055em;white-space:nowrap}
-#timerPanel.has-tool .track,#timerPanel.has-tool #details{display:none}
-#timerPanel.has-tool .controls{grid-area:controls;margin:0;display:flex;align-items:center;gap:9px}
-#timerPanel.has-tool #start{height:46px;width:46px}
-#timerPanel.has-tool #pause,#timerPanel.has-tool #finishEarly{height:40px;width:40px}
-#timerPanel.has-tool .status{grid-area:status;font-size:.75rem;text-align:right}
-#timerPanel.has-tool #next{grid-area:next;justify-self:end}
-@media(max-width:800px){#timerPanel.has-tool{padding:12px 15px;column-gap:12px}#timerPanel.has-tool #clock{font-size:2rem}#timerPanel.has-tool .controls{gap:7px}#timerPanel.has-tool #start{height:42px;width:42px}#timerPanel.has-tool #pause,#timerPanel.has-tool #finishEarly{height:37px;width:37px}}
-@media(max-width:380px){#timerPanel.has-tool{grid-template-columns:minmax(0,1fr) auto;column-gap:6px;padding:11px 10px}#timerPanel.has-tool #clock{font-size:1.7rem}#timerPanel.has-tool #start{height:38px;width:38px}#timerPanel.has-tool #pause,#timerPanel.has-tool #finishEarly{height:34px;width:34px}}
-</style>
-<style>
-/* ===== Compact timer while an exercise uses a tool: one slim row (small ring, time, buttons) that stays at the top ===== */
-#timerPanel.has-tool{position:sticky;top:8px;z-index:20;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"face eyebrow controls" "face status controls" "next next next";align-items:center;column-gap:14px;row-gap:2px;padding:10px 16px!important;min-height:0}
-#timerPanel.has-tool .timer-face{grid-area:face;width:auto!important;aspect-ratio:auto;margin:0!important;display:flex;align-items:center;gap:12px;place-items:initial}
-#timerPanel.has-tool .timer-face:before{position:relative;inset:auto;flex:none;width:40px;height:40px;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
-#timerPanel.has-tool #clock{grid-area:auto;font-size:clamp(1.6rem,2.4vw,2.1rem)!important;line-height:1;margin:0!important;letter-spacing:-.05em}
-#timerPanel.has-tool .eyebrow{grid-area:eyebrow;align-self:end;text-align:left;margin:0}
-#timerPanel.has-tool .status{grid-area:status;align-self:start;text-align:left!important;font-size:.75rem;min-height:0}
-#timerPanel.has-tool #exercise,#timerPanel.has-tool #details,#timerPanel.has-tool .track{display:none!important}
-#timerPanel.has-tool .controls{grid-area:controls;margin:0!important;display:flex;align-items:center;gap:8px}
-#timerPanel.has-tool #start{height:40px!important;width:40px!important}
-#timerPanel.has-tool #pause,#timerPanel.has-tool #finishEarly{height:36px!important;width:36px!important}
-#timerPanel.has-tool #next{grid-area:next;justify-self:end;margin-top:6px}
-@media(max-width:470px){#timerPanel.has-tool{grid-template-areas:"face controls" "eyebrow eyebrow" "next next";grid-template-columns:minmax(0,1fr) auto;padding:8px 12px!important}#timerPanel.has-tool .status{display:none}}
-</style>
-<style>
-/* keep the layout inside the screen on phones: grid columns may not grow wider than the viewport because of the ear-training keyboard */
-.apple-layout,.apple-layout>*,.apple-workspace,.apple-workspace>*,.panel{min-width:0}
-.piano-scroll{max-width:100%;overflow-x:auto}
-</style>
-<link rel="stylesheet" href="theme.css?v=20261217c">
-<link rel="stylesheet" href="interface.css?v=20261217e">
-<link rel="stylesheet" href="pieces.css?v=20261217c">
+  <link rel="stylesheet" href="app.css?v=a67b7f68fc">
   <style id="pp-splash-css">
   /* opening: the logo's eighth note alone on the app's background, then a zoom into its stem; drawn at 16× and shown at 1/16, so it stays sharp while it grows */
   #pp-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#edf0f4;overflow:hidden}
@@ -457,7 +89,7 @@ h1.brand-title:before{content:none!important;display:none!important}
     </button>
     <div id="diceAnswer" hidden aria-live="polite"></div>
     <div class="dice-actions">
-      <button class="secondary" id="revealChord" type="button" disabled hidden>Reveal answer</button>
+      <button class="secondary" id="revealChord" type="button" disabled hidden>Show answer</button>
     </div>
     <div class="dice-head" id="diceHistHead" style="margin-top:18px" hidden><h2>History</h2></div>
     <div id="diceHistory" aria-live="polite"></div>
@@ -486,7 +118,6 @@ h1.brand-title:before{content:none!important;display:none!important}
     <div class="muted tool-desc">Tap for a random key, then build a chord progression in it.</div>
     <button id="generateKey" class="key-empty" type="button" aria-label="Generate a key"><span class="starter-stack"><svg class="starter-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 31.6V10.5L39 6v22"/><path d="M19 15l20-4.5"/><ellipse cx="12.4" cy="34.1" rx="6.8" ry="4.3" transform="rotate(-18 12.4 34.1)"/><ellipse cx="32.4" cy="30.9" rx="6.8" ry="4.3" transform="rotate(-18 32.4 30.9)"/></svg><span class="starter-label">TAP TO GENERATE</span></span></button>
   </section>
-  <!-- Transcribe: left out for now (transcribe.js stays in the folder; to bring it back, put back <section class="panel" id="transcribePanel"></section> and its script) -->
   <section class="panel" id="repertoirePanel" aria-label="Fake Book — chord charts and practice band" hidden>
     <div class="rep-header">
       <div><div class="rep-eyebrow">YOUR MUSIC BOOK</div><h2>Fake Book</h2><div class="muted">Chord charts &amp; backing band</div></div>
@@ -900,6 +531,7 @@ const chordDeckSource = [
   ["B","Bm7","B D F# A","Minor seventh","1 · ♭3 · 5 · ♭7"],
   ["B","B7","B D# F# A","Dominant seventh","1 · 3 · 5 · ♭7"]
 ].map(([root,symbol,notes,quality,formula])=>({root,symbol,notes,quality,formula}));
+let diceDeckSize=36;   // 36 in the full deck; a round "in a key" has 7 per key
 let chordDeck=[], chordDrawn=[], currentChord=null, diceRolling=false, diceRollTimer=null, diceFaceTimer=null;
 const diceFaces=["⚀","⚁","⚂","⚃","⚄","⚅"];
 const CHORD_DICE_START_ICON='<span class="die-animation die-idle" aria-hidden="true">⚄</span>';
@@ -909,15 +541,15 @@ function shuffleChords(items){
   return a;
 }
 function updateChordDice(){
-  $("diceCount").textContent=`${chordDrawn.length} of 36 drawn`;
-  $("diceRemaining").textContent=`${36-chordDrawn.length} remaining`;
-  $("diceBar").style.width=`${100*chordDrawn.length/36}%`;
+  $("diceCount").textContent=`${chordDrawn.length} / ${diceDeckSize}`;
+  $("diceRemaining").textContent=`${diceDeckSize-chordDrawn.length} left`;
+  $("diceBar").style.width=`${100*chordDrawn.length/diceDeckSize}%`;
   $("diceHistory").replaceChildren();
   $("diceHistHead").hidden=!chordDrawn.length;
   chordDrawn.forEach((chord,i)=>{
     const chip=document.createElement("span");
     chip.className="history-chip"+(currentChord===chord?" current":"");
-    chip.textContent=chord.symbol;
+    chip.textContent=chord.chip||chord.symbol;
     chip.title=`Draw ${i+1}`;
     $("diceHistory").append(chip);
   });
@@ -926,7 +558,7 @@ function resetChordDice(){
   clearTimeout(diceRollTimer);clearInterval(diceFaceTimer);diceRolling=false;
   $("rollingDie").classList.remove("rolling");$("rollingDie").style.display="none";
   $("diceChord").hidden=false;
-  chordDeck=shuffleChords(chordDeckSource);
+  {const src=(window.ppDiceDeck&&window.ppDiceDeck())||chordDeckSource;chordDeck=shuffleChords(src);diceDeckSize=src.length}   // a key's chords, when chosen
   chordDrawn=[];currentChord=null;
   $("diceChord").innerHTML=CHORD_DICE_START_ICON;
   $("diceEyebrow").textContent="TAP TO ROLL";
@@ -944,9 +576,9 @@ function finishChordRoll(){
   currentChord=chordDeck.pop();
   chordDrawn.push(currentChord);
   $("diceChord").hidden=false;
-  $("diceChord").textContent=currentChord.symbol;
+  $("diceChord").textContent=currentChord.face||currentChord.symbol;
   $("diceEyebrow").textContent="TAP TO ROLL AGAIN";
-  $("dicePrompt").textContent="";
+  $("dicePrompt").textContent=currentChord.ask||"";
   $("revealChord").disabled=false;$("revealChord").hidden=false;   // only while there is a chord to reveal
   $("drawChord").disabled=chordDeck.length===0;
   $("drawChord").setAttribute("aria-label",chordDeck.length===0?"Round complete":"Roll again");
@@ -978,7 +610,7 @@ function drawChord(){
 function revealChord(){
   $("revealChord").hidden=true;$("revealChord").disabled=true;   // answered: the button comes back with the next roll
   if(!currentChord)return;
-  $("diceAnswer").innerHTML=`<strong>${currentChord.quality}</strong><br>Notes: <strong>${currentChord.notes}</strong><br>Formula: ${currentChord.formula}`;
+  $("diceAnswer").innerHTML=currentChord.answer||`<strong>${currentChord.quality}</strong><br>Notes: <strong>${currentChord.notes.replace(/([A-G])b/g,"$1♭").replace(/#/g,"♯")}</strong><br>Formula: ${currentChord.formula}`;
   $("diceAnswer").hidden=false;
 }
 
@@ -1020,37 +652,39 @@ function renderEditor(){
       saveCustomPlan();
     });
     const handle=document.createElement("button");handle.type="button";handle.className="drag-handle";handle.textContent="⠿";handle.title="Drag to reorder "+p.name;handle.setAttribute("aria-label",handle.title);
+    // drag: the row lifts and follows the pointer, and the others slide out of its way; it drops into place on release
     handle.addEventListener("pointerdown",event=>{
       if(event.button!==0||plan.length<2)return;
       event.preventDefault();
-      const origin=i;
-      let current=i;
-      const pointerId=event.pointerId;
-      handle.setPointerCapture(pointerId);
-      row.classList.add("dragging");
-      const onMove=e=>{
-        if(e.pointerId!==pointerId)return;
-        const others=[...wrap.children].filter(el=>el!==row);
-        const target=others.findIndex(el=>e.clientY<el.getBoundingClientRect().top+el.getBoundingClientRect().height/2);
-        const destination=target<0?others.length:target;
-        const neighbor=others[destination];
-        if(neighbor){if(row.nextElementSibling!==neighbor)wrap.insertBefore(row,neighbor)}else if(wrap.lastElementChild!==row)wrap.appendChild(row);
-        current=[...wrap.children].indexOf(row);
+      const pointerId=event.pointerId,origin=i;
+      const rows=[...wrap.children],rects=rows.map(r=>r.getBoundingClientRect()),me=rects[origin];
+      const gap=rects.length>1?Math.max(0,rects[1].top-rects[0].bottom):6,shift=me.height+gap;
+      const startY=event.clientY,scroll0=scrollY;let lastY=startY,current=origin,raf=0,live=true;
+      try{handle.setPointerCapture(pointerId)}catch(e){}
+      row.classList.add("dragging");document.body.classList.add("plan-dragging");
+      rows.forEach(r=>{if(r!==row)r.style.transition="transform .2s cubic-bezier(.2,.8,.3,1)"});
+      const place=()=>{
+        const dy=lastY-startY+(scrollY-scroll0);
+        row.style.transform="translateY("+dy+"px) scale(1.02)";
+        const centre=me.top+me.height/2+dy;let t=origin;
+        for(let k=0;k<rows.length;k++){if(k===origin)continue;const c=rects[k].top+rects[k].height/2;if(k<origin&&centre<c)t=Math.min(t,k);if(k>origin&&centre>c)t=Math.max(t,k)}
+        current=t;
+        rows.forEach((r,k)=>{if(k===origin)return;const s=origin<current&&k>origin&&k<=current?-shift:origin>current&&k<origin&&k>=current?shift:0;r.style.transform=s?"translateY("+s+"px)":""});
       };
-      const finish=e=>{
-        if(e.pointerId!==pointerId)return;
-        removeEventListener("pointermove",onMove);
-        removeEventListener("pointerup",finish);
-        removeEventListener("pointercancel",cancel);
-        row.classList.remove("dragging");
-        if(handle.hasPointerCapture(pointerId))handle.releasePointerCapture(pointerId);
-        if(current!==origin)moveExercise(origin,current);else renderEditor();
-      };
-      const cancel=e=>{if(e.pointerId!==pointerId)return;removeEventListener("pointermove",onMove);removeEventListener("pointerup",finish);removeEventListener("pointercancel",cancel);renderEditor()};
-      // listened on the window: moving the row in the page drops the pointer capture, which stopped the drag after the first step
-      addEventListener("pointermove",onMove);
-      addEventListener("pointerup",finish);
-      addEventListener("pointercancel",cancel);
+      // near the top or bottom of the screen the page scrolls by itself
+      const edge=()=>{if(!live)return;const bar=document.querySelector(".alt-timerbar"),topEdge=(bar?Math.max(0,bar.getBoundingClientRect().bottom):0)+48;
+        const v=lastY<topEdge?-Math.min(14,(topEdge-lastY)/4+2):lastY>innerHeight-56?Math.min(14,(lastY-innerHeight+56)/4+2):0;
+        if(v){scrollBy(0,v);place()}raf=requestAnimationFrame(edge)};
+      raf=requestAnimationFrame(edge);
+      const onMove=e=>{if(e.pointerId!==pointerId)return;lastY=e.clientY;place()};
+      const end=commit=>{live=false;cancelAnimationFrame(raf);
+        removeEventListener("pointermove",onMove);removeEventListener("pointerup",finish);removeEventListener("pointercancel",cancel);
+        try{if(handle.hasPointerCapture(pointerId))handle.releasePointerCapture(pointerId)}catch(e){}
+        document.body.classList.remove("plan-dragging");rows.forEach(r=>{r.style.transition="";r.style.transform=""});row.classList.remove("dragging");
+        if(commit&&current!==origin)moveExercise(origin,current);else renderEditor()};
+      const finish=e=>{if(e.pointerId===pointerId)end(true)};
+      const cancel=e=>{if(e.pointerId===pointerId)end(false)};
+      addEventListener("pointermove",onMove);addEventListener("pointerup",finish);addEventListener("pointercancel",cancel);
     });
     const del=document.createElement("button");del.type="button";del.textContent="×";del.title="Delete "+p.name;del.setAttribute("aria-label",del.title);del.className="secondary move-btn";
     del.addEventListener("click",()=>{if(plan.length<=1){alert("The plan must contain at least one exercise.");return}plan.splice(i,1);
@@ -1206,16 +840,17 @@ function newEarQuestion(){
     finishEarQuestion();
   }
 }
+let earSingDir=(()=>{try{return localStorage.getItem("pp-ear-sing-dir")||"both"}catch(e){return "both"}})();
 function finishEarQuestion(){
   const pool=INTERVALS.filter(x=>x[0]!==0);
   const selected=pool[Math.floor(Math.random()*pool.length)];
-  const direction=Math.random()<.5?-1:1;
+  const direction=earSingDir==="up"?1:earSingDir==="down"?-1:(Math.random()<.5?-1:1);   // Sing it: up, down or both
   const semitones=selected[0]*direction;
   const roots=[];for(let n=EAR_MIN;n<=EAR_MAX;n++)if(n+semitones>=EAR_MIN&&n+semitones<=EAR_MAX)roots.push(n);
   const root=roots[Math.floor(Math.random()*roots.length)];
   earQuestion={root,target:root+semitones,interval:selected[1],direction};
   earTotal++;lastEarAnswer=null;earPhase="question";clearEarTarget();
-  $("earScore").textContent=String(earTotal);
+  if(window.ppEarQuestion)window.ppEarQuestion();else $("earScore").textContent=String(earTotal);
   $("earRoot").classList.remove("revealed");
   $("earRoot").textContent=noteName(root);
   markEarKey(root,"root");centreEarKey(root,true);   // on narrow screens, bring the starting note into view
@@ -1295,14 +930,8 @@ render();
  new MutationObserver(dotStatus).observe(state,{childList:true,subtree:true});
 })();
 </script>
-<script src="import-songs.js?v=20261217c" defer></script>
-<script src="pdf-import.js?v=20261217c" defer></script>
-<script src="fake-book.js?v=20261217c" defer></script>
-<script>window.addEventListener("load",()=>{if(window.ppPiano)window.ppPiano.load().catch(()=>{});setTimeout(()=>{if(typeof centreEarKey==="function")centreEarKey(60,false)},300)});</script>
-<script src="interface.js?v=20261217c"></script>
-<script src="ear-identify.js?v=20261217c" defer></script>
-<script src="pieces.js?v=20261217c" defer></script>
-<script src="dice-progress.js?v=20261217f" defer></script>
+<script src="app.js?v=f8cd6d6dec" defer></script><script>window.addEventListener("load",()=>{if(window.ppPiano)window.ppPiano.load().catch(()=>{});setTimeout(()=>{if(typeof centreEarKey==="function")centreEarKey(60,false)},300)});</script>
+<script src="core.js?v=b471a0ddfe"></script>
 <script>
 // works offline and updates itself (only on the published site: https, or localhost when testing)
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!window.__noSW)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});

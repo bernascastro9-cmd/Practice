@@ -1,0 +1,1428 @@
+/* ===== Alternative interface: plan, tools and timer kept apart ===== */
+:root{color-scheme:light;--bg:#edf0f4;--panel:#f8f9fb;--panel2:#e6eaf1;--line:#c5ccd7;--text:#161f2d;--muted:#566176;--accent:#2a56e8;--accentText:#fff;--ink:#161f2d;
+ --display:'Bricolage Grotesque','Avenir Next','Segoe UI',system-ui,sans-serif;--body:'Figtree','Avenir Next','Segoe UI',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10141b;--panel:#171c25;--panel2:#1f2736;--line:#2d3544;--text:#e7ebf2;--muted:#9aa5b8;--accent:#7a9bff;--accentText:#0c1220;--ink:#e7ebf2}}
+html,body{background:var(--bg)!important;color:var(--text)!important;font-family:var(--body)!important}
+body::before,body::after{display:none!important}
+main{max-width:none!important;margin:0!important;padding:0!important}
+main>header,.apple-layout{display:none!important}
+.alt-shell{max-width:1080px;margin:0 auto;padding:max(14px,env(safe-area-inset-top,0px)) 18px calc(30px + env(safe-area-inset-bottom,0px))}
+/* top bar */
+.alt-top{display:flex;align-items:center;gap:16px;padding:6px 0 14px}
+.alt-brand{display:flex;align-items:center;gap:10px;font:700 1.25rem var(--display);letter-spacing:-.02em;flex:1}
+.alt-logo{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:1.05rem}
+.alt-tabs{display:flex;gap:4px;padding:4px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel)}
+.alt-tabs button{font:600 .95rem var(--body);border:0;background:transparent;color:var(--muted);padding:.5rem 1.05rem;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:.45rem}
+.alt-tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.alt-tabs button svg{width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:2}
+.alt-actions{display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end}
+.alt-actions .pill{background:transparent!important;border:1.5px solid var(--line)!important;color:var(--muted)!important}
+.alt-actions button,#reset{background:transparent!important;color:var(--text)!important;border:1.5px solid var(--line)!important;border-radius:.6rem!important;box-shadow:none!important}
+/* the timer: one slim bar, always visible */
+.alt-timerbar{position:sticky;top:0;z-index:40;padding:8px 0 12px;background:linear-gradient(var(--bg) 78%,transparent)}
+.alt-shell #timerPanel{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"face info tool controls" "next next next next";align-items:center;column-gap:16px;row-gap:6px;padding:10px 14px!important;margin:0!important;background:var(--panel)!important;border:1.5px solid var(--line)!important;border-radius:16px!important;box-shadow:none!important;position:static!important;min-height:0;text-align:left!important}
+.alt-shell #timerPanel .timer-face{grid-area:face;width:auto!important;aspect-ratio:auto;margin:0!important;display:flex;align-items:center;gap:12px;place-items:initial}
+.alt-shell #timerPanel .timer-face:before{position:relative;inset:auto;flex:none;width:42px;height:42px;background:conic-gradient(var(--accent) var(--progress,0%),var(--line) 0)!important;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
+.alt-shell #clock{font:700 clamp(1.7rem,3vw,2.2rem)/1 var(--display)!important;margin:0!important;letter-spacing:-.04em;color:var(--text)!important;font-variant-numeric:tabular-nums}
+.alt-info{grid-area:info;min-width:0;display:flex;flex-direction:column;gap:1px}
+.alt-shell #exercise{display:block!important;font:600 1.02rem var(--body)!important;margin:0!important;color:var(--text)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0}
+.alt-shell #stepLabel{margin:0!important;color:var(--muted)!important;font-size:.72rem;letter-spacing:.08em;text-align:left}
+.alt-shell #timerPanel .status{display:none!important}
+.alt-shell #details,.alt-shell #timerPanel .track{display:none!important}
+.alt-shell #timerPanel .controls{grid-area:controls;margin:0!important;display:flex;align-items:center;gap:8px}
+.alt-shell #start{height:44px!important;width:44px!important;border-radius:999px!important;background:var(--accent)!important;color:var(--accentText)!important;box-shadow:none!important;border:0!important}
+.alt-shell #pause,.alt-shell #finishEarly{height:38px!important;width:38px!important;border-radius:999px!important;background:transparent!important;border:1.5px solid var(--line)!important;color:var(--text)!important;box-shadow:none!important}
+.alt-shell #next{grid-area:next;justify-self:end;background:var(--accent)!important;color:var(--accentText)!important;border:0!important;border-radius:.6rem!important;box-shadow:none!important}
+.alt-open-tool{grid-area:tool;font:600 .9rem var(--body);border:1.5px solid var(--accent);background:transparent;color:var(--accent);padding:.5rem .85rem;border-radius:999px;cursor:pointer;white-space:nowrap}
+.alt-open-tool[hidden]{display:none}
+/* views */
+.alt-view{display:none}
+.alt-shell[data-view="plan"] .alt-plan,.alt-shell[data-view="tools"] .alt-tools{display:block}
+.alt-h{font:700 clamp(1.5rem,3.6vw,2rem)/1.1 var(--display);letter-spacing:-.02em;margin:10px 0 4px}
+.alt-sub{color:var(--muted);margin:0 0 16px}
+/* plan */
+.alt-plan-wrap{max-width:720px}
+.alt-plan .sectionhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px}
+.alt-plan .sectionhead h2{font:700 1.05rem var(--body)!important;color:var(--muted)!important;letter-spacing:.02em}
+.alt-plan #schedule{display:flex;flex-direction:column;gap:8px}
+.alt-plan .item{display:flex!important;align-items:center;justify-content:space-between;gap:12px;width:100%;background:var(--panel)!important;border:1.5px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important;color:var(--text)!important;padding:14px 16px!important;font:500 1rem var(--body)!important;text-align:left}
+.alt-plan .item:hover{border-color:var(--accent)!important}
+.alt-plan .item[aria-pressed="true"]{border-color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--ink)!important}
+.alt-plan .item .duration{background:transparent!important;border:0!important;color:var(--muted)!important;font-variant-numeric:tabular-nums}
+.alt-badge{font:600 .72rem var(--body);letter-spacing:.04em;color:var(--accent);border:1.5px solid currentColor;border-radius:999px;padding:.15rem .55rem;margin-left:.6rem;white-space:nowrap}
+.alt-plan .editor-toggle-wrap,.alt-plan #editActions{margin:12px 0}
+.alt-plan button.secondary,.alt-plan button.primary{border-radius:.6rem!important}
+/* tools */
+.alt-switch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.alt-switch button{display:flex;align-items:center;gap:.55rem;font:600 .95rem var(--body);background:var(--panel);color:var(--text);border:1.5px solid var(--line);border-radius:12px;padding:.65rem 1rem;cursor:pointer}
+.alt-switch button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.alt-switch button svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:2}
+.alt-switch .alt-now{font:600 .65rem var(--body);letter-spacing:.06em;color:var(--accent);border:1.5px solid currentColor;border-radius:999px;padding:.05rem .4rem}
+.alt-switch button[aria-pressed="true"] .alt-now{color:var(--bg)}
+.alt-toolhost>section{display:none!important}
+.alt-shell[data-tool="ear"] #earTraining,.alt-shell[data-tool="dice"] #chordDice,.alt-shell[data-tool="progressions"] #progressionGenerator,.alt-shell[data-tool="repertoire"] #repertoirePanel{display:block!important}
+.alt-toolhost>section{background:var(--panel)!important;border:1.5px solid var(--line)!important;border-radius:18px!important;box-shadow:none!important;color:var(--text)!important}
+/* phones: the two sections move to a bottom bar */
+@media (max-width:700px){
+ .alt-shell{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+ .alt-top{padding-bottom:8px}.alt-actions .pill{display:none}
+ .alt-tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:50;justify-content:stretch;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+ .alt-tabs button{flex:1;justify-content:center;padding:.7rem .5rem}
+ .alt-shell #timerPanel{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"face info controls" "tool tool tool" "next next next";column-gap:10px}
+ .alt-open-tool{justify-self:stretch;text-align:center}
+ .alt-shell #pause{display:none!important}
+}
+
+.alt-plan .sectionhead h2{display:none!important}
+.alt-plan .sectionhead{justify-content:flex-end}
+.alt-top{border:0!important;background:transparent!important;box-shadow:none!important}
+.alt-shell #timerPanel #exercise,.alt-shell #timerPanel.has-tool #exercise{display:block!important}
+.alt-shell #timerPanel #stepLabel,.alt-shell #timerPanel.has-tool #stepLabel{display:block!important;grid-area:auto!important;text-align:left!important}
+.alt-shell #timerPanel.has-tool .timer-face,.alt-shell #timerPanel .timer-face{grid-area:face!important}
+.alt-shell #timerPanel.has-tool .controls{grid-area:controls!important}
+.alt-shell #timerPanel .alt-info #stepLabel{text-align:left!important;align-self:flex-start!important;justify-self:start!important;margin:0!important;width:auto!important}
+.alt-shell #timerPanel .alt-info{align-items:flex-start}
+
+/* tool badges and the "Open tool" button carry the same icons as the tool switcher */
+.alt-badge{display:inline-flex;align-items:center;gap:.35rem}
+.alt-badge svg,.alt-open-tool svg{width:.95rem;height:.95rem;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+.alt-open-tool{display:inline-flex;align-items:center;gap:.45rem}
+/* no boxes inside the tools' start buttons */
+.alt-shell #diceChord,.alt-shell #earRoot,.alt-shell #diceChord .die-idle,.alt-shell #diceChord .starter-svg,.alt-shell #earRoot>*:not(.alt-die){background:transparent!important;border:0!important;box-shadow:none!important}
+.alt-shell #drawChord,.alt-shell .ear-challenge{background:var(--panel2)!important;border:1.5px solid var(--line)!important;border-radius:16px!important;box-shadow:none!important;color:var(--text)!important}
+.alt-shell #drawChord:hover:not(:disabled),.alt-shell .ear-challenge:hover{border-color:var(--accent)!important}
+/* ---- the die ---- */
+.alt-shell .die-animation{color:transparent!important;filter:none!important;position:absolute!important;opacity:0!important;pointer-events:none}
+.alt-die{position:relative;width:96px;height:112px;display:grid;justify-items:center;margin:4px auto 6px}
+.alt-die[hidden]{display:none}
+.alt-die-body{width:84px;height:84px;border-radius:22px;background:linear-gradient(145deg,#ffffff,#e6eaf1);border:1.5px solid #c5ccd7;box-shadow:inset 0 -6px 0 rgba(22,31,45,.08),0 1px 0 rgba(255,255,255,.6);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:13px;gap:2px;place-items:center}
+.alt-die-body i{width:15px;height:15px;border-radius:50%;background:transparent;transition:background .06s}
+.alt-die-body i.on{background:#161f2d;box-shadow:inset 0 2px 0 rgba(255,255,255,.18)}
+.alt-die-shadow{position:absolute;bottom:0;width:70px;height:12px;border-radius:50%;background:rgba(22,31,45,.18);filter:blur(3px)}
+.alt-die-idle .alt-die-body{animation:alt-die-float 2.8s ease-in-out infinite}
+.alt-die-idle .alt-die-shadow{animation:alt-die-shadow 2.8s ease-in-out infinite}
+@keyframes alt-die-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+@keyframes alt-die-shadow{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.82);opacity:.7}}
+.alt-die-roll.go .alt-die-body{animation:alt-die-roll .75s cubic-bezier(.2,.75,.3,1) both}
+.alt-die-roll.go .alt-die-shadow{animation:alt-die-roll-shadow .75s cubic-bezier(.2,.75,.3,1) both}
+@keyframes alt-die-roll{0%{transform:translate(-70px,-46px) rotate(-120deg) scale(.82)}28%{transform:translate(-18px,6px) rotate(40deg) scale(1.08,.9)}48%{transform:translate(10px,-18px) rotate(150deg) scale(.98)}68%{transform:translate(4px,4px) rotate(240deg) scale(1.05,.94)}84%{transform:translate(0,-4px) rotate(330deg)}100%{transform:translate(0,0) rotate(360deg) scale(1)}}
+@keyframes alt-die-roll-shadow{0%{transform:translateX(-60px) scaleX(.5);opacity:.3}28%{transform:translateX(-16px) scaleX(1.1);opacity:1}48%{transform:translateX(8px) scaleX(.7);opacity:.6}68%{transform:scaleX(1.05);opacity:1}100%{transform:scaleX(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.alt-die-idle .alt-die-body,.alt-die-idle .alt-die-shadow,.alt-die-roll.go .alt-die-body,.alt-die-roll.go .alt-die-shadow{animation:none}}
+@media (prefers-color-scheme:dark){.alt-die-body{background:linear-gradient(145deg,#f4f6fa,#d9dfe9);border-color:#9aa5b8}.alt-die-shadow{background:rgba(0,0,0,.45)}}
+/* ---- the keyboard ---- */
+.alt-shell .piano{border-radius:14px;overflow:hidden;padding:0;background:var(--line);border:1.5px solid var(--line);box-shadow:none}
+.alt-shell .pkey{border:0!important;border-right:1px solid #cfd5df!important;border-radius:0 0 10px 10px!important;background:linear-gradient(#ffffff 70%,#eef1f6)!important;color:#566176!important;box-shadow:inset 0 -6px 0 #e1e6ee!important;font:600 .68rem var(--body)!important;transition:background .08s,box-shadow .08s,transform .08s}
+.alt-shell .pkey:active,.alt-shell .pkey.played{transform:translateY(1px);box-shadow:inset 0 -2px 0 #e1e6ee!important;background:linear-gradient(#f4f6fa,#e6eaf1)!important;filter:none!important}
+.alt-shell .pkey.black{border:0!important;border-radius:0 0 7px 7px!important;background:linear-gradient(#2a3242,#10141b)!important;color:#c9d1de!important;box-shadow:inset 0 -5px 0 #05070a,0 3px 6px rgba(0,0,0,.25)!important}
+.alt-shell .pkey.black:active,.alt-shell .pkey.black.played{box-shadow:inset 0 -2px 0 #05070a!important;background:linear-gradient(#202736,#0b0e13)!important}
+.alt-shell .pkey.root{background:linear-gradient(#c7d4ff,#9db3ff)!important;color:#0c1a4d!important;box-shadow:inset 0 -6px 0 #7d97f5!important}
+.alt-shell .pkey.black.root{background:linear-gradient(#5b7cf0,#2a56e8)!important;color:#fff!important;box-shadow:inset 0 -5px 0 #1b3cb0!important}
+.alt-shell .pkey.target{background:linear-gradient(#ffe6b0,#f3c46e)!important;color:#4a3410!important;box-shadow:inset 0 -6px 0 #d9a043!important}
+.alt-shell .pkey.black.target{background:linear-gradient(#e0ad57,#a36f22)!important;color:#fff!important}
+
+/* ===== components from the original app, fitted to the new theme ===== */
+/* tool headers */
+.alt-toolhost>section h2,.alt-toolhost .ear-top h2{font:700 1.3rem/1.15 var(--display)!important;letter-spacing:-.015em!important;color:var(--text)!important;margin:0!important}
+.alt-toolhost>section{padding:20px 22px!important}
+/* start icons and labels */
+.alt-shell .starter-svg{color:var(--accent)!important;width:46px!important;height:46px!important}
+.alt-shell .starter-label,.alt-shell #diceEyebrow,.alt-shell .ear-hint,.alt-shell #dicePrompt{color:var(--muted)!important;font:600 .72rem var(--body)!important;letter-spacing:.09em!important}
+/* big results in the display face */
+.alt-shell #earRoot:not(.ear-start),.alt-shell .ear-interval,.alt-shell #diceChord:not(:has(.die-idle)),.alt-shell #generateKey:not(.key-empty){font-family:var(--display)!important;letter-spacing:-.02em!important;color:var(--text)!important}
+.alt-shell #diceAnswer{color:var(--muted)!important}
+.alt-shell #diceAnswer strong{color:var(--text)!important}
+/* Chord Dice progress and history */
+.alt-shell .dice-progress{background:var(--line)!important;height:6px!important;border-radius:99px!important;overflow:hidden;box-shadow:none!important}
+.alt-shell #diceBar{background:var(--accent)!important;border-radius:99px!important}
+.alt-shell .history-chip{background:transparent!important;border:1.5px solid var(--line)!important;color:var(--text)!important;border-radius:999px!important;font:600 .85rem var(--display)!important;padding:.3rem .7rem!important;box-shadow:none!important}
+.alt-shell .history-chip.current{border-color:var(--accent)!important;color:var(--accent)!important}
+/* disabled buttons keep the theme, just quieter */
+.alt-shell button:disabled{opacity:.45!important;filter:none!important;cursor:default}
+/* sliders drawn for the theme */
+.alt-shell input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;background:var(--line)!important;outline:none;border:0!important;padding:0!important;margin:10px 0}
+.alt-shell input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);border:3px solid var(--panel);box-shadow:0 0 0 1.5px var(--accent),0 2px 4px rgba(0,0,0,.2);cursor:pointer}
+.alt-shell input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);border:3px solid var(--panel);box-shadow:0 0 0 1.5px var(--accent);cursor:pointer}
+.alt-shell input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:var(--line)}
+.alt-shell input[type=range]:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+/* plan editor rows */
+.alt-plan .edit-row{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.alt-plan .edit-row input{background:var(--panel)!important;border:1.5px solid var(--line)!important;border-radius:10px!important;color:var(--text)!important;padding:.6rem .75rem!important;font:500 .95rem var(--body)!important;box-shadow:none!important}
+.alt-plan .edit-row input[type=text]{flex:1}
+.alt-plan .edit-row input[type=number]{width:4.6rem}
+.alt-plan .edit-row input:focus{border-color:var(--accent)!important;outline:none}
+.alt-plan .drag-handle{background:transparent!important;border:1.5px solid var(--line)!important;color:var(--muted)!important;border-radius:10px!important;box-shadow:none!important;width:40px;height:40px;cursor:grab;font-size:1rem}
+.alt-plan .drag-handle:hover{border-color:var(--accent)!important;color:var(--accent)!important}
+.alt-plan .move-btn{width:40px;height:40px;border-radius:10px!important}
+/* Repertoire: a wider library column on large screens */
+@media (min-width:980px){.alt-shell .rep-layout{grid-template-columns:minmax(230px,260px) minmax(0,1fr)!important;gap:18px!important}}
+.alt-shell .rep-library-buttons{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+.alt-shell .rep-library-buttons #repNew{grid-column:1/-1}
+.alt-shell .rep-library-buttons #repExport{grid-column:1/-1}
+.alt-shell .rep-header h2{font:700 1.3rem/1.15 var(--display)!important}
+.alt-shell input[type=range],.alt-shell #repTempo,.alt-shell .rep-fader,.alt-shell #repVolume{height:6px!important;min-height:0!important;max-height:6px!important;box-shadow:none!important}
+.alt-shell input:checked+.rep-switch,.alt-shell .rep-channel-enable input:checked+span,.alt-shell .rep-channel-enable input:checked~span{background:var(--accent)!important;border-color:var(--accent)!important}
+.alt-shell .rep-channel-enable input,.alt-shell input[type=checkbox]{accent-color:var(--accent)}
+/* fewer words: the switcher and buttons already say what these texts said */
+.alt-shell .alt-sub,.alt-shell .rep-eyebrow,.alt-shell .rep-header .muted,.alt-shell .rep-header .pill,.alt-shell .rep-import-hint,.alt-shell .rep-shortcuts,.alt-shell .rep-hint{display:none!important}
+.alt-shell .alt-h{margin-bottom:14px!important}
+/* the song list is always vertical (the original turned it into a sideways row below 1150 px) */
+.alt-shell #repSongList{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;overflow-x:hidden!important;overflow-y:auto!important;max-height:420px!important;gap:6px!important;padding:2px 2px 4px!important}
+.alt-shell #repSongList>*{width:100%!important;min-width:0!important;flex:none!important}
+@media (max-width:979px){.alt-shell #repSongList{max-height:240px!important}}
+.alt-shell #repSongList>*,.alt-shell #repSongList .rep-list-item{max-width:none!important;width:100%!important;box-sizing:border-box!important}
+/* phones: the app name on one line, and tool badges under long exercise names */
+@media (max-width:700px){
+ .alt-brand{font-size:1.08rem!important;white-space:nowrap;gap:8px}
+ .alt-logo{width:30px;height:30px;border-radius:9px;font-size:.95rem}
+ .alt-actions #reset,.alt-actions button{font-size:.8rem!important;padding:.45rem .7rem!important;white-space:nowrap}
+ .alt-top{gap:10px}
+ .alt-plan .item .left{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:5px;align-items:center;min-width:0}
+ .alt-plan .item .left .name{grid-column:2;white-space:normal;line-height:1.25}
+ .alt-plan .item .left .alt-badge{grid-column:2;justify-self:start;margin:0!important}
+}
+/* phones: the app name on two lines, set tight next to the logo */
+@media (max-width:700px){
+ .alt-brand{white-space:normal!important;font-size:1.15rem!important;align-items:center}
+ .alt-brand>span:last-child{display:block;width:min-content;line-height:1.02;letter-spacing:-.02em}
+ .alt-logo{width:34px;height:34px;border-radius:10px;font-size:1.05rem}
+}
+/* the app name on two lines on every screen, as on phones */
+.alt-brand{white-space:normal!important;align-items:center}
+.alt-brand>span:last-child{display:block;width:min-content;line-height:1.02;letter-spacing:-.02em}
+.alt-logo{width:36px;height:36px;border-radius:10px}
+
+/* original Ear Training icon at small sizes */
+svg.alt-ico48{stroke-width:3.6!important;stroke-linecap:round;stroke-linejoin:round}
+/* Repertoire player bar right under the song title */
+.alt-shell .alt-player{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:12px 0 14px;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--panel2)}
+.alt-shell .alt-player .rep-transport{border:0!important;background:transparent!important;padding:0!important;margin:0!important;box-shadow:none!important;display:flex!important;align-items:center;gap:10px;flex:1 1 auto;min-width:0}
+.alt-shell .alt-player .rep-transport-main{display:flex;gap:8px}
+.alt-shell .alt-player .rep-transport-opts{margin-left:auto;border:1.5px solid var(--line)!important;background:var(--panel)!important}
+.alt-shell .alt-player #repPlayingStatus{flex:1 0 100%;margin:0!important;color:var(--muted)!important;font-size:.85rem}
+@media (min-width:700px){.alt-shell .alt-player #repPlayingStatus{flex:0 1 auto;order:3}}
+.alt-shell .rep-mixer-disclosure .rep-practice-settings{border-top:1.5px solid var(--line);margin-top:12px;padding-top:12px}
+/* keyboard highlights in the theme colours */
+.alt-shell .pkey.root{background:var(--accent)!important;color:var(--accentText)!important;box-shadow:inset 0 -6px 0 color-mix(in srgb,var(--accent) 70%,#000)!important}
+.alt-shell .pkey.black.root{background:var(--accent)!important;color:var(--accentText)!important;box-shadow:inset 0 -5px 0 color-mix(in srgb,var(--accent) 65%,#000)!important}
+.alt-shell .pkey.target{background:color-mix(in srgb,var(--accent) 22%,#fff)!important;color:color-mix(in srgb,var(--accent) 80%,#000)!important;box-shadow:inset 0 0 0 2px var(--accent),inset 0 -6px 0 color-mix(in srgb,var(--accent) 35%,#fff)!important}
+.alt-shell .pkey.black.target{background:color-mix(in srgb,var(--accent) 55%,#10141b)!important;color:#fff!important;box-shadow:inset 0 0 0 2px var(--accent)!important}
+.alt-shell .pkey.played:not(.root):not(.target){background:linear-gradient(#eef1f6,#e1e6ee)!important}
+.alt-shell .pkey.black.played:not(.root):not(.target){background:linear-gradient(#2a3242,#1a202b)!important}
+
+/* timer buttons: drawn symbols in the theme's icon style instead of text glyphs */
+.alt-shell #start,.alt-shell #pause,.alt-shell #finishEarly{display:grid!important;place-items:center!important}
+.alt-shell #start::after,.alt-shell #start:disabled::after,.alt-shell #pause::after,.alt-shell #finishEarly::after{content:''!important;display:block!important;background:currentColor!important;font-size:0!important;-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:contain;mask-size:contain}
+.alt-shell #start::after,.alt-shell #start:disabled::after{width:18px;height:18px;transform:translateX(1px);-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M8%205.2v13.6L19%2012z%22%20fill%3D%22%23000%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M8%205.2v13.6L19%2012z%22%20fill%3D%22%23000%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+.alt-shell #pause::after{width:15px;height:15px;-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%226%22%20y%3D%224.5%22%20width%3D%224%22%20height%3D%2215%22%20rx%3D%221.6%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%2214%22%20y%3D%224.5%22%20width%3D%224%22%20height%3D%2215%22%20rx%3D%221.6%22%20fill%3D%22%23000%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%226%22%20y%3D%224.5%22%20width%3D%224%22%20height%3D%2215%22%20rx%3D%221.6%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%2214%22%20y%3D%224.5%22%20width%3D%224%22%20height%3D%2215%22%20rx%3D%221.6%22%20fill%3D%22%23000%22/%3E%3C/svg%3E")}
+.alt-shell #finishEarly::after{width:18px;height:18px;-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M5%2012.5l4.6%204.6L19%207.6%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M5%2012.5l4.6%204.6L19%207.6%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+.alt-shell #finishEarly{color:var(--text)!important}
+.alt-shell #finishEarly:hover:not(:disabled),.alt-shell #pause:hover:not(:disabled){border-color:var(--accent)!important;color:var(--accent)!important}
+.alt-shell #start::after,.alt-shell #start:disabled::after{width:20px!important;height:20px!important}
+.alt-shell #pause::after{width:17px!important;height:17px!important}
+.alt-shell #finishEarly::after{width:20px!important;height:20px!important}
+@media (max-width:700px){.alt-shell #timerPanel #pause{display:none!important}.alt-shell #exercise{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.alt-shell #stepLabel{white-space:nowrap}}
+/* symbols placed on the exact centre of their button (an inherited offset pushed them ~5 px down) */
+.alt-shell #start,.alt-shell #pause,.alt-shell #finishEarly{position:relative!important;padding:0!important;line-height:0!important}
+.alt-shell #start::after,.alt-shell #start:disabled::after,.alt-shell #pause::after,.alt-shell #finishEarly::after{position:absolute!important;left:50%!important;top:50%!important;margin:0!important;transform:translate(-50%,-50%)!important}
+.alt-shell #start::after,.alt-shell #start:disabled::after{transform:translate(calc(-50% + .3px),-50%)!important}
+
+/* one button for play and pause */
+.alt-shell #timerPanel #start,.alt-shell #timerPanel #pause{display:none!important}
+.alt-playpause{position:relative;width:46px;height:46px;border-radius:999px;border:0;padding:0;background:var(--accent);color:var(--accentText);cursor:pointer;flex:none;transition:filter .15s,transform .1s}
+.alt-playpause:hover:not(:disabled){filter:brightness(1.08)}
+.alt-playpause:active:not(:disabled){transform:scale(.96)}
+.alt-playpause:disabled{opacity:.45;cursor:default}
+.alt-playpause:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+.alt-playpause .alt-ico{position:absolute;left:50%;top:50%;width:20px;height:20px;background:currentColor;transform:translate(calc(-50% + .3px),-50%);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M8%205.2v13.6L19%2012z%22%20fill%3D%22%23000%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M8%205.2v13.6L19%2012z%22%20fill%3D%22%23000%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") center/contain no-repeat}
+.alt-playpause.is-pause .alt-ico{width:17px;height:17px;transform:translate(-50%,-50%);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%226%22%20y%3D%224.5%22%20width%3D%224%22%20height%3D%2215%22%20rx%3D%221.6%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%2214%22%20y%3D%224.5%22%20width%3D%224%22%20height%3D%2215%22%20rx%3D%221.6%22%20fill%3D%22%23000%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%226%22%20y%3D%224.5%22%20width%3D%224%22%20height%3D%2215%22%20rx%3D%221.6%22%20fill%3D%22%23000%22/%3E%3Crect%20x%3D%2214%22%20y%3D%224.5%22%20width%3D%224%22%20height%3D%2215%22%20rx%3D%221.6%22%20fill%3D%22%23000%22/%3E%3C/svg%3E") center/contain no-repeat}
+/* the waiting die stays still; only the roll is animated */
+.alt-die-idle .alt-die-body,.alt-die-idle .alt-die-shadow{animation:none!important;transform:none!important}
+
+/* Repertoire: song list, sound and export in the side column; the song itself in the main column */
+.alt-shell .rep-layout{display:grid!important;gap:16px 18px!important;align-items:start}
+.alt-shell .rep-library{grid-area:lib}
+.alt-shell .rep-stage{grid-area:stage;min-width:0}
+.alt-shell .alt-rep-sound{grid-area:snd;min-width:0}
+.alt-shell .alt-rep-export{grid-area:exp;min-width:0}
+@media (min-width:980px){.alt-shell .rep-layout{grid-template-columns:minmax(250px,280px) minmax(0,1fr)!important;grid-template-areas:"lib stage" "snd stage" "exp stage";grid-template-rows:auto auto 1fr}}
+@media (max-width:979px){.alt-shell .rep-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"lib" "stage" "snd" "exp"}}
+.alt-shell .alt-rep-sound .rep-mixer-disclosure{margin:0!important;border:1.5px solid var(--line)!important;border-radius:14px!important;padding:12px 14px!important;background:transparent!important}
+.alt-shell .alt-rep-sound summary{font:600 .95rem var(--body);cursor:pointer}
+.alt-shell .alt-rep-sound .rep-mixer{display:flex!important;flex-direction:column;gap:12px;margin-top:10px}
+.alt-shell .alt-rep-sound .rep-channel{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"name level on" "fader fader fader";align-items:center;gap:4px 10px}
+.alt-shell .alt-rep-sound .rep-channel>label:first-child{grid-area:name;font-weight:600}
+.alt-shell .alt-rep-sound .rep-channel output{grid-area:level;color:var(--muted)!important;font-size:.85rem;font-variant-numeric:tabular-nums}
+.alt-shell .alt-rep-sound .rep-channel .rep-fader{grid-area:fader;width:100%!important}
+.alt-shell .alt-rep-sound .rep-channel .rep-channel-enable{grid-area:on}
+.alt-shell .alt-rep-sound .rep-practice-settings{display:flex;flex-direction:column;gap:10px}
+.alt-shell .alt-rep-sound #repVolume{width:100%!important}
+.alt-shell .alt-rep-export>div{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:0!important}
+.alt-shell .alt-rep-export button{width:100%}
+.alt-shell .alt-rep-sound input[type=range]{width:100%!important;min-width:0!important;max-width:none!important;flex:none}
+.alt-shell .alt-rep-sound .rep-toggle{align-self:flex-start}
+
+.alt-shell .alt-rep-sound .alt-bandvol{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px;width:100%!important;margin-top:12px}
+.alt-shell .alt-rep-sound .alt-bandvol label{color:var(--muted)!important;font:600 .7rem var(--body);letter-spacing:.08em;text-transform:uppercase}
+.alt-shell .alt-rep-sound .rep-toggle{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:10px}
+
+/* ===== History ===== */
+.alt-shell[data-view="history"] .alt-history{display:block}
+.alt-hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.alt-stat{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.alt-stat span{color:var(--muted);font-size:.8rem}
+.alt-stat b{font:700 1.45rem/1.1 var(--display);letter-spacing:-.02em}
+.alt-hgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+.alt-hcal-card,.alt-hday{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}
+.alt-hcal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:.8rem;margin:0 0 10px}
+.alt-hlegend{display:flex;gap:3px}
+.alt-hcal{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}
+.alt-hcol{display:flex;flex-direction:column;gap:4px}
+.alt-hcell,.alt-hlegend i{width:16px;height:16px;border-radius:4px;border:0;padding:0;background:var(--panel2);cursor:pointer;display:block}
+.alt-hcell[data-l="1"],.alt-hlegend i[data-l="1"]{background:color-mix(in srgb,var(--accent) 25%,var(--panel2))}
+.alt-hcell[data-l="2"],.alt-hlegend i[data-l="2"]{background:color-mix(in srgb,var(--accent) 50%,var(--panel2))}
+.alt-hcell[data-l="3"],.alt-hlegend i[data-l="3"]{background:color-mix(in srgb,var(--accent) 75%,var(--panel2))}
+.alt-hcell[data-l="4"],.alt-hlegend i[data-l="4"]{background:var(--accent)}
+.alt-hcell.future{opacity:.35;cursor:default}
+.alt-hcell.today{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.alt-hcell.sel{outline:2px solid var(--ink);outline-offset:1px}
+.alt-hcell:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.alt-hday-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px}
+.alt-hday-head h3{font:700 1.15rem var(--display);margin:0}
+.alt-hday-head span{color:var(--muted);font-variant-numeric:tabular-nums}
+.alt-hlist{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+.alt-hrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:.92rem}
+.alt-hrow .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alt-hrow .bar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.alt-hrow .bar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.alt-hrow .m{color:var(--muted);font-variant-numeric:tabular-nums;min-width:4.2em;text-align:right}
+.alt-hempty{color:var(--muted);margin:0;font-size:.92rem}
+@media (max-width:820px){.alt-hgrid{grid-template-columns:minmax(0,1fr)}.alt-hcal{justify-content:flex-start}}
+@media (max-width:700px){.alt-hstats{gap:8px}.alt-stat{padding:10px 12px}.alt-stat b{font-size:1.2rem}.alt-hcell,.alt-hlegend i{width:14px;height:14px}.alt-hcal{gap:3px}.alt-hcol{gap:3px}}
+.alt-tabs button svg rect,.alt-tabs button svg path{fill:none}
+
+.alt-hlegend{align-items:center}.alt-hlegend em{font-style:normal;font-size:.72rem;color:var(--muted);margin:0 3px}
+
+/* status lights */
+:root{--alt-green:#26b36a;--alt-yellow:#d99a00}
+@media (prefers-color-scheme:dark){:root{--alt-green:#55d28a;--alt-yellow:#f2c14e}}
+.alt-shell #sessionState::before{color:var(--alt-green)!important}
+.alt-shell #sessionState[data-state="stopped"]::before{color:var(--alt-yellow)!important}
+.alt-switch .alt-now,.alt-switch button[aria-pressed="true"] .alt-now{width:8px!important;height:8px!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--alt-green)!important;color:transparent!important;font-size:0!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--alt-green) 28%,transparent);flex:none}
+/* the tool switcher's light is the same plain dot as the status light */
+.alt-switch .alt-now,.alt-switch button[aria-pressed="true"] .alt-now{width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;border-radius:0!important;font-size:.66rem!important;line-height:1!important;color:var(--alt-green)!important}
+.alt-switch .alt-now::before{content:'●'}
+/* tool light: the status dot's size and green, with the soft ring around it */
+.alt-switch .alt-now,.alt-switch button[aria-pressed="true"] .alt-now{width:7px!important;height:7px!important;border-radius:50%!important;background:var(--alt-green)!important;font-size:0!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--alt-green) 28%,transparent)!important;margin-left:2px}
+.alt-switch .alt-now::before{content:none!important}
+
+/* ===== Plan: header with summary and Edit, progress bar, step markers, breaks as separators ===== */
+.alt-plan-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:6px 0 10px}
+.alt-plan-title{min-width:0}
+.alt-plan-title .alt-h{margin:0 0 4px!important}
+.alt-plan-sum{margin:0;color:var(--muted);font-variant-numeric:tabular-nums}
+.alt-plan-head .editor-toggle-wrap{margin:0!important;flex:none}
+.alt-plan-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:0 0 16px}
+.alt-plan-bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s}
+.alt-plan .sectionhead,.alt-plan #planHint:empty{display:none!important}
+.alt-plan .item .dot{display:none!important}
+.alt-plan .item .left{display:flex;align-items:center;gap:12px;min-width:0}
+.alt-step{flex:none;position:relative;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 .8rem var(--body);color:var(--muted);border:1.5px solid var(--line);font-variant-numeric:tabular-nums;box-sizing:border-box}
+.alt-plan .item.current .alt-step{background:var(--accent);border-color:var(--accent);color:var(--accentText)}
+.alt-plan .item.done .alt-step{background:color-mix(in srgb,var(--accent) 14%,transparent);border-color:transparent;color:transparent}
+.alt-plan .item.done .alt-step::after{content:'';position:absolute;left:50%;top:50%;width:14px;height:14px;transform:translate(-50%,-50%);background:var(--accent);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M5%2012.5l4.6%204.6L19%207.6%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M5%2012.5l4.6%204.6L19%207.6%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") center/contain no-repeat}
+.alt-plan .item.done .name,.alt-plan .item.done .duration{color:var(--muted)!important}
+.alt-plan .item.current,.alt-plan .item[aria-pressed="true"]{border-color:var(--accent)!important;box-shadow:inset 0 0 0 1px var(--accent)!important;background:color-mix(in srgb,var(--accent) 7%,var(--panel))!important}
+.alt-plan .item.alt-break{background:transparent!important;border-style:dashed!important;padding-top:8px!important;padding-bottom:8px!important}
+.alt-plan .item.alt-break .name,.alt-plan .item.alt-break .duration{color:var(--muted)!important}
+.alt-plan .item.alt-break .alt-step{width:22px;height:22px;font-size:.72rem;border-style:dashed}
+.alt-plan .item.alt-break.current{border-style:solid!important}
+@media (max-width:700px){.alt-plan-head{align-items:center}.alt-plan .item .left{display:grid!important}.alt-plan .item .left .alt-step{grid-row:1/span 2;align-self:center}}
+@media (max-width:700px){.alt-plan .item .left:not(:has(.alt-badge)) .alt-step{grid-row:auto}.alt-plan .item .left:not(:has(.alt-badge)){align-items:center}}
+/* the current step's number is white in both modes (a slightly deeper blue in dark mode keeps it readable) */
+.alt-plan .item.current .alt-step{color:#fff!important}
+@media (prefers-color-scheme:dark){.alt-plan .item.current .alt-step{background:#4f6ef0!important;border-color:#4f6ef0!important}}
+/* the plan is one narrow column: centre it */
+.alt-plan .alt-plan-wrap{margin-left:auto!important;margin-right:auto!important}
+/* ===== Style / Tempo / Transpose: a grid, so no control can spill over its neighbour ===== */
+.alt-shell .rep-stage{container-type:inline-size}
+.alt-shell .rep-toolbar{display:grid!important;grid-template-columns:minmax(130px,1fr) minmax(210px,1.6fr) auto;gap:10px 18px!important;align-items:end}
+.alt-shell .rep-toolbar .rep-ctrl{min-width:0!important;width:auto!important;margin:0!important}
+.alt-shell .rep-toolbar .rep-ctrl>label{display:block;margin:0 0 6px!important}
+.alt-shell .rep-toolbar #repStyle{width:100%!important;min-width:0!important}
+.alt-shell .rep-toolbar .rep-inline{display:flex!important;align-items:center;gap:6px;min-width:0;flex-wrap:nowrap!important}
+.alt-shell .rep-toolbar #repTempo{flex:1 1 auto!important;min-width:50px!important;width:auto!important}
+.alt-shell .rep-toolbar #repTempoLabel{flex:none;min-width:3ch;text-align:right;font-variant-numeric:tabular-nums}
+.alt-shell .rep-toolbar #repTransValue{flex:none;min-width:2.6ch;text-align:center}
+.alt-shell .rep-toolbar .rep-step,.alt-shell .rep-toolbar #repTransReset{flex:none}
+@container (max-width:640px){.alt-shell .rep-toolbar{grid-template-columns:minmax(0,1fr) auto}.alt-shell .rep-toolbar .rep-ctrl:first-child{grid-column:1/-1}}
+@container (max-width:420px){.alt-shell .rep-toolbar{grid-template-columns:minmax(0,1fr)}.alt-shell .rep-toolbar .rep-ctrl{grid-column:1/-1}}
+/* ===== phones: Repeats on the same line as Play and Stop, shown compactly ===== */
+@media (max-width:700px){
+ .alt-shell .alt-player .rep-transport{flex-wrap:nowrap!important;gap:8px}
+ .alt-shell .alt-player .rep-transport-main{gap:6px}
+ .alt-shell .alt-player .rep-transport-main button{padding-left:.85rem!important;padding-right:.85rem!important}
+ .alt-shell .alt-player .rep-transport-opts{padding:0 .3rem 0 .6rem!important;min-height:0;height:auto}
+ .alt-shell .alt-player .rep-transport-opts label{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ .alt-shell .alt-player #repRepeats{min-width:0!important;width:auto!important;padding-right:1.6rem!important}
+}
+/* equal control heights so the three labels line up */
+.alt-shell .rep-toolbar #repStyle{height:38px!important;min-height:38px!important;padding-top:0!important;padding-bottom:0!important}
+.alt-shell .rep-toolbar .rep-step,.alt-shell .rep-toolbar #repTransReset{height:38px!important;min-height:38px!important;min-width:38px!important;padding:0!important;display:grid!important;place-items:center}
+.alt-shell .rep-toolbar .rep-inline{height:38px}
+
+/* a small arrow on the repeats picker, so it reads as a list */
+.alt-shell #repRepeats{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M7%2010l5%205%205-5%22%20fill%3D%22none%22%20stroke%3D%22%238a94a6%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right .35rem center!important;background-size:16px 16px!important;padding-right:1.6rem!important}
+/* the tempo number: its own room, with a small "bpm" unit */
+.alt-shell .rep-toolbar #repTempoLabel{margin-left:8px;min-width:0;white-space:nowrap;font-size:1.05rem}
+.alt-shell .rep-toolbar #repTempoLabel::after{content:' bpm';font:500 .72rem var(--body);color:var(--muted);letter-spacing:.02em}
+/* mixer on/off switches: the checkbox itself is the switch; use the theme blue */
+.alt-shell .rep-channel-enable input[type=checkbox]:checked{background-color:var(--accent)!important;border-color:var(--accent)!important;background-image:none!important}
+.alt-shell .rep-channel-enable input[type=checkbox]:not(:checked){background-color:var(--line)!important;border-color:var(--line)!important;background-image:none!important}
+.alt-shell .rep-channel-enable input[type=checkbox]:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+/* library buttons: New song on its own row, then Import and Backup side by side */
+.alt-shell .rep-library-buttons #repExport{grid-column:auto!important}
+.alt-shell .rep-library-buttons #repPaste{display:none!important}
+/* Repertoire dialogs (import, edit song) in the new theme */
+body dialog.rep-dialog{background:var(--panel)!important;color:var(--text)!important;border:1.5px solid var(--line)!important;border-radius:18px!important;box-shadow:0 24px 64px rgba(10,14,22,.28)!important;padding:0!important}
+body dialog.rep-dialog::backdrop{background:rgba(16,20,27,.45)}
+body dialog.rep-dialog .rep-dialog-inner{background:transparent!important;color:var(--text)!important}
+body dialog.rep-dialog h3{font:700 1.3rem/1.2 var(--display)!important;color:var(--text)!important;letter-spacing:-.015em}
+body dialog.rep-dialog p,body dialog.rep-dialog label{color:var(--muted)!important}
+body dialog.rep-dialog code{background:var(--panel2);color:var(--text);padding:.05rem .35rem;border-radius:6px;font-size:.88em}
+body dialog.rep-dialog textarea,body dialog.rep-dialog input:not([type=checkbox]):not([type=range]),body dialog.rep-dialog select{background:var(--bg)!important;color:var(--text)!important;border:1.5px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important}
+body dialog.rep-dialog textarea:focus,body dialog.rep-dialog input:focus,body dialog.rep-dialog select:focus{border-color:var(--accent)!important;outline:none!important}
+body dialog.rep-dialog textarea::placeholder{color:var(--muted);opacity:.8}
+
+body dialog.rep-dialog button.secondary{background:transparent!important;color:var(--text)!important;border:1.5px solid var(--line)!important}
+body dialog.rep-dialog button.secondary:hover{border-color:var(--accent)!important}
+body dialog.rep-dialog button.primary{background:var(--accent)!important;color:var(--accentText)!important;border:0!important}
+
+/* plan editor: the tool picker */
+.alt-plan .edit-row{flex-wrap:wrap}
+.alt-plan .edit-row select.tool-pick{flex:0 0 150px;background:var(--panel)!important;border:1.5px solid var(--line)!important;border-radius:10px!important;color:var(--text)!important;padding:.55rem .6rem!important;font:500 .9rem var(--body)!important;box-shadow:none!important}
+.alt-plan .edit-row select.tool-pick:focus{border-color:var(--accent)!important;outline:none}
+@media (max-width:700px){.alt-plan .edit-row select.tool-pick{order:5;flex:1 0 calc(100% - 48px);margin-left:48px}}
+
+/* History: four summary cards, with a small note under the streak and the all-time total */
+.alt-hstats{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.alt-stat small{color:var(--muted);font-size:.74rem;line-height:1.3;margin-top:2px}
+@media (max-width:820px){.alt-hstats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* plan editor: a break row shows its fixed name and the minutes only */
+.alt-plan .edit-row.is-break{border-style:dashed!important;background:transparent!important}
+.alt-plan .edit-row .break-label{flex:1;color:var(--muted);font:600 .95rem var(--body);padding:0 .75rem}
+
+/* ===== Tonal buttons: a soft fill instead of an outline, rounder corners, one height ===== */
+.alt-shell button.secondary,.alt-shell .rep-small-btn:not(.primary),body dialog.rep-dialog button.secondary,.alt-actions #reset,.alt-shell .rep-step,.alt-shell #repTransReset{background:var(--panel2)!important;border:0!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 55%,transparent)!important;color:var(--text)!important;border-radius:12px!important;min-height:38px;padding:0 14px;font:600 .92rem var(--body)!important;display:inline-flex!important;align-items:center;justify-content:center;gap:7px;transition:background .15s,transform .1s}
+.alt-shell button.secondary:hover:not(:disabled),.alt-shell .rep-small-btn:not(.primary):hover:not(:disabled),body dialog.rep-dialog button.secondary:hover,.alt-actions #reset:hover,.alt-shell .rep-step:hover{background:color-mix(in srgb,var(--panel2) 82%,var(--ink) 9%)!important;border:0!important}
+.alt-shell button.secondary:active:not(:disabled),.alt-shell .rep-small-btn:active:not(:disabled){transform:scale(.98)}
+.alt-shell button.primary,.alt-shell .rep-small-btn.primary,body dialog.rep-dialog button.primary{background:var(--accent)!important;color:var(--accentText)!important;border:0!important;box-shadow:none!important;border-radius:12px!important;min-height:38px;font:600 .92rem var(--body)!important;display:inline-flex!important;align-items:center;justify-content:center;gap:7px}
+.alt-shell button.primary:hover:not(:disabled){filter:brightness(1.07)}
+.alt-shell .rep-step,.alt-shell #repTransReset{padding:0!important;min-width:38px}
+.alt-shell #finishEarly{background:var(--panel2)!important;border:0!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 55%,transparent)!important}
+.alt-shell .drag-handle,.alt-shell .edit-row .move-btn{background:var(--panel2)!important;border:0!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 55%,transparent)!important;border-radius:12px!important}
+/* icons on buttons (drawn with CSS so the app can still change their text) */
+.alt-shell .alt-btn-ico::before,body dialog .alt-btn-ico::before{content:'';width:17px;height:17px;flex:none;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+#repNew{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%205v14M5%2012h14%22/%3E%3C/svg%3E")}
+#repImport{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%204v11M7%2010l5%205%205-5M5%2020h14%22/%3E%3C/svg%3E")}
+#repExport{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%2218%22%20height%3D%225%22%20rx%3D%221.5%22/%3E%3Cpath%20d%3D%22M5%209v9a2%202%200%200%200%202%202h10a2%202%200%200%200%202-2V9M10%2013h4%22/%3E%3C/svg%3E")}
+#repEdit{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2020h4L19%209a2.1%202.1%200%200%200-3-3L5%2017v3z%22/%3E%3Cpath%20d%3D%22M14.5%207.5l3%203%22/%3E%3C/svg%3E")}
+#repDuplicate{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%2212%22%20height%3D%2212%22%20rx%3D%222%22/%3E%3Cpath%20d%3D%22M16%208V6a2%202%200%200%200-2-2H6a2%202%200%200%200-2%202v8a2%202%200%200%200%202%202h2%22/%3E%3C/svg%3E")}
+#repDelete{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%207h16M10%2011v6M14%2011v6M6%207l1%2012a2%202%200%200%200%202%202h6a2%202%200%200%200%202-2l1-12M9%207V4h6v3%22/%3E%3C/svg%3E")}
+#repPrint{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%209V4h10v5%22/%3E%3Crect%20x%3D%224%22%20y%3D%229%22%20width%3D%2216%22%20height%3D%227%22%20rx%3D%222%22/%3E%3Cpath%20d%3D%22M7%2014h10v6H7z%22/%3E%3C/svg%3E")}
+#repExportSong{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%204H7a2%202%200%200%200-2%202v12a2%202%200%200%200%202%202h10a2%202%200%200%200%202-2V9z%22/%3E%3Cpath%20d%3D%22M14%204v5h5M12%2018v-6M9.5%2014.5L12%2012l2.5%202.5%22/%3E%3C/svg%3E")}
+#reset{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2011a8%208%200%201%200-2.3%205.7%22/%3E%3Cpath%20d%3D%22M20%205v6h-6%22/%3E%3C/svg%3E")}
+#toggleEditor{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2020h4L19%209a2.1%202.1%200%200%200-3-3L5%2017v3z%22/%3E%3Cpath%20d%3D%22M14.5%207.5l3%203%22/%3E%3C/svg%3E")}
+#hExport{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%204v11M7%2010l5%205%205-5M5%2020h14%22/%3E%3C/svg%3E")}
+#hImport{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2016V5M7%2010l5-5%205%205M5%2020h14%22/%3E%3C/svg%3E")}
+#repImportPickFile{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%204H7a2%202%200%200%200-2%202v12a2%202%200%200%200%202%202h10a2%202%200%200%200%202-2V9z%22/%3E%3Cpath%20d%3D%22M14%204v5h5%22/%3E%3C/svg%3E")}
+#addExercise{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%205v14M5%2012h14%22/%3E%3C/svg%3E")}
+#addBreak{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%205v14M5%2012h14%22/%3E%3C/svg%3E")}
+
+/* Copy and Delete: icon only; Delete in red */
+.alt-shell #repDuplicate,.alt-shell #repDelete{font-size:0!important;width:38px;padding:0!important;gap:0}
+.alt-shell #repDelete{color:#d24a3f!important}
+@media (prefers-color-scheme:dark){.alt-shell #repDelete{color:#ff8a7f!important}}
+.alt-shell #repDelete:hover{background:color-mix(in srgb,#d24a3f 14%,var(--panel2))!important}
+/* the "+" now comes from the icon */
+/* Plan / Tools / History: one block, the chosen one raised */
+.alt-tabs{background:var(--panel2)!important;border:0!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 55%,transparent)!important;border-radius:14px!important;padding:4px!important}
+.alt-tabs button{border-radius:10px!important;color:var(--muted)!important}
+.alt-tabs button[aria-selected="true"]{background:var(--panel)!important;color:var(--text)!important;box-shadow:0 0 0 1px var(--line),0 1px 3px rgba(16,20,27,.08)!important}
+/* the tool switcher in the same style */
+.alt-switch{background:var(--panel2);border-radius:14px;padding:4px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 55%,transparent);display:inline-flex!important;gap:4px!important}
+.alt-switch button{background:transparent!important;border:0!important;border-radius:10px!important;color:var(--muted)!important;box-shadow:none!important}
+.alt-switch button[aria-pressed="true"]{background:var(--panel)!important;color:var(--text)!important;box-shadow:0 0 0 1px var(--line),0 1px 3px rgba(16,20,27,.08)!important}
+@media (max-width:700px){.alt-switch{display:flex!important}}
+/* hidden buttons stay hidden (the tonal rule must not override the hidden attribute) */
+.alt-shell button[hidden],body dialog.rep-dialog button[hidden]{display:none!important}
+/* the finish button shows its tick only */
+.alt-shell #timerPanel #finishEarly{font-size:0!important;padding:0!important;gap:0}
+/* library: New song, then Import, then Backup, each on its own row */
+.alt-shell .rep-library-buttons{grid-template-columns:1fr!important}
+.alt-shell .rep-library-buttons>*{grid-column:1/-1!important}
+.alt-shell .rep-library .rep-library-buttons{grid-template-columns:minmax(0,1fr)!important}
+.alt-shell .rep-library .rep-library-buttons #repNew,.alt-shell .rep-library .rep-library-buttons #repImport,.alt-shell .rep-library .rep-library-buttons #repExport{grid-column:1/-1!important;width:100%}
+
+/* ===== tools' start areas: lighter and lower, an icon in a soft circle and a real pill button ===== */
+.alt-shell #drawChord,.alt-shell .ear-challenge,.alt-shell #generateKey{background:var(--panel)!important;border:1.5px dashed color-mix(in srgb,var(--line) 85%,transparent)!important;border-radius:16px!important;box-shadow:none!important;padding:22px 16px!important;min-height:0!important;cursor:pointer}
+.alt-shell #drawChord:hover:not(:disabled),.alt-shell .ear-challenge:hover,.alt-shell #generateKey:hover{border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 4%,var(--panel))!important}
+.alt-shell .starter-stack{display:flex!important;flex-direction:column;align-items:center;gap:12px}
+.alt-shell .starter-svg{width:58px!important;height:58px!important;padding:14px;box-sizing:border-box;border-radius:50%;background:color-mix(in srgb,var(--accent) 13%,transparent)!important;color:var(--accent)!important}
+.alt-shell .starter-label,.alt-shell #drawChord:has(.die-idle) #diceEyebrow{display:inline-flex!important;align-items:center;justify-content:center;background:var(--accent)!important;color:var(--accentText)!important;border-radius:999px!important;padding:.5rem 1.3rem!important;font:600 .95rem var(--body)!important;letter-spacing:0!important;text-transform:none!important;margin:0!important;min-width:6.5rem;opacity:1!important}
+/* once a tool is running: small tonal chips */
+.alt-shell #drawChord:not(:has(.die-idle)) #diceEyebrow,.alt-shell #earHint{display:inline-flex!important;align-items:center;background:var(--panel2)!important;color:var(--text)!important;border-radius:999px!important;padding:.3rem .8rem!important;font:600 .8rem var(--body)!important;letter-spacing:0!important;text-transform:none!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 55%,transparent)}
+.alt-shell #drawChord:has(.die-idle){display:flex!important;flex-direction:column;align-items:center;gap:10px}
+.alt-shell #drawChord:has(.die-idle) #diceEyebrow{order:3}
+.alt-shell .alt-die-idle{margin:0 auto!important}
+.alt-shell #earTraining .ear-challenge,.alt-shell #earChallenge{background:var(--panel)!important;border:1.5px dashed color-mix(in srgb,var(--line) 85%,transparent)!important;border-radius:16px!important;box-shadow:none!important}
+.alt-shell #earTraining .ear-challenge:hover,.alt-shell #earChallenge:hover{border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 4%,var(--panel))!important}
+.alt-shell #earHint:empty,.alt-shell #diceEyebrow:empty{display:none!important}
+
+/* Progressions icon: "ii V I" in a jazz-book italic serif, underlined */
+
+/* small Progressions icon: ii V I in the same line style as the other icons */
+
+/* small Progressions icon: three three-note chords stepping up */
+
+/* Progressions icon: three chords of quarter notes (filled heads on one stem) */
+
+/* Progressions icon: three chords of whole notes (hollow heads, no stems) */
+/* Ear Training and Progressions start areas: just the button, no icon above it */
+.alt-shell #earTraining .starter-svg,.alt-shell #progressionGenerator .starter-svg{display:none!important}
+.alt-shell #earTraining .starter-stack,.alt-shell #progressionGenerator .starter-stack{gap:0!important}
+.alt-shell #earTraining .ear-challenge:has(.ear-start),.alt-shell #generateKey.key-empty{padding-top:30px!important;padding-bottom:30px!important}
+/* ===== one button, not a button inside a button ===== */
+/* idle Ear Training and Key Generator: the whole area is the button */
+.alt-shell #earTraining .ear-challenge:has(.ear-start),.alt-shell #generateKey.key-empty{background:var(--accent)!important;border:0!important;border-radius:14px!important;padding:18px 16px!important;min-height:0!important;box-shadow:none!important;transition:filter .15s,transform .1s}
+.alt-shell #earTraining .ear-challenge:has(.ear-start):hover,.alt-shell #generateKey.key-empty:hover{filter:brightness(1.07);background:var(--accent)!important}
+.alt-shell #earTraining .ear-challenge:has(.ear-start):active,.alt-shell #generateKey.key-empty:active{transform:scale(.99)}
+.alt-shell #earTraining .ear-start .starter-label,.alt-shell #generateKey.key-empty .starter-label{background:none!important;color:var(--accentText)!important;padding:0!important;min-width:0!important;font:600 1.05rem var(--body)!important;border-radius:0!important}
+/* idle Chord Dice: a soft surface with the die, "Roll" as plain text */
+.alt-shell #drawChord:has(.die-idle){background:var(--panel2)!important;border:0!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 55%,transparent)!important}
+.alt-shell #drawChord:has(.die-idle):hover{background:color-mix(in srgb,var(--panel2) 82%,var(--ink) 8%)!important}
+.alt-shell #drawChord:has(.die-idle) #diceEyebrow{background:none!important;color:var(--text)!important;padding:0!important;min-width:0!important;font:600 1rem var(--body)!important;border-radius:0!important}
+/* while running: Reveal and Roll again are plain hints inside the clickable card */
+.alt-shell #drawChord:not(:has(.die-idle)) #diceEyebrow,.alt-shell #earHint{background:none!important;box-shadow:none!important;padding:0!important;color:var(--muted)!important;font:600 .8rem var(--body)!important;letter-spacing:.02em!important}
+/* the idle start buttons get a normal button height */
+.alt-shell #earTraining .ear-challenge:has(.ear-start),.alt-shell #earTraining .ear-challenge:has(.ear-start) *,.alt-shell #generateKey.key-empty,.alt-shell #generateKey.key-empty *{min-height:0!important}
+.alt-shell #earTraining .ear-challenge:has(.ear-start),.alt-shell #generateKey.key-empty{height:auto!important;padding:15px 16px!important;display:flex!important;align-items:center;justify-content:center}
+.alt-shell #earTraining #earRoot.ear-start,.alt-shell #generateKey.key-empty .starter-stack{height:auto!important;margin:0!important;padding:0!important;line-height:1.2!important;font-size:1rem!important}
+
+.alt-shell .alt-hide{display:none!important}
+.alt-shell #chordDice #drawChord #diceEyebrow.alt-hide{display:none!important}
+
+/* idle Ear Training and Key Generator: the same card the tool shows next (180 px), with one normal-size button in the middle */
+.alt-shell #earTraining .ear-challenge:has(.ear-start),.alt-shell #generateKey.key-empty{background:var(--panel)!important;border:1.5px solid var(--line)!important;border-radius:16px!important;min-height:180px!important;height:180px!important;padding:0!important;filter:none!important;transform:none!important;cursor:default}
+.alt-shell #earTraining .ear-challenge:has(.ear-start):hover,.alt-shell #generateKey.key-empty:hover{background:var(--panel)!important;border-color:var(--line)!important;filter:none!important}
+.alt-shell #earTraining .ear-start .starter-label,.alt-shell #generateKey.key-empty .starter-label{background:var(--accent)!important;color:var(--accentText)!important;border-radius:12px!important;padding:0 1.6rem!important;height:44px;display:inline-flex!important;align-items:center;font:600 .98rem var(--body)!important;cursor:pointer;transition:filter .15s,transform .1s}
+.alt-shell #earTraining .ear-start .starter-label:hover,.alt-shell #generateKey.key-empty .starter-label:hover{filter:brightness(1.07)}
+.alt-shell #earTraining .ear-start .starter-label:active,.alt-shell #generateKey.key-empty .starter-label:active{transform:scale(.97)}
+/* idle Chord Dice: the same plain card as after a roll */
+.alt-shell #drawChord:has(.die-idle){background:var(--panel)!important;box-shadow:none!important;border:1.5px solid var(--line)!important;border-radius:16px!important}
+.alt-shell #drawChord:has(.die-idle):hover{background:var(--panel)!important}
+/* the tool cards use one solid outline, idle and running */
+.alt-shell #earTraining .ear-challenge,.alt-shell #earChallenge,.alt-shell #generateKey,.alt-shell #drawChord{border-style:solid!important;border-color:var(--line)!important}
+
+/* ===== phone layout ===== */
+/* plan header: Restart plan and Edit side by side */
+/* the song bar only exists on narrow screens */
+.alt-songs-bar{display:none}
+@media (max-width:979px){
+ .alt-songs-bar{display:flex;align-items:center;gap:10px;width:100%;background:var(--panel2);border:0;border-radius:12px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 55%,transparent);padding:12px 14px;color:var(--text);font:600 .95rem var(--body);cursor:pointer;text-align:left}
+ .alt-songs-l b{color:var(--muted);font-weight:600}
+ .alt-songs-cur{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-weight:500;text-align:right}
+ .alt-songs-chev{width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-3px);transition:transform .15s;flex:none}
+ .rep-library.alt-open .alt-songs-chev{transform:rotate(-135deg) translateY(-2px)}
+ .alt-shell .rep-library:not(.alt-open)>*:not(.alt-songs-bar){display:none!important}
+ .alt-shell .rep-library{padding:0!important;border:0!important;background:transparent!important}
+ .alt-shell .rep-library.alt-open{display:flex;flex-direction:column;gap:10px}
+ .alt-shell .rep-library.alt-open>label{display:none!important}
+}
+@media (max-width:700px){
+ /* tools: no repeated "Tools" title, and the tool switcher on one sliding row */
+ .alt-tools>.alt-h{display:none}
+ .alt-shell .alt-switch{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:4px 0 12px!important}
+ .alt-shell .alt-switch::-webkit-scrollbar{display:none}
+ .alt-shell .alt-switch button{flex:none;white-space:nowrap;padding:.55rem .8rem!important}
+ /* a calmer header: the status pill and Restart plan are elsewhere */
+ .alt-top{padding-bottom:6px}
+ .alt-plan-head{flex-wrap:wrap}
+ .alt-plan-head .alt-plan-title{flex:1 1 100%}
+ .alt-toolhost>section{padding:16px!important}
+}
+@media (max-width:979px){.alt-shell .rep-library:not(.alt-open) #repSongList,.alt-shell .rep-library:not(.alt-open) #repSearch,.alt-shell .rep-library:not(.alt-open) .rep-library-buttons{display:none!important}}
+/* instrument pickers in the side column: one per row, name on the left */
+/* the tool switcher is centred on every screen */
+.alt-tools .alt-switch{margin-left:auto!important;margin-right:auto!important;width:fit-content;max-width:100%}
+.alt-tools>.alt-h{text-align:center}
+@media (max-width:700px){
+ /* Plan / Tools / History at the top, under the app name and above the timer (no bottom bar) */
+ .alt-shell{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))!important}
+ .alt-top{flex-wrap:wrap;row-gap:10px}
+ .alt-tabs{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 55%,transparent)!important;order:3;flex:1 1 100%;display:grid!important;grid-template-columns:repeat(3,1fr);z-index:auto}
+ .alt-tabs button{justify-content:center;padding:.6rem .4rem!important}
+ /* the tool switcher: four equal parts, icon above the name, the same spacing at any width */
+ .alt-shell .alt-tools .alt-switch{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));width:100%!important;overflow:visible!important;gap:4px!important;padding:4px!important;margin:2px 0 14px!important}
+ .alt-shell .alt-tools .alt-switch button{position:relative;flex-direction:column;justify-content:center;gap:4px;padding:.55rem .2rem!important;min-width:0;white-space:normal!important;text-align:center;font-size:.74rem!important;line-height:1.15}
+ .alt-shell .alt-tools .alt-switch button svg{width:1.25rem;height:1.25rem}
+ .alt-shell .alt-tools .alt-switch button span:not(.alt-now){display:block;min-width:0;overflow:hidden;text-overflow:ellipsis}
+ .alt-shell .alt-tools .alt-switch .alt-now{position:absolute!important;top:7px;right:8px;margin:0!important}
+}
+/* the exercise name in the timer bar never runs under the buttons */
+.alt-shell #timerPanel .alt-info{min-width:0;overflow:hidden}
+.alt-shell #timerPanel #exercise,.alt-shell #timerPanel #stepLabel{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* the Tools title sits on the left, like "Today's plan" and "History", on every screen */
+.alt-tools>.alt-h{text-align:left!important}
+@media (max-width:700px){.alt-tools>.alt-h{display:block!important}}
+
+@media (min-width:701px){.alt-shell .alt-tools .alt-switch{display:flex!important;width:fit-content!important;margin-left:auto!important;margin-right:auto!important}}
+/* ===== the die, drawn like an iOS glyph: one flat filled shape with the pips cut out ===== */
+.alt-die{height:96px!important}
+.alt-die-body{background:#3a3a3c!important;border:0!important;box-shadow:none!important;border-radius:24px!important}
+.alt-die-body i.on{background:var(--panel,#f7f8fa)!important;box-shadow:none!important}
+.alt-die-shadow{display:none!important}
+@media (prefers-color-scheme:dark){
+ .alt-die-body{background:#e5e5ea!important}
+ .alt-die-body i.on{background:var(--panel,#1c1f26)!important}
+}
+/* the die in the theme's own colours: accent body, pips in the accent's text colour (like the main buttons) */
+.alt-die-body{background:var(--accent)!important}
+.alt-die-body i.on{background:var(--accentText,#fff)!important}
+@media (prefers-color-scheme:dark){.alt-die-body{background:var(--accent)!important}.alt-die-body i.on{background:var(--accentText)!important}}
+
+/* ===== a more natural throw: falls in spinning, two smaller bounces, a little spring, then settles ===== */
+.alt-die-roll .alt-die-body{transform-origin:50% 60%}
+.alt-die-roll.go .alt-die-body{animation:alt-die-throw .9s both!important}
+@keyframes alt-die-throw{
+ 0%  {transform:translateY(-26px) rotate(-210deg) scale(.9);animation-timing-function:cubic-bezier(.5,0,.9,.55)}   /* falling in */
+ 32% {transform:translateY(0) rotate(-36deg) scale(1.03,.97);animation-timing-function:cubic-bezier(.1,.55,.45,1)}  /* first touch */
+ 47% {transform:translateY(-13px) rotate(-10deg) scale(1);animation-timing-function:cubic-bezier(.5,0,.9,.55)}
+ 62% {transform:translateY(0) rotate(7deg) scale(1.015,.985);animation-timing-function:cubic-bezier(.1,.55,.45,1)}  /* second, smaller */
+ 72% {transform:translateY(-4px) rotate(-3deg) scale(1);animation-timing-function:cubic-bezier(.5,0,.9,.55)}
+ 82% {transform:translateY(0) rotate(2deg);animation-timing-function:ease-out}
+ 91% {transform:translateY(0) rotate(-.8deg);animation-timing-function:ease-out}
+ 100%{transform:translateY(0) rotate(0deg)}
+}
+@media (prefers-reduced-motion:reduce){.alt-die-roll.go .alt-die-body{animation:none!important}}
+
+/* ===== no status pill in the header ("Paused", "In progress"): the timer bar already shows it ===== */
+.alt-shell .alt-top #status{display:none!important}
+.alt-shell .alt-top #sessionState{display:none!important}
+
+/* ===== Fake Book bar: appears under the timer when the Play / Stop above the chart scroll out of view ===== */
+.alt-fbbar{position:fixed;z-index:39;display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--panel);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.08);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .18s,transform .18s}
+.alt-fbbar.show{opacity:1;transform:none;pointer-events:auto}
+.alt-fbbar .fb-ico{color:var(--accent);flex:none;width:20px;height:20px}
+.alt-fbbar .fb-info{flex:1;min-width:0}
+.alt-fbbar .fb-title{font:600 .9rem var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alt-fbbar .fb-status{font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alt-fbbar .fb-prog{height:3px;border-radius:3px;background:color-mix(in srgb,var(--line) 70%,transparent);margin-top:5px;overflow:hidden}
+.alt-fbbar .fb-prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.alt-fbbar button{flex:none;width:38px;height:38px;border-radius:999px;border:0;display:grid;place-items:center;cursor:pointer;padding:0}
+.alt-fbbar .fb-play{background:var(--accent);color:var(--accentText)}
+.alt-fbbar .fb-stop{background:var(--panel2);color:var(--text);border-radius:11px}
+.alt-fbbar button svg{width:16px;height:16px}
+
+/* the Fake Book bar sits in a full-width band of the page colour, like the timer bar (solid, fading out at the bottom) */
+.alt-fbwrap{position:fixed;left:0;right:0;z-index:39;padding:8px 0 12px;background:linear-gradient(var(--bg) 78%,transparent);opacity:0;pointer-events:none;transition:opacity .18s}
+.alt-fbwrap.show{opacity:1;pointer-events:auto}
+.alt-fbwrap .alt-fbbar{position:relative;box-sizing:border-box;opacity:1;transform:none;pointer-events:auto;transition:none}
+/* the timer's and the Fake Book bar's background bands never block clicks on what is under them (only their cards do) */
+.alt-shell .alt-timerbar{pointer-events:none}
+.alt-shell .alt-timerbar>*{pointer-events:auto}
+.alt-fbwrap,.alt-fbwrap.show{pointer-events:none!important}
+.alt-fbwrap.show .alt-fbbar{pointer-events:auto!important}
+/* free timer: no "Open <tool>" — it is not an exercise of the plan */
+.pp-free .alt-open-tool{display:none!important}
+/* phone: the plan's Edit sits on the right */
+@media (max-width:700px){.alt-plan-head .editor-toggle-wrap{margin-left:auto!important}}
+
+
+/* metronome next to Restart plan */
+.alt-metro{position:relative;display:inline-flex}
+.alt-metro-btn{width:40px;height:38px;padding:0!important;display:inline-grid!important;place-items:center;position:relative}
+.alt-metro-btn svg{width:19px;height:19px}
+.alt-metro.running .alt-metro-btn{color:var(--accent)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,transparent)!important}
+.alt-metro-led{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:transparent;transition:background .05s}
+.alt-metro-led.on{background:var(--accent)}.alt-metro-led.on.acc{background:#e8743a}
+.alt-metro-pop{position:absolute;top:calc(100% + 8px);right:0;z-index:60;display:grid;grid-template-columns:auto auto auto auto;grid-template-rows:auto auto;align-items:center;gap:8px 8px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.14)}
+.alt-metro-pop[hidden]{display:none!important}
+.alt-metro-play{width:40px;height:40px;border-radius:999px;border:0;background:var(--accent);color:var(--accentText);display:grid;place-items:center;cursor:pointer;padding:0}
+.alt-metro-play svg{width:16px;height:16px}
+.alt-metro-step{width:34px;height:34px;border-radius:10px;border:0;background:var(--panel2);color:var(--text);font:600 1.1rem var(--body);cursor:pointer;padding:0}
+.alt-metro-bpm{display:inline-flex;align-items:baseline;gap:4px;font:600 .8rem var(--body);color:var(--muted)}
+.alt-metro-bpm input{width:3.4em;font:700 1.25rem var(--body);color:var(--text);text-align:center;border:0;background:transparent;padding:0;-moz-appearance:textfield}
+.alt-metro-bpm input::-webkit-inner-spin-button,.alt-metro-bpm input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.alt-metro-range{grid-column:1/-1;width:220px;accent-color:var(--accent)}
+@media (max-width:700px){
+ .alt-top{position:relative}
+ .alt-metro{position:static}
+ .alt-metro-pop{left:0;right:0;top:calc(100% + 4px);grid-template-columns:auto auto 1fr auto;justify-items:center}
+ .alt-metro-range{width:100%}
+}
+
+/* sync card in History */
+.alt-sync h3{margin:0 0 8px;font:600 1.05rem var(--display,var(--body))}
+.alt-sync-p{margin:0 0 10px;font-size:.92rem;line-height:1.45;color:var(--muted)}
+.alt-sync-p a{color:var(--accent);font-weight:600;text-decoration:none}
+.alt-sync-row{display:flex;gap:8px;flex-wrap:wrap}
+.alt-sync-key{flex:1 1 220px;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:500 .92rem var(--body)}
+.alt-sync-msg{margin:8px 0 0;font-size:.85rem;color:#c2410c;min-height:1em}
+.alt-sync-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22a06b;margin-right:7px;vertical-align:1px}
+.alt-sync-dot.bad{background:#d93636}
+.alt-btn-primary{background:var(--accent);color:var(--accentText);border:0;border-radius:12px;padding:0 16px;height:40px;font:600 .92rem var(--body);cursor:pointer}
+.alt-sync,.alt-dice{background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:16px;padding:16px 18px;margin-top:14px}
+
+/* Fake Book side panel: hide button in the list header; a narrow "Songs" rail when hidden (desktop) */
+.alt-lib-hide,.alt-rail{display:none}
+@media (min-width:980px){
+ .alt-shell .rep-layout{transition:grid-template-columns .32s ease}
+ .alt-shell .rep-layout.alt-noanim,.alt-shell .rep-layout.alt-noanim>*{transition:none!important}
+ .alt-shell .rep-layout:not(.alt-side-hidden){grid-template-columns:270px minmax(0,1fr)!important}
+ .alt-shell .rep-layout.alt-side-hidden{grid-template-columns:34px minmax(0,1fr)!important}
+ .alt-shell .rep-layout>.rep-library,.alt-shell .rep-layout>.alt-rep-sound,.alt-shell .rep-layout>.alt-rep-export{transition:opacity .2s ease;min-width:0;overflow:hidden}
+ .alt-shell .rep-layout.alt-side-hidden>.rep-library,.alt-shell .rep-layout.alt-side-hidden>.alt-rep-sound,.alt-shell .rep-layout.alt-side-hidden>.alt-rep-export{display:none!important}
+ .alt-shell .alt-lib-head{display:flex!important;align-items:center;justify-content:space-between;gap:8px}
+ .alt-lib-hide{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;padding:0;flex:none}
+ .alt-lib-hide:hover,.alt-rail:hover{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+ .alt-lib-hide svg,.alt-rail svg{width:14px;height:14px}
+ .alt-shell .rep-layout.alt-side-hidden .alt-rail{display:flex;grid-column:1;grid-row:1 / -1;align-self:stretch;flex-direction:column;align-items:center;gap:12px;padding:12px 0;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer;min-height:180px}
+ .alt-rail span{writing-mode:vertical-rl;transform:rotate(180deg);font:600 .82rem var(--body);letter-spacing:.06em;color:var(--text)}
+}
+@media (min-width:980px){.alt-shell .alt-lib-head{justify-content:flex-start!important;gap:6px!important}.alt-shell .alt-lib-head .alt-lib-hide{margin-left:auto}}
+
+@media (min-width:980px){
+ .alt-shell .rep-layout.alt-side-hidden .alt-rail{display:flex;flex-direction:column;gap:0;padding:0;cursor:default;align-items:stretch}
+ .alt-rail>button{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0;border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:12px}
+ .alt-rail>button:hover{color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent)}
+ .alt-rail>button+button{border-top:1px solid var(--line);border-radius:0 0 12px 12px}
+ .alt-rail>button span{writing-mode:vertical-rl;transform:rotate(180deg);font:600 .82rem var(--body);letter-spacing:.06em;color:var(--text)}
+ .alt-rail>button svg{width:15px;height:15px}
+}
+@media (min-width:980px){.alt-rail>button.alt-rail-songs{flex:1;justify-content:flex-start;padding-top:14px;border-radius:12px}}
+
+/* renaming a free-timer row in History */
+.alt-hrename{cursor:text;border-bottom:1px dashed color-mix(in srgb,var(--muted) 60%,transparent)}
+.alt-hrename-in{font:inherit;color:inherit;width:100%;min-width:8em;border:0;border-bottom:2px solid var(--accent);background:transparent;padding:0;outline:none}
+/* renaming a free-timer row in History */
+.alt-hrename{cursor:text;border-bottom:1px dashed color-mix(in srgb,var(--muted) 60%,transparent)}
+.alt-hrename-in{font:inherit;color:inherit;width:100%;min-width:8em;border:0;border-bottom:2px solid var(--accent);background:transparent;padding:0;outline:none}
+
+/* cancel the free timer: a round ✕ next to ✓, same size */
+.alt-shell #freeCancel{display:grid!important;place-items:center!important;height:38px!important;width:38px!important;border-radius:999px!important;background:transparent!important;border:1.5px solid var(--line)!important;color:var(--text)!important;padding:0!important;font-size:0!important;position:relative!important}
+.alt-shell #freeCancel[hidden]{display:none!important}
+.alt-shell #freeCancel::after{content:'';width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6 6 18' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6 6 18' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.alt-shell #freeCancel:hover{border-color:#d93636!important;color:#d93636!important}
+
+/* ===== Phone layout ===== */
+.alt-fb-sum{display:none}
+@media (max-width:700px){
+ /* the exercise name may take two lines instead of being cut */
+ .alt-shell #exercise{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important;line-height:1.2!important;font-size:.98rem!important}
+ /* "Open <tool>": a round icon in the timer's row */
+ .alt-shell .alt-open-tool.alt-open-ico{width:38px!important;height:38px!important;min-width:38px;padding:0!important;border-radius:999px!important;display:inline-grid!important;place-items:center!important;margin:0!important;flex:none}
+ .alt-shell .alt-open-tool.alt-open-ico[hidden]{display:none!important}
+ .alt-shell .alt-open-tool.alt-open-ico span{display:none!important}
+ .alt-shell .alt-open-tool.alt-open-ico svg{width:18px!important;height:18px!important;margin:0!important}
+ /* Fake Book: one summary line instead of the full controls; the chart comes right after Play */
+ .alt-shell .alt-fb-sum{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:10px 0 0;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:600 .9rem var(--body);cursor:pointer;text-align:left}
+ .alt-shell .alt-fb-sum span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .alt-shell .alt-fb-sum svg{width:16px;height:16px;flex:none;color:var(--muted);transition:transform .2s}
+ .alt-shell #repSongWorkspace.alt-sum-open .alt-fb-sum svg{transform:rotate(90deg)}
+ .alt-shell #repSongWorkspace:not(.alt-sum-open) .rep-toolbar,.alt-shell #repSongWorkspace:not(.alt-sum-open) #repStyleInfo{display:none!important}
+}
+
+@media (max-width:700px){
+ /* more room for the exercise name: a smaller ring and time, and at most two lines */
+ .alt-shell #exercise{display:-webkit-box!important;-webkit-line-clamp:2!important;line-clamp:2;-webkit-box-orient:vertical!important;max-height:2.45em!important;font-size:.92rem!important;line-height:1.22!important;word-break:normal}
+ .alt-shell #clock{font-size:1.5rem!important;letter-spacing:-.01em}
+}
+
+/* the timer's exercise name and step: always on a computer; never on a phone (there the buttons leave no room for it) */
+html.pp-phone .alt-shell[data-view="tools"] .alt-timerbar #timerPanel #exercise,html.pp-phone .alt-shell[data-view="tools"] .alt-timerbar #timerPanel #stepLabel,html.pp-phone .alt-shell[data-view="tools"] .alt-timerbar #timerPanel .alt-info{display:none!important}
+html.pp-phone .alt-shell[data-view="plan"] .alt-timerbar #timerPanel .alt-info{display:none!important}
+html.pp-phone .alt-shell[data-view="history"] .alt-timerbar #timerPanel .alt-info{display:none!important}
+/* on a phone the timer is the same on every tab: no shortcut to the tool (the plan's exercises open it) */
+html.pp-phone .alt-shell .alt-timerbar .alt-open-tool{display:none!important}
+
+/* ===== Transcribe ===== */
+@media (max-width:700px){
+ /* five tools in one row */
+ .alt-shell .alt-switch{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ .alt-shell .alt-switch button span{font-size:.66rem!important;line-height:1.15!important;white-space:normal!important;text-align:center}
+ .alt-shell .alt-switch button{padding-left:2px!important;padding-right:2px!important;min-width:0!important}
+}
+@media (max-width:700px){.alt-shell .alt-switch button{justify-content:flex-start!important;align-content:start!important;align-items:center!important}}
+/* Transcribe practice */
+/* Transcribe, simplified */
+/* the notes sounding during Play */
+/* Transcribe: model choice */
+@media (max-width:700px){
+ /* the time level with the ring and the buttons */
+ .alt-shell .alt-timerbar .timer-face{align-items:center!important;align-self:center!important}
+ .alt-shell .alt-timerbar #clock{line-height:1!important;display:flex!important;align-items:center!important;margin:0!important;padding:0!important}
+}
+/* Transcribe: editing */
+/* the edit bar floats at the bottom of the screen, so the score never moves when a note is selected */
+/* Transcribe: export */ @media print{@page{margin:14mm}} /* #transcribePanel: score-only printing */
+
+/* History: training results of the day */
+.alt-htrain{margin-top:14px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent)}
+.alt-htrain h4{margin:0 0 8px;font:700 .78rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.alt-htrain-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:.92rem}
+.alt-htrain-row .m{color:var(--muted);text-align:right}
+/* no MIDI in this browser */
+.pp-midi-note{margin:12px 0 0;font-size:.8rem;color:var(--muted);text-align:center}
+/* Transcribe: my transcriptions */
+/* Transcribe practice: modes, chord answers, tap pad */
+
+/* iPhone: how to install */
+.pp-install{position:fixed;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:90;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#1b1f26;color:#fff;font-size:.88rem;line-height:1.4;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.pp-install button{flex:none;background:transparent;border:0;color:#fff;font-size:1rem;padding:2px 4px;cursor:pointer}
+/* Transcribe: tracks of an imported MIDI file */
+/* Transcribe, manual: player, new sheet, note entry */
+/* Transcribe: MuseScore-like writing */
+/* Transcribe: note-value and accidental icons drawn from MuseScore's Leland font */
+/* crisp, solid: the player's play/pause icons and the cursor line */
+@media (max-width:700px){.alt-switch button[data-tool="transcribe"]{display:none!important}}
+/* History: back up */
+.alt-backup .alt-bk-warn{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fff4d6;color:#6b4e00;border:1px solid #f1d58a;font-size:.88rem;line-height:1.4}
+.alt-backup .alt-bk-load,.alt-backup .alt-bk-no{padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:600 .9rem var(--body);cursor:pointer}
+.alt-backup .alt-bk-ask{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.alt-backup .alt-bk-ask p{margin:0 0 8px}
+/* welcome, once */
+.pp-welcome{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(9,13,21,.55)}
+.pp-welcome-card{width:min(520px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:22px 22px 18px;border-radius:20px;background:var(--panel,#fff);color:var(--text,#111);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.pp-welcome-card h2{margin:0 0 6px;font-size:1.35rem}
+.pp-welcome-card p{margin:0 0 10px;color:var(--muted,#555)}
+.pp-welcome-card ul{margin:0 0 16px;padding-left:18px;display:grid;gap:7px;font-size:.93rem;line-height:1.4}
+.pp-welcome-go{width:100%}
+html.pp-phone .alt-switch button[data-tool="transcribe"]{display:none!important}
+/* no zoom on phones: double-tap doesn't zoom, and text fields are 16 px so iOS doesn't zoom in when one is tapped */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:700px),(pointer:coarse){input,select,textarea{font-size:16px!important}}
+.alt-logo svg{display:block}
+/* the tool switcher shares its width among the tools there are (4 now; 5 if Transcribe comes back) */
+@media (max-width:700px){.alt-shell .alt-switch{grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;width:100%!important}}
+html.pp-phone .alt-shell .alt-switch{grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;width:100%!important}
+/* Ear Training: Sing it / Name it */
+#earTraining .ear-mode{display:inline-flex;gap:2px;padding:3px;margin:4px 0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+#earTraining .ear-mode button{border:0;background:transparent;border-radius:999px;padding:7px 16px;font:600 .9rem var(--body);color:var(--muted);cursor:pointer}
+#earTraining .ear-mode button.on{background:var(--ink);color:var(--bg)}
+#earTraining.ear-naming>:not(.ear-top):not(.ear-mode):not(.ear-name):not(.ear-stats){display:none!important}
+#earTraining .ear-name{display:grid;gap:14px}
+#earTraining .ear-name[hidden]{display:none}
+#earTraining .ear-name-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#earTraining .ear-seg{display:inline-flex;gap:2px;padding:3px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
+#earTraining .ear-seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;font:600 .86rem var(--body);color:var(--text);cursor:pointer}
+#earTraining .ear-seg button.on{background:var(--accent);color:var(--accentText,#fff)}
+#earTraining .ear-name-score{font:700 1rem var(--body);font-variant-numeric:tabular-nums;color:var(--muted)}
+#earTraining .ear-name-play{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:72px;border:0;border-radius:18px;background:var(--accent);color:var(--accentText,#fff);font:700 1.1rem var(--body);cursor:pointer}
+#earTraining .ear-name-answers{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+#earTraining .ear-name-answers button{display:grid;gap:2px;justify-items:center;padding:10px 6px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer}
+#earTraining .ear-name-answers button b{font:800 1.1rem var(--body)}
+#earTraining .ear-name-answers button span{font:500 .74rem var(--body);color:var(--muted)}
+#earTraining .ear-name-answers .good,#earTraining .ear-name-answers .was{background:color-mix(in srgb,#22a06b 22%,var(--panel));border-color:#22a06b;color:var(--text)}
+#earTraining .ear-name-answers .bad{background:color-mix(in srgb,#d93636 22%,var(--panel));border-color:#d93636;color:var(--text)}
+#earTraining .ear-name-feedback{margin:0;min-height:1.3em;font-weight:600}
+#earTraining .ear-name-pick summary{cursor:pointer;font:600 .9rem var(--body);color:var(--muted)}
+#earTraining .ear-name-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#earTraining .ear-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:.84rem;cursor:pointer}
+#earTraining .ear-name-presets{display:flex;gap:8px;flex-wrap:wrap}
+#earTraining .ear-name-presets button{padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:600 .82rem var(--body);cursor:pointer}
+#earTraining.ear-naming #earScore{display:none!important}
+#earTraining .ear-name-play.is-next{background:var(--ink);color:var(--bg)}
+#earTraining .ear-name-play.is-next svg{display:none}
+#earTraining .ear-name-fbrow{align-items:baseline}
+#earTraining .ear-name-again{border:0;background:none;color:var(--accent);font:600 .88rem var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:2px 0}
+#earTraining .ear-name-again[hidden]{display:none}
+#earTraining .ear-name-lab{margin:12px 0 6px;font:700 .74rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#earTraining .ear-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#earTraining:not(.ear-naming) .ear-name-score{display:none}
+#earTraining .ear-name-play.is-off{opacity:.4;cursor:default}
+#earTraining .ear-name-few{grid-column:1/-1;margin:0;padding:14px;border:1.5px dashed var(--line);border-radius:14px;text-align:center;color:var(--muted)}
+/* faders: the box is as tall as the thumb and the ring is drawn inside the thumb, so nothing can be clipped at 0 or 100 (iOS Safari clips what leaves the slider's box) */
+.alt-shell input[type=range],.alt-shell #repTempo,.alt-shell .rep-fader,.alt-shell #repVolume{-webkit-appearance:none!important;appearance:none!important;height:26px!important;min-height:26px!important;max-height:none!important;background:transparent!important;margin:2px 0!important;padding:0!important;overflow:visible}
+.alt-shell input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:var(--line);border:0}
+.alt-shell input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-8px;border:0!important;box-shadow:none!important;border-radius:50%;background:radial-gradient(circle,var(--accent) 0 6.5px,var(--panel) 7px 8.4px,var(--accent) 8.9px 11px,transparent 11.2px)}
+.alt-shell input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:var(--line);border:0}
+.alt-shell input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;box-shadow:none;border-radius:50%;background:radial-gradient(circle,var(--accent) 0 6.5px,var(--panel) 7px 8.4px,var(--accent) 8.9px 11px,transparent 11.2px)}
+.alt-shell input[type=range]:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px;box-shadow:none!important}
+/* Ear Training: title and score on one line; the mode switch full width, two equal halves */
+#earTraining .ear-top{display:flex!important;align-items:center;justify-content:space-between;gap:10px}
+#earTraining .ear-mode{display:grid!important;grid-template-columns:1fr 1fr;width:100%;margin:2px 0 16px!important;padding:4px!important;border-radius:14px!important;background:var(--panel2)!important;border:0!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 55%,transparent)}
+#earTraining .ear-mode button{border-radius:11px!important;padding:10px 0!important;font-size:.95rem!important}
+#earTraining .ear-mode button.on{background:var(--panel)!important;color:var(--text)!important;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#earTraining .ear-name-score{font:700 .9rem var(--body)!important;color:var(--text)!important;font-variant-numeric:tabular-nums}
+/* answers sized by how many there are */
+#earTraining .ear-name-answers{grid-template-columns:repeat(3,minmax(0,1fr))}
+#earTraining .ear-name-answers[data-size="l"] button{min-height:92px;border-radius:18px}
+#earTraining .ear-name-answers[data-size="l"] button b{font-size:1.7rem}
+#earTraining .ear-name-answers[data-size="l"] button span{font-size:.86rem}
+#earTraining .ear-name-answers[data-size="m"] button{min-height:76px}
+#earTraining .ear-name-answers[data-size="m"] button b{font-size:1.35rem}
+#earTraining .ear-name-answers[data-size="s"] button{min-height:62px}
+#earTraining .ear-name-answers{display:flex!important;flex-wrap:wrap;justify-content:center;gap:8px;--cols:3}
+#earTraining .ear-name-answers>button{flex:0 0 calc((100% - (var(--cols) - 1) * 8px) / var(--cols));min-width:0}
+#earTraining .ear-name-answers>.ear-name-few{flex:1 1 100%}
+.alt-logo svg{display:block;width:100%!important;height:100%!important}
+/* the timer: no gap is left for rows that are empty (the "next" button, the tool shortcut on phones), so its contents sit in the middle; a button on a row of its own gets the gap itself */
+.alt-shell #timerPanel{row-gap:0!important}
+.alt-shell #timerPanel #next{margin-top:6px}
+@media (max-width:700px){.alt-shell #timerPanel .alt-open-tool{margin-top:6px}}
+/* one line under each tool's title saying what it does */
+.alt-toolhost .tool-desc{display:block!important;color:var(--muted)!important;font:500 .88rem/1.35 var(--body)!important;margin:.3rem 0 0!important;letter-spacing:0!important;text-transform:none!important}
+#progressionGenerator>.tool-desc{margin:.3rem 0 .9rem!important}
+#diceHistHead[hidden]{display:none!important}
+/* the Fake Book's status line takes no room while it has nothing to say */
+.alt-shell #repNotice:empty{display:none!important}
+/* a Repertoire badge in the plan opens the piece */
+#schedule .alt-badge[data-tool="pieces"]{cursor:pointer}
+#schedule .alt-badge[data-tool="pieces"]:hover{color:var(--text)}
+.alt-badge[data-tool="pieces"] span{max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* phone: while the timer is stopped its bar is slimmer, so more of the page shows; it grows back when the timer runs */
+html.pp-phone .alt-shell.alt-idle .alt-timerbar{padding-top:6px!important;padding-bottom:8px!important}
+html.pp-phone .alt-shell.alt-idle #timerPanel{padding-top:5px!important;padding-bottom:5px!important}
+html.pp-phone .alt-shell.alt-idle #timerPanel .timer-face:before{width:32px!important;height:32px!important}
+html.pp-phone .alt-shell.alt-idle .alt-timerbar #timerPanel #clock{font-size:1.32rem!important}
+html.pp-phone .alt-shell.alt-idle #timerPanel .alt-playpause{width:38px!important;height:38px!important;min-width:38px!important}
+html.pp-phone .alt-shell.alt-idle #timerPanel .controls{min-height:0!important}
+html.pp-phone .alt-shell.alt-idle #timerPanel #finishEarly{width:32px!important;height:32px!important;min-width:32px!important}
+html.pp-phone .alt-shell .alt-timerbar,html.pp-phone .alt-shell #timerPanel{transition:padding .2s ease}
+/* phone: bigger names in the tool switcher */
+@media (max-width:700px){.alt-shell .alt-tools .alt-switch button{font-size:.8rem!important;letter-spacing:-.01em}.alt-shell .alt-tools .alt-switch button svg{width:1.35rem;height:1.35rem}}
+html.pp-phone .alt-shell .alt-tools .alt-switch button{font-size:.8rem!important;letter-spacing:-.01em}
+/* phone: the tabs sit in the sticky bar, above the timer */
+html.pp-phone .alt-shell .alt-timerbar>.alt-tabs{margin:0 0 8px!important;width:100%;box-sizing:border-box}
+html.pp-phone .alt-fbbar .fb-stop{display:none!important}   /* one Play/Stop button on a phone, as above the chart */
+/* Chord Dice: piano connected, and the flash when a chord is recognised */
+.dice-midi{margin:.45rem 0 0;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--text);font:500 .82rem/1.35 var(--body)}
+.dice-midi[hidden]{display:none}
+#drawChord.dice-hit{animation:dice-hit .35s ease}
+@keyframes dice-hit{0%{box-shadow:0 0 0 0 color-mix(in srgb,#2fb46e 70%,transparent);border-color:#2fb46e}100%{box-shadow:0 0 0 14px transparent}}
+/* History: Chord Dice rounds */
+.alt-dice h3{margin:0 0 10px}
+.alt-dice-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.alt-dice-stats span{display:block;color:var(--muted);font:500 .76rem var(--body)}
+.alt-dice-stats b{font:700 1.25rem var(--body);font-variant-numeric:tabular-nums;color:var(--text)}
+.alt-dice-chart{width:100%;height:auto;display:block;margin:4px 0 8px}
+.alt-dice-chart .g{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}
+.alt-dice-chart text{fill:var(--muted);font:500 13px var(--body)}
+@media (max-width:700px){.alt-dice-chart text{font-size:19px}}
+.alt-dice-chart .l{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+.alt-dice-chart circle.m{fill:var(--accent)}
+.alt-dice-chart circle.t{fill:var(--panel,#fff);stroke:var(--accent);stroke-width:2}
+.alt-dice-chart circle.b{stroke:#e8a33a;stroke-width:3}
+.alt-dice-key{display:inline-flex;align-items:center;gap:5px;margin-left:8px;white-space:nowrap}
+.alt-dice-key i{width:9px;height:9px;border-radius:50%;display:inline-block;border:2px solid var(--accent)}
+.alt-dice-key i.m{background:var(--accent)}
+@media (max-width:700px){.alt-dice-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dice-done{margin:.45rem 0 0;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,#2fb46e 16%,transparent);color:var(--text);font:600 .82rem/1.35 var(--body)}
+
+/* dark mode: the Next button in Name it isn't a near-white slab */
+@media (prefers-color-scheme:dark){#earTraining .ear-name-play.is-next{background:var(--accent);color:var(--accentText,#0c1220)}}
+/* ===== Ear Training: marking Sing it, the progress panel ===== */
+#earTraining .ear-grade{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+#earTraining .ear-grade[hidden]{display:none}
+#earTraining .ear-grade span{color:var(--muted);font:500 .88rem var(--body)}
+#earTraining .ear-grade button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:8px 16px;font:650 .9rem var(--body);cursor:pointer}
+#earTraining .ear-grade button[data-g="1"]{border-color:#22a06b;background:color-mix(in srgb,#22a06b 14%,var(--panel))}
+#earTraining .ear-grade button[data-g="0"]{border-color:#d93636;background:color-mix(in srgb,#d93636 12%,var(--panel))}
+#earTraining .ear-stats{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+#earTraining .ear-dir{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#earTraining.ear-naming .ear-dir{display:none}
+#earTraining .ear-dir-lab{color:var(--muted);font:600 .72rem var(--body);letter-spacing:.09em;text-transform:uppercase}
+#earTraining .ear-sum{margin:0 0 8px;color:var(--text);font:500 .92rem/1.45 var(--body)}
+#earTraining .ear-sep{margin:0 8px;color:var(--muted)}
+#earTraining .ear-muted{color:var(--muted);font:inherit;font-weight:500}
+#earTraining .ear-iv,.alt-earh .ear-iv{display:grid;grid-template-columns:minmax(90px,140px) 1fr 96px;align-items:center;gap:10px;font:500 .85rem var(--body)}
+#earTraining .ear-iv .bar,.alt-earh .ear-iv .bar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}
+#earTraining .ear-iv .bar i,.alt-earh .ear-iv .bar i{display:block;height:100%;border-radius:99px}
+.ear-iv .bar i.lo{background:#d93636}.ear-iv .bar i.mid{background:#e8a33a}.ear-iv .bar i.hi{background:#22a06b}
+#earTraining .ear-iv .v,.alt-earh .ear-iv .v{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* ===== History: the week panel ===== */
+.alt-week{background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:16px;padding:16px 18px;margin:14px 0}
+.alt-week .wk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.alt-week h3{margin:0;font:700 1rem var(--body)}
+.alt-week .wk-nav{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:600 1.2rem/1 var(--body);cursor:pointer}
+.alt-week .wk-nav:disabled{opacity:.35;cursor:default}
+.alt-week .wk-top{display:flex;gap:28px}
+.alt-week .wk-top span{display:block;color:var(--muted);font:500 .78rem var(--body)}
+.alt-week .wk-top b{font:700 1.6rem var(--body);font-variant-numeric:tabular-nums;color:var(--text)}
+.alt-week .wk-cmp{margin:4px 0 0;color:var(--muted);font:600 .84rem var(--body)}
+.alt-week .wk-cmp.up{color:#22a06b}.alt-week .wk-cmp.down{color:#d9822b}
+.alt-week .wk-chart{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:130px;margin:16px 0 0}
+.alt-week .wk-day{display:flex;align-items:stretch;border:0;background:none;padding:0;cursor:pointer;height:100%}
+.alt-week .wk-day:disabled{cursor:default}
+.alt-week .wk-col{flex:1;display:flex;align-items:flex-end;border-radius:8px;background:color-mix(in srgb,var(--line) 35%,transparent)}
+.alt-week .wk-col i{display:block;width:100%;border-radius:8px;background:var(--accent);transition:height .25s}
+.alt-week .wk-day.sel .wk-col{outline:2px solid var(--accent);outline-offset:2px}
+.alt-week .wk-labs{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:6px 0 4px;text-align:center;color:var(--muted);font:600 .78rem var(--body)}
+.alt-week .wk-labs .today{color:var(--text);font-weight:800}
+.alt-week .wk-avg{position:absolute;left:0;right:0;border-top:2px dashed color-mix(in srgb,#22a06b 75%,transparent);pointer-events:none;z-index:1}
+.alt-week .wk-avg span{position:absolute;right:0;top:-17px;color:#22a06b;font:700 .7rem var(--body)}
+.alt-week .wk-sub,.alt-earh .wk-sub{margin:14px 0 8px;color:var(--muted);font:600 .72rem var(--body);letter-spacing:.09em;text-transform:uppercase}
+.alt-week .wk-list{display:grid;gap:7px}
+.alt-week .wk-row{display:grid;grid-template-columns:minmax(110px,190px) 1fr 64px;align-items:center;gap:10px;font:500 .88rem var(--body)}
+.alt-week .wk-row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alt-week .wk-row .bar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.alt-week .wk-row .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.alt-week .wk-row .v{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.alt-week .wk-empty{color:var(--muted);margin:8px 0 0}
+/* History: Ear Training accuracy */
+.alt-earh{background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:16px;padding:16px 18px;margin-top:14px}
+.alt-earh h3{margin:0 0 10px}
+.ear-h-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.ear-h-chart path{fill:none;stroke-width:2;stroke-linejoin:round}
+.ear-h-chart path.sing{stroke:var(--accent)}.ear-h-chart path.name{stroke:#e8a33a}
+.ear-h-chart circle.sing{fill:var(--accent)}.ear-h-chart circle.name{fill:#e8a33a}
+.alt-dice-key i.sing{background:var(--accent);border-color:var(--accent)}.alt-dice-key i.name{background:#e8a33a;border-color:#e8a33a}
+#earTraining .ear-seg{flex-wrap:wrap}
+#earTraining .ear-seg button{white-space:nowrap}
+@media (max-width:600px){#earTraining .ear-seg button{padding:7px 9px}}
+
+.alt-earh .ear-h-ivs{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.alt-earh .ear-h-ivs>div{display:grid;gap:6px;align-content:start}
+.alt-earh .ear-h-mode{margin:0 0 2px;font:700 .86rem var(--body);color:var(--text)}
+@media (max-width:700px){.alt-earh .ear-h-ivs{grid-template-columns:1fr}}
+/* ===== Chord Dice: chords in a key ===== */
+#chordDice .dice-keys{margin:.6rem 0 .2rem;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:0 12px}
+#chordDice .dice-keys summary{cursor:pointer;padding:9px 0;font:500 .9rem var(--body);color:var(--text);list-style-position:inside}
+#chordDice .dk-sum-lab{color:var(--muted);font:600 .72rem var(--body);letter-spacing:.09em;text-transform:uppercase}
+#chordDice .dk-sum-ask{color:var(--muted)}
+#chordDice .dk-body{padding:2px 0 12px}
+#chordDice .ear-seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
+#chordDice .ear-seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;font:600 .86rem var(--body);color:var(--text);cursor:pointer;white-space:nowrap}
+#chordDice .ear-seg button.on{background:var(--accent);color:var(--accentText,#fff)}
+/* ===== Progressions: the puzzle ===== */
+#progressionGenerator .pz{margin-top:18px}
+#progressionGenerator .pz-lab{margin:14px 0 8px;color:var(--muted);font:600 .72rem var(--body);letter-spacing:.09em;text-transform:uppercase}
+#progressionGenerator .pz-keyname{color:var(--text)}
+#progressionGenerator .pz-palette{display:flex;flex-wrap:wrap;gap:8px 4px}
+#progressionGenerator .pz-legend{display:flex;gap:14px;margin:8px 0 0;font:600 .76rem var(--body);color:var(--muted)}
+#progressionGenerator .pz-legend span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:var(--pz)}
+.pz-piece{--pz:#3b82f6;position:relative;width:100px;height:64px;flex:none;border:0;background:none;padding:0 10px 0 10px;cursor:pointer;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;-webkit-tap-highlight-color:transparent}
+.pz-piece svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+.pz-piece svg path{fill:var(--pz);stroke:color-mix(in srgb,var(--pz) 70%,#000);stroke-width:1}
+.pz-piece .r,.pz-piece .c{position:relative;pointer-events:none;padding-right:10px}
+.pz-piece .r{font:800 1.15rem/1 var(--display,var(--body))}
+.pz-piece .c{font:600 .74rem/1.3 var(--body);opacity:.92}
+.fn-T{--pz:#22a06b}.fn-S{--pz:#e09a2b}.fn-D{--pz:#d9534f}
+.pz-piece:active{transform:scale(.97)}
+#progressionGenerator .pz-track{display:flex;flex-wrap:wrap;align-items:center;gap:10px 0;min-height:86px;padding:11px 12px;border:1.5px dashed var(--line);border-radius:14px;background:var(--panel2);transition:border-color .15s,background .15s}
+#progressionGenerator .pz-track.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel2))}
+#progressionGenerator .pz-track .pz-piece+.pz-piece{margin-left:-20px}
+#progressionGenerator .pz-track .pz-piece.linked svg{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--pz) 70%,transparent))}
+#progressionGenerator .pz-empty{margin:0;color:var(--muted);font:500 .9rem var(--body)}
+.pz-piece.snap{animation:pz-snap .26s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes pz-snap{0%{transform:translateX(-10px) scale(1.06)}60%{transform:translateX(2px) scale(.98)}100%{transform:none}}
+.pz-piece.pz-out{transition:transform .16s,opacity .16s;transform:scale(.6);opacity:0}
+.pz-piece.playing{transform:translateY(-4px)}
+.pz-piece.playing svg{filter:drop-shadow(0 6px 10px rgba(0,0,0,.28))}
+.pz-fly{position:fixed;z-index:60;margin:0;transition:transform .26s cubic-bezier(.3,.7,.3,1);pointer-events:none}
+.pz-ghost{position:fixed;z-index:60;pointer-events:none;transform:scale(1.08) rotate(-2deg);opacity:.95}
+.pz-ghost.pz-drop{transition:opacity .2s,transform .2s;opacity:0;transform:scale(.8)}
+body.pz-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
+#progressionGenerator .pz-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#progressionGenerator .pz-actions button,#progressionGenerator .pz-saveform button,#progressionGenerator .pz-row button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:8px 14px;font:650 .88rem var(--body);cursor:pointer}
+#progressionGenerator .pz-actions button:disabled{opacity:.45;cursor:default}
+#progressionGenerator .pz-actions .pz-play{background:var(--accent);border-color:var(--accent);color:var(--accentText,#fff)}
+#progressionGenerator .pz-saveform{display:flex;gap:8px;margin-top:10px}
+#progressionGenerator .pz-saveform[hidden]{display:none}
+#progressionGenerator .pz-saveform input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel);color:var(--text);font:500 16px var(--body)}
+#progressionGenerator .pz-row{display:grid;grid-template-columns:minmax(80px,auto) 1fr auto auto auto;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+#progressionGenerator .pz-row .n{font:650 .92rem var(--body);color:var(--text)}
+#progressionGenerator .pz-row .d{color:var(--muted);font:500 .84rem var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#progressionGenerator .pz-row button{padding:6px 11px}
+@media (max-width:600px){.pz-piece{width:84px;height:56px}.pz-piece .r{font-size:1rem}#progressionGenerator .pz-track .pz-piece+.pz-piece{margin-left:-17px}#progressionGenerator .pz-row{grid-template-columns:1fr auto auto auto}#progressionGenerator .pz-row .d{grid-column:1/-1;grid-row:2}}
+/* ===== History: three sections ===== */
+.alt-history .alt-hsec{display:flex;gap:3px;padding:3px;margin:0 0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);width:max-content;max-width:100%}
+.alt-history .alt-hsec button{border:0;background:transparent;border-radius:9px;padding:8px 16px;font:650 .9rem var(--body);color:var(--muted);cursor:pointer}
+.alt-history .alt-hsec button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.alt-history .alt-hsec-off{display:none!important}
+@media (max-width:700px){.alt-history .alt-hsec{width:auto}.alt-history .alt-hsec button{flex:1;padding:8px 6px}}
+/* the old "Training" scores in a day: Ear Training has its own card now */
+.alt-history .alt-htrain{display:none}
+/* "This week" is the week panel's total */
+.alt-history .alt-hstats .alt-stat:has(#hWeek){display:none}
+/* Ear Training card: the percentage big, the count small */
+.alt-earh .alt-dice-stats b small{display:block;font:500 .78rem var(--body);color:var(--muted);margin-top:2px}
+@media (max-width:700px){.ear-h-chart text{font-size:20px!important}}
+/* phone: the three History numbers side by side */
+@media (max-width:700px){.alt-history .alt-hstats{grid-template-columns:repeat(3,minmax(0,1fr))!important}.alt-history .alt-stat small{font-size:.7rem;line-height:1.25}}
+/* ===== Chord Dice: tidier layout ===== */
+#chordDice .dice-head:has(h2){display:flex!important;flex-direction:row!important;align-items:flex-start;justify-content:space-between;gap:10px}
+#chordDice .dice-midi{flex:none;margin:2px 0 0;padding:4px 10px 4px 8px;border-radius:99px;font:650 .78rem var(--body);background:color-mix(in srgb,#22a06b 14%,var(--panel));color:var(--text);border:1px solid color-mix(in srgb,#22a06b 45%,transparent);cursor:help;white-space:nowrap}
+#chordDice .dice-midi::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#22a06b;margin-right:6px;vertical-align:1px}
+#chordDice .dice-toolbar{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:10px 0 12px}
+#chordDice .dice-toolbar .dice-keys{margin:0;flex:0 1 auto;min-width:0}
+#chordDice .dice-toolbar .dice-keys[open]{flex:1 1 100%}
+#chordDice .dice-keys summary{list-style:none;display:flex;align-items:center;gap:6px;white-space:nowrap}
+#chordDice .dice-keys summary::-webkit-details-marker{display:none}
+#chordDice .dice-keys summary::after{content:'▾';color:var(--muted);margin-left:2px}
+#chordDice .dice-keys[open] summary::after{content:'▴'}
+#chordDice .dice-keys:not([open]){padding:0 12px;border-radius:99px}
+#chordDice .dice-keys:not([open]) summary{padding:6px 0}
+#chordDice .dice-toolbar #reshuffleDice{flex:none;width:auto!important;min-height:0!important;padding:7px 12px!important;border-radius:99px!important;font:650 .84rem var(--body)!important}
+#chordDice .dice-toolbar:has(.dice-keys[open]){flex-wrap:wrap}
+#chordDice .dice-actions-empty{display:none}
+#chordDice .dice-clock{font:650 .84rem var(--body);font-variant-numeric:tabular-nums;color:var(--muted)}
+#chordDice .dice-clock.on{color:var(--text)}
+#chordDice #diceRemaining{display:none}
+/* the answer: a quiet link under the card */
+#chordDice #revealChord{width:auto!important;min-height:0!important;margin:8px auto 0;display:block;padding:6px 14px!important;border:0!important;background:none!important;color:var(--accent)!important;font:650 .9rem var(--body)!important;box-shadow:none!important}
+#chordDice #revealChord[hidden]{display:none}
+/* the chords already drawn: one quiet line that slides */
+#chordDice #diceHistHead{display:none!important}
+#chordDice #diceHistory{display:flex!important;flex-wrap:nowrap!important;gap:6px;overflow-x:auto;margin-top:14px;padding:2px 0 6px;scrollbar-width:thin;scroll-behavior:smooth}
+#chordDice #diceHistory .history-chip{flex:none;font-size:.8rem!important;padding:3px 9px!important;opacity:.8}
+#chordDice #diceHistory .history-chip.current{opacity:1}
+#chordDice .dice-head:has(h2){flex-wrap:nowrap!important}
+#chordDice .dice-head:has(h2)>div:first-child{flex:1 1 auto;min-width:0;width:auto!important}
+#chordDice .dice-head:has(h2)>#diceMidi{flex:none!important}
+#chordDice .dice-keys:not([open]) summary{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:600px){#chordDice .dice-keys:not([open]) .dk-sum-ask{display:none}}
+/* Chord Dice: the circle of fifths */
+#chordDice .dk-help{margin:12px 0 4px;color:var(--muted);font:500 .82rem/1.4 var(--body)}
+#chordDice .dk-wheel{display:block;width:100%;max-width:330px;margin:6px auto 4px;touch-action:manipulation}
+#chordDice .dk-wheel g{cursor:pointer;outline:none}
+#chordDice .dk-wheel path{fill:var(--panel);stroke:var(--panel2);stroke-width:2.5;transition:fill .15s}
+#chordDice .dk-wheel .dk-seg-min path{fill:color-mix(in srgb,var(--line) 45%,var(--panel))}
+#chordDice .dk-wheel g:hover path{fill:color-mix(in srgb,var(--accent) 16%,var(--panel))}
+#chordDice .dk-wheel g.on path{fill:var(--accent)}
+#chordDice .dk-wheel g:focus-visible path{stroke:var(--accent);stroke-width:3}
+#chordDice .dk-wheel text{fill:var(--text);font:700 15px var(--body);pointer-events:none}
+#chordDice .dk-wheel .dk-seg-min text{font-size:12.5px;font-weight:650}
+#chordDice .dk-wheel g.on text{fill:var(--accentText,#fff)}
+#chordDice .dk-wheel .dk-mid{fill:var(--text);font:800 26px var(--body)}
+#chordDice .dk-wheel .dk-mid2{fill:var(--muted);font:600 11px var(--body)}
+#chordDice .dk-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+/* Chord Dice: "Hide the chord" switch (off = degree and chord both show) */
+#chordDice .dk-test{display:flex;align-items:center;gap:10px;border:0;background:none;padding:4px 0;color:var(--text);text-align:left;cursor:pointer}
+#chordDice .dk-test b{display:block;font:650 .9rem var(--body)}
+#chordDice .dk-test small{display:block;color:var(--muted);font:500 .78rem var(--body)}
+#chordDice .dk-sw{flex:none;position:relative;width:42px;height:24px;border-radius:99px;background:color-mix(in srgb,var(--line) 90%,var(--panel));transition:background .15s}
+#chordDice .dk-sw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+#chordDice .dk-test[aria-checked="true"] .dk-sw{background:var(--accent)}
+#chordDice .dk-test[aria-checked="true"] .dk-sw::after{transform:translateX(18px)}
+#chordDice .dk-test:focus-visible .dk-sw{outline:2px solid var(--accent);outline-offset:2px}
+/* ===== Progressions: tidier layout ===== */
+/* the key, once there is one: a compact card, with a hint to tap for another */
+.alt-shell #progressionGenerator #generateKey:not(.key-empty){min-height:0!important;height:auto!important;padding:16px 16px 12px!important;flex-direction:column!important;gap:2px;font-size:clamp(1.6rem,6vw,2.3rem)!important}
+.alt-shell #progressionGenerator #generateKey:not(.key-empty)::after{content:'↻ Tap for another key';font:600 .78rem var(--body);letter-spacing:0;color:var(--muted)}
+#progressionGenerator .pz-work[hidden]{display:none}
+#progressionGenerator .pz-track{position:relative;min-height:90px}
+#progressionGenerator .pz-track .pz-empty{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:.8rem}
+#progressionGenerator .pz-track:has(.pz-ghosts){justify-content:center;padding-bottom:26px}
+#progressionGenerator .pz-actions{align-items:center}
+#progressionGenerator .pz-actions .pz-undo,#progressionGenerator .pz-actions .pz-clear{border-color:transparent;background:none;color:var(--muted);padding:8px 10px}
+#progressionGenerator .pz-actions .pz-undo:not(:disabled):hover,#progressionGenerator .pz-actions .pz-clear:not(:disabled):hover{color:var(--text)}
+/* saved progressions: the degrees as small coloured pieces */
+#progressionGenerator .pz-saved{margin-top:20px}
+#progressionGenerator .pz-row{display:flex!important;align-items:center;gap:10px;padding:10px 0}
+#progressionGenerator .pz-chips{display:flex;flex-wrap:wrap;gap:4px}
+@media (max-width:600px){
+ #progressionGenerator .pz-palette{display:grid;grid-template-columns:repeat(4,76px);justify-content:center;gap:8px 2px}
+ #progressionGenerator .pz-palette .pz-piece{width:76px;height:52px}
+ #progressionGenerator .pz-palette .pz-piece .r{font-size:.95rem}
+ #progressionGenerator .pz-palette .pz-piece .c{font-size:.66rem}
+ #progressionGenerator .pz-row{flex-wrap:wrap}
+}
+/* ===== Progressions: simple and clean ===== */
+#progressionGenerator .pz-keyname{margin:18px 0 10px!important;color:var(--muted)!important}
+/* pieces: light tint of the function colour, a coloured edge, dark text */
+.pz-piece{color:var(--text)}
+.pz-piece svg{filter:none!important}
+.pz-piece svg path{fill:color-mix(in srgb,var(--pz) 13%,var(--panel));stroke:color-mix(in srgb,var(--pz) 65%,var(--panel));stroke-width:1.4}
+.pz-piece .r{font:750 1.1rem/1 var(--body)!important;color:var(--text)}
+.pz-piece .c{font:500 .72rem/1.35 var(--body)!important;color:var(--muted);opacity:1!important}
+.pz-piece:hover svg path{fill:color-mix(in srgb,var(--pz) 22%,var(--panel))}
+.pz-piece.playing svg path,.pz-piece.linked svg path{fill:color-mix(in srgb,var(--pz) 24%,var(--panel))}
+.pz-piece.playing svg{filter:none!important}
+#progressionGenerator .pz-track .pz-piece.linked svg{filter:none!important}
+.pz-piece.playing{transform:translateY(-3px)}
+#progressionGenerator .pz-palette{gap:6px 2px}
+/* the progression: one quiet box, actions in its header */
+#progressionGenerator .pz-build{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;background:var(--panel)}
+#progressionGenerator .pz-buildhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#progressionGenerator .pz-buildhead .pz-lab{margin:0}
+#progressionGenerator .pz-actions{margin:0!important;gap:4px!important}
+#progressionGenerator .pz-actions button{padding:6px 12px!important;border-radius:9px!important;font-size:.84rem!important}
+#progressionGenerator .pz-actions .pz-undo,#progressionGenerator .pz-actions .pz-clear{width:32px;padding:6px 0!important;border:0!important;background:none!important;color:var(--muted)}
+#progressionGenerator .pz-actions .pz-save{background:none;border-color:var(--line)}
+#progressionGenerator .pz-actions button:disabled{opacity:.35}
+#progressionGenerator .pz-track{border:0!important;background:var(--panel2)!important;border-radius:10px!important;min-height:80px!important;padding:8px 10px!important;justify-content:flex-start!important}
+#progressionGenerator .pz-track.over{background:color-mix(in srgb,var(--accent) 10%,var(--panel2))!important;outline:1.5px dashed var(--accent)}
+#progressionGenerator .pz-track .pz-empty{position:static!important;margin:0 auto!important;font-size:.86rem!important;color:var(--muted)}
+#progressionGenerator .pz-saveform{margin-top:8px}
+/* saved: a plain list */
+#progressionGenerator .pz-saved{margin-top:18px}
+#progressionGenerator .pz-saved .pz-lab{margin:0 0 4px}
+#progressionGenerator .pz-row{display:flex!important;align-items:center;gap:6px;padding:4px 0!important;border-top:1px solid var(--line);flex-wrap:nowrap!important}
+#progressionGenerator .pz-row:first-of-type{border-top:0}
+#progressionGenerator .pz-rowmain{flex:1;min-width:0;display:grid;gap:1px;text-align:left;border:0!important;background:none!important;padding:8px 4px!important;border-radius:8px!important;cursor:pointer;color:var(--text)}
+#progressionGenerator .pz-rowmain:not(:disabled):hover{background:var(--panel2)!important}
+#progressionGenerator .pz-rowmain:disabled{cursor:default}
+#progressionGenerator .pz-rowmain .n{font:650 .92rem var(--body)}
+#progressionGenerator .pz-rowmain .d{font:600 .82rem var(--body);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#progressionGenerator .pz-rowmain .c{color:var(--muted);font-weight:500}
+#progressionGenerator .pz-use{border:1px solid var(--line)!important;background:none!important;padding:6px 12px!important;border-radius:9px!important;font:650 .82rem var(--body)!important;color:var(--text);cursor:pointer}
+#progressionGenerator .pz-del{border:0!important;background:none!important;color:var(--muted);width:30px;padding:6px 0!important;cursor:pointer;font-size:.85rem}
+#progressionGenerator .pz-del:hover{color:var(--text)}
+#progressionGenerator .pz-buildhead{flex-wrap:nowrap}
+#progressionGenerator .pz-actions{flex-wrap:nowrap!important;flex:none}
+#progressionGenerator .pz-rowmain:disabled .n{color:var(--text)}
+@media (max-width:600px){#progressionGenerator .pz-actions .pz-save,#progressionGenerator .pz-actions .pz-play{padding:6px 10px!important}#progressionGenerator .pz-build{padding:10px 10px 10px}}
+/* ===== Progressions: dominoes (chord | degree · function) ===== */
+#progressionGenerator .pz-palette{display:flex!important;flex-wrap:wrap;gap:8px!important}
+#progressionGenerator .pz-track{gap:8px 6px!important}
+#progressionGenerator .pz-track .pz-piece+.pz-piece{margin-left:0!important}
+@media (max-width:600px){
+ #progressionGenerator .pz-palette{display:grid!important;grid-template-columns:repeat(3,104px)!important;justify-content:center;gap:8px!important}
+}
+@media (max-width:600px){
+ #progressionGenerator .pz-palette{grid-template-columns:repeat(3,98px)!important}
+ #progressionGenerator .pz-track{gap:8px 4px!important;padding:8px 6px!important}
+}
+@media (max-width:600px){
+ #progressionGenerator .pz-build{padding:8px 6px 8px!important}
+}
+/* ===== Progressions: cards (degree in the corners, chord in the middle, function as the suit) ===== */
+.pz-piece.pz-card{--suit:#22a06b;width:86px;height:120px;padding:0;display:block;position:relative;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 10px rgba(0,0,0,.06);color:var(--text);text-align:center;transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .18s}
+.pz-piece.pz-card.fn-T{--suit:#1f9d6a}.pz-piece.pz-card.fn-S{--suit:#d68a19}.pz-piece.pz-card.fn-D{--suit:#d9534f}
+.pz-piece.pz-card::before{content:'';position:absolute;inset:4px;border-radius:9px;border:1px solid color-mix(in srgb,var(--suit) 22%,transparent);pointer-events:none}
+.pz-card .pz-cr{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:1;color:var(--suit)}
+.pz-card .pz-tl{left:9px;top:9px}
+.pz-card .pz-tl .r{font:800 .95rem/1 var(--body)!important;color:var(--suit)!important;padding:0!important}
+.pz-card .pz-suit{font-size:.7rem;margin-top:3px}
+.pz-card .pz-br{right:9px;bottom:9px;transform:rotate(180deg);font:800 .8rem/1 var(--body)}
+.pz-card .c{position:absolute;left:4px;right:4px;top:50%;transform:translateY(-58%);font:750 1.02rem/1.1 var(--body)!important;color:var(--text)!important;opacity:1!important;padding:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pz-card .pz-fname{position:absolute;left:0;right:0;top:calc(50% + 14px);font:600 .58rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pz-piece.pz-card:hover{box-shadow:0 2px 4px rgba(0,0,0,.1),0 10px 22px rgba(0,0,0,.12)}
+.pz-piece.pz-card.linked{border-color:color-mix(in srgb,#22a06b 70%,var(--line));box-shadow:0 0 0 2px color-mix(in srgb,#22a06b 30%,transparent),0 4px 10px rgba(0,0,0,.06)}
+.pz-piece.pz-card.playing{transform:translateY(-8px);border-color:var(--suit)}
+/* the hand: a fan; the card under the finger lifts */
+#progressionGenerator .pz-palette{display:flex!important;flex-wrap:nowrap!important;justify-content:center;gap:0!important;padding:14px 0 18px;overflow:visible}
+#progressionGenerator .pz-palette .pz-piece.pz-card{transform:translateY(var(--ty)) rotate(var(--rot));z-index:var(--z);margin-left:-14px;transform-origin:50% 120%}
+#progressionGenerator .pz-palette .pz-piece.pz-card:first-child{margin-left:0}
+#progressionGenerator .pz-palette .pz-piece.pz-card:hover,#progressionGenerator .pz-palette .pz-piece.pz-card:focus-visible{transform:translateY(calc(var(--ty) - 14px)) rotate(var(--rot));z-index:20}
+/* the table */
+#progressionGenerator .pz-track{gap:10px 8px!important;min-height:132px!important;align-items:center}
+#progressionGenerator .pz-track .pz-piece.pz-card{width:78px;height:108px}
+#progressionGenerator .pz-track .pz-card .c{font-size:.94rem!important}
+.pz-card.snap{animation:pz-deal .3s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes pz-deal{0%{transform:translateY(-14px) rotate(-6deg) scale(1.05)}100%{transform:none}}
+.pz-fly.pz-card{transition:transform .28s cubic-bezier(.3,.7,.3,1)}
+@media (max-width:600px){
+ #progressionGenerator .pz-palette{padding:12px 0 16px}
+ #progressionGenerator .pz-palette .pz-piece.pz-card{width:70px;height:100px;margin-left:-26px}
+ #progressionGenerator .pz-palette .pz-card .c{font-size:.84rem!important}
+ #progressionGenerator .pz-palette .pz-card .pz-fname{font-size:.5rem}
+ #progressionGenerator .pz-track .pz-piece.pz-card{width:62px;height:88px}
+ #progressionGenerator .pz-track .pz-card .c{font-size:.76rem!important}
+ #progressionGenerator .pz-track .pz-card .pz-fname{display:none}
+ #progressionGenerator .pz-track .pz-card .pz-tl .r{font-size:.82rem!important}
+ #progressionGenerator .pz-track{min-height:104px!important}
+}
+.pz-card .pz-br{font:700 .72rem/1 var(--body)!important;transform:none!important}
+/* phone: the hand laid out in two rows (4 + 3), slightly tilted, nothing hidden */
+@media (max-width:600px){
+ #progressionGenerator .pz-palette{display:grid!important;grid-template-columns:repeat(4,70px)!important;justify-content:center;gap:10px 8px!important;padding:6px 0 10px}
+ #progressionGenerator .pz-palette .pz-piece.pz-card{margin-left:0!important;transform:rotate(calc(var(--rot) * .35))}
+ #progressionGenerator .pz-palette .pz-piece.pz-card:hover,#progressionGenerator .pz-palette .pz-piece.pz-card:focus-visible{transform:translateY(-6px)}
+}
+/* Progressions: shuffling and dealing a new key */
+#progressionGenerator .pz-palette{position:relative}
+#progressionGenerator .pz-palette.pz-dealing .pz-card{backface-visibility:visible}
+#progressionGenerator .pz-palette.pz-dealing .pz-card{opacity:0}
+/* Progressions: the deck shuffling inside the key button */
+.alt-shell #progressionGenerator #generateKey{position:relative;overflow:visible}
+.alt-shell #progressionGenerator #generateKey.pz-shuffling{color:transparent!important}
+.alt-shell #progressionGenerator #generateKey.pz-shuffling>:not(.pz-shuffle),.alt-shell #progressionGenerator #generateKey.pz-shuffling::after{visibility:hidden}
+#generateKey .pz-shuffle{position:absolute;left:50%;top:50%;width:44px;height:62px;margin:-31px 0 0 -22px;pointer-events:none}
+#generateKey .pz-shuffle span{position:absolute;inset:0;border-radius:8px;border:1px solid color-mix(in srgb,var(--accent) 60%,#000);background:repeating-linear-gradient(45deg,var(--accent) 0 5px,color-mix(in srgb,var(--accent) 78%,#fff) 5px 10px);box-shadow:inset 0 0 0 3px var(--panel),inset 0 0 0 4px color-mix(in srgb,var(--accent) 50%,transparent),0 2px 5px rgba(0,0,0,.18)}
+
+/* dealing: the card's back, shown while it is still face down */
+.pz-palette.pz-dealing .pz-card::after{content:'';position:absolute;inset:0;z-index:5;border-radius:inherit;opacity:0;pointer-events:none;border:1px solid color-mix(in srgb,var(--accent) 60%,#000);background:repeating-linear-gradient(45deg,var(--accent) 0 6px,color-mix(in srgb,var(--accent) 78%,#fff) 6px 12px);box-shadow:inset 0 0 0 4px var(--panel),inset 0 0 0 5px color-mix(in srgb,var(--accent) 50%,transparent)}
+
+/* Progressions start: a striped deck with "Deal" under it, the same way Chord Dice shows the die with "Roll" */
+.alt-shell #progressionGenerator #generateKey.key-empty{cursor:pointer!important;height:auto!important;min-height:180px!important;padding:22px 16px!important}
+.alt-shell #progressionGenerator #generateKey.key-empty .starter-stack{gap:12px!important}
+.alt-shell #progressionGenerator #generateKey.key-empty .starter-svg{display:none!important}
+.alt-shell #progressionGenerator #generateKey.key-empty .starter-label{background:none!important;color:var(--text)!important;padding:0!important;height:auto!important;font:600 1rem var(--body)!important;border-radius:0!important;cursor:pointer}
+.pz-idle-deck{position:relative;display:block;width:104px;height:86px;animation:alt-die-float 2.8s ease-in-out infinite}
+.pz-idle-deck span{position:absolute;left:50%;top:8px;width:48px;height:68px;margin-left:-24px;border-radius:8px;transform-origin:50% 118%;border:1px solid color-mix(in srgb,var(--accent) 60%,#000);background:repeating-linear-gradient(45deg,var(--accent) 0 5px,color-mix(in srgb,var(--accent) 78%,#fff) 5px 10px);box-shadow:inset 0 0 0 3px var(--panel),inset 0 0 0 4px color-mix(in srgb,var(--accent) 50%,transparent),0 2px 5px rgba(0,0,0,.18)}
+.pz-idle-deck span:nth-child(1){transform:rotate(-15deg)}
+.pz-idle-deck span:nth-child(3){transform:rotate(15deg)}
+@media (prefers-reduced-motion:reduce){.pz-idle-deck{animation:none}}
+
+/* card backs: plain stripes, no outline or inner frame (as in the preview) */
+.pz-idle-deck span,#generateKey .pz-shuffle span,.pz-palette.pz-dealing .pz-card::after{border:0!important;box-shadow:0 1px 3px rgba(0,0,0,.16)!important}
+.pz-idle-deck span:nth-child(2),.pz-idle-deck span:nth-child(3){box-shadow:-2px 1px 4px rgba(0,0,0,.18)!important}
+/* the card being dragged follows the finger (card styles had made it position:relative) */
+.pz-piece.pz-ghost{position:fixed!important;margin:0!important;z-index:80!important;transform:scale(1.08) rotate(-4deg)!important;box-shadow:0 10px 24px rgba(0,0,0,.22)!important;transition:none!important}
+.pz-piece.pz-ghost.pz-drop{transition:opacity .2s,transform .2s!important;opacity:0;transform:scale(.8)!important}
+
+/* chords outside the key: the "+" card at the end of the hand, and the panel it opens */
+.pz-piece.pz-card.fn-X{--suit:#7b6fd6}
+.pz-piece.pz-card.fn-X::before{border-style:dashed;border-color:color-mix(in srgb,var(--suit) 40%,transparent)}
+.pz-piece.pz-card.pz-addout{background:color-mix(in srgb,var(--panel2) 70%,var(--panel));border:1.5px dashed color-mix(in srgb,var(--muted) 55%,transparent);box-shadow:none;color:var(--muted)}
+.pz-piece.pz-card.pz-addout::before{display:none}
+.pz-piece.pz-card.pz-addout.on{border-style:solid;border-color:var(--accent);color:var(--accent)}
+.pz-card.pz-addout .p{position:absolute;left:0;right:0;top:50%;transform:translateY(-70%);font:500 2rem/1 var(--body)}
+.pz-card.pz-addout .pz-fname{top:calc(50% + 10px);line-height:1.3}
+.pz-more{margin:6px 0 14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.pz-more .pz-lab{margin:0 0 8px}
+.pz-more .pz-lab+.pz-sugg{margin-bottom:14px}
+.pz-sugg{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.pz-mini{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);cursor:pointer;font:inherit}
+.pz-mini:hover{border-color:#7b6fd6}
+.pz-mini .r{font:800 .8rem/1.1 var(--body);color:#7b6fd6}
+.pz-mini .c{font:700 .92rem/1.2 var(--body)}
+.pz-mini .h{font:600 .58rem/1.2 var(--body);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pz-any{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.pz-chips{display:flex;flex-wrap:wrap;gap:4px}
+.pz-chips button{min-width:40px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:600 .85rem var(--body);cursor:pointer}
+.pz-chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accentText)}
+.pz-anyadd{padding:8px 16px;border:0;border-radius:10px;background:var(--accent);color:var(--accentText);font:600 .9rem var(--body);cursor:pointer}
+.pz-fly.pz-mini,.pz-fly.pz-anyadd{position:fixed;z-index:70;pointer-events:none;transition:transform .26s cubic-bezier(.3,.7,.3,1)}
+.pz-mini .h,.pz-piece.pz-card.fn-X .pz-fname{text-transform:none;letter-spacing:.02em}
+
+/* Chord Dice · band (In a key mode) */
+
+
+
+
+.pz-quals+.pz-quals{margin-top:-2px}
+/* Chord Dice · Roll / Band. In Band the die rolls on each chord the band plays; options sit in a "Band ▾" pill */
+#chordDice .db-mode{display:flex;width:max-content;margin:2px auto 12px;gap:2px;padding:3px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
+#chordDice .db-mode[hidden]{display:none}
+#chordDice .db-mode button,#chordDice .db-bars button{border:0;background:transparent;border-radius:9px;padding:6px 16px;font:600 .86rem var(--body);color:var(--text);cursor:pointer}
+#chordDice .db-mode button.on,#chordDice .db-bars button.on{background:var(--accent);color:var(--accentText,#fff)}
+#chordDice .db-bars{display:inline-flex;gap:2px;padding:3px;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
+#chordDice .db-bars button{padding:5px 12px}
+#chordDice.db-band-mode .dice-progress,#chordDice.db-band-mode .dice-head:has(#diceCount),#chordDice.db-band-mode #drawChord,#chordDice.db-band-mode #diceAnswer,#chordDice.db-band-mode .dice-actions,#chordDice.db-band-mode #diceHistHead,#chordDice.db-band-mode #diceHistory,#chordDice.db-band-mode #reshuffleDice{display:none!important}
+#chordDice .db-box[hidden]{display:none}
+#chordDice .db-box summary b{font-weight:600}
+#chordDice .db-opts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end}
+#chordDice .db-opt{display:flex;flex-direction:column;gap:4px}
+#chordDice .db-opt>span{font:600 .68rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#chordDice .db-opts select{padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:600 .88rem var(--body)}
+#chordDice .db-tempo{display:flex;align-items:center;gap:6px}
+#chordDice .db-tempo button{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:600 1rem var(--body);cursor:pointer}
+#chordDice .db-bpm{min-width:64px;text-align:center;font:600 .9rem var(--body)}
+#chordDice .db-key{padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:600 .88rem var(--body);cursor:pointer}
+#chordDice .db-key:disabled{cursor:default;opacity:.8}
+#chordDice .db-stage{width:100%;min-height:236px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:22px 16px;border:0;border-radius:16px;background:var(--panel2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 55%,transparent);color:var(--text);cursor:pointer;font:inherit}
+#chordDice .db-stage[hidden]{display:none}
+#chordDice .db-stage:hover{background:color-mix(in srgb,var(--panel2) 82%,var(--ink,#000) 8%)}
+#chordDice .db-stage .alt-die{margin:0 auto 2px}
+#chordDice .db-cur{display:flex;align-items:baseline;gap:10px;min-height:2.4rem}
+#chordDice .db-cur .r{font:800 1.15rem var(--body);color:var(--accent)}
+#chordDice .db-cur .c{font:700 2rem/1.15 var(--display,var(--body));letter-spacing:-.02em}
+#chordDice .db-stage:not(.on) .db-cur .c{font:600 .95rem var(--body);color:var(--muted);letter-spacing:0}
+#chordDice .db-next{font:600 .85rem var(--body);color:var(--muted);min-height:1.1rem}
+#chordDice .db-dots{display:flex;gap:5px;min-height:4px}
+#chordDice .db-dots i{width:18px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--muted) 30%,transparent)}
+#chordDice .db-dots i.on{background:var(--accent)}
+#chordDice .db-go{margin-top:6px;font:600 1rem var(--body)}
+#chordDice .db-stage.on .db-go{padding:.3rem .8rem;border-radius:999px;background:var(--panel);font-size:.85rem}
+#chordDice .db-stage:not(.on) .db-next,#chordDice .db-stage:not(.on) .db-dots{display:none}
+#chordDice .db-stage:not(.on) .db-cur{min-height:0}
+#chordDice .db-box:not([open]){min-width:0;flex:0 1 auto}
+#chordDice .db-box summary b{overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* the band's die box looks exactly like the Roll box */
+#chordDice .db-stage,#chordDice .db-stage:hover{background:var(--panel);box-shadow:none;border:1.5px solid var(--line)}
+#chordDice .db-stage:hover{border-color:var(--accent)}
+#chordDice .db-cur .r{font-size:1.45rem}
+/* Roll / Band changes the mode, so it looks like Sing it / Name it (options stay small and blue) */
+#chordDice .db-mode{display:grid;grid-template-columns:1fr 1fr;width:100%;margin:2px 0 16px;padding:4px;gap:2px;border-radius:14px;border:1px solid var(--line);background:var(--panel2)}
+#chordDice .db-mode button{border-radius:11px;padding:10px 0;font:600 .95rem var(--body);color:var(--muted)}
+#chordDice .db-mode button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#chordDice .db-mode{border:0;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 55%,transparent)}
+/* Progressions tidy-up: cards show degree and chord only (colour and suit give the function), one legend under the hand */
+#progressionGenerator .pz-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:2px 0 12px;font:600 .74rem var(--body);color:var(--muted)}
+/* links: a small label that stays over the gap between two linked cards */
+#progressionGenerator .pz-track{padding-top:22px!important;overflow:visible}
+#progressionGenerator .pz-track .pz-piece.linked{overflow:visible}
+.pz-bridge{position:absolute;top:-17px;left:-4px;transform:translateX(-50%);z-index:4;padding:1px 7px;border-radius:99px;background:var(--panel);border:1px solid color-mix(in srgb,var(--suit) 45%,var(--line));color:var(--text);font:700 .64rem/1.5 var(--body);white-space:nowrap;pointer-events:none}
+.pz-bridge.pop{animation:pz-bridge .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pz-bridge{0%{transform:translateX(-50%) scale(.4);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.pz-bridge.pop{animation:none}}
+/* saved: a header that folds the list, and each progression as a row of small cards */
+#progressionGenerator .pz-savedhead{display:flex;align-items:center;gap:8px;width:100%;padding:8px 2px;border:0;background:none;color:var(--text);cursor:pointer;font:inherit;text-align:left}
+#progressionGenerator .pz-savedhead .pz-lab{margin:0!important}
+#progressionGenerator .pz-count{min-width:20px;padding:0 6px;border-radius:99px;background:var(--panel2);font:700 .72rem/1.6 var(--body);color:var(--muted);text-align:center}
+#progressionGenerator .pz-chev{margin-left:auto;color:var(--muted);transition:transform .2s}
+#progressionGenerator .pz-savedhead[aria-expanded="false"] .pz-chev{transform:rotate(-90deg)}
+#progressionGenerator .pz-savedlist[hidden]{display:none}
+#progressionGenerator .pz-rowmain{display:flex!important;flex-direction:column;align-items:flex-start;gap:5px!important}
+#progressionGenerator .pz-mcs{display:flex;flex-wrap:wrap;gap:4px}
+.pz-mc{--suit:#1f9d6a;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:42px;padding:3px 6px 4px;border-radius:7px;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--suit);line-height:1.15}
+.pz-mc.fn-S{--suit:#d68a19}.pz-mc.fn-D{--suit:#d9534f}.pz-mc.fn-X{--suit:#7b6fd6;border-style:dashed;border-top-style:solid}
+.pz-mc b{font:800 .72rem var(--body);color:var(--suit)}
+.pz-mc i{font:700 .74rem var(--body);font-style:normal;color:var(--text)}
+#progressionGenerator .pz-legend i{font-style:normal}
+@media (min-width:601px){#progressionGenerator .pz-legend{margin-top:16px}}
+/* computer: the function is written on each card; phone: the cards are small, so a legend under the hand instead */
+#progressionGenerator .pz-legend{display:none}
+@media (max-width:600px){
+ #progressionGenerator .pz-legend{display:flex}
+ #progressionGenerator .pz-piece.pz-card:not(.pz-addout):not(.fn-X) .pz-fname{display:none}
+ #progressionGenerator .pz-piece.pz-card:not(.pz-addout):not(.fn-X) .c{transform:translateY(-50%)}
+}
+
+/* sliders across the app: thin track filled up to a plain round knob (quieter than the old ringed thumb) */
+.alt-shell input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:99px;border:0;background:linear-gradient(to right,var(--accent) var(--fill,50%),var(--line) var(--fill,50%))}
+.alt-shell input[type=range]::-moz-range-track{height:4px;border-radius:99px;border:0;background:var(--line)}
+.alt-shell input[type=range]::-moz-range-progress{height:4px;border-radius:99px;background:var(--accent)}
+.alt-shell input[type=range]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-7px;border-radius:50%;background:#fff!important;border:0!important;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 1px 4px rgba(0,0,0,.22)!important}
+.alt-shell input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 1px 4px rgba(0,0,0,.22)}
+/* Fake Book side column: Import and Backup side by side under New song, sound panel calmer */
+#repertoirePanel .rep-library-buttons{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+#repertoirePanel .rep-library-buttons #repNew{grid-column:1/-1}
+#repertoirePanel .rep-library-buttons #repPaste[hidden]{display:none!important}
+.alt-shell .alt-rep-sound .rep-mixer-disclosure{border-width:1px!important}
+.alt-shell .alt-rep-sound .rep-mixer-disclosure summary{font-weight:600}
+/* one content width on every page (computer): the header and timer keep the full width, each page sits in the same 900px column */
+@media (min-width:701px){
+ .alt-shell .alt-view{max-width:900px;margin-left:auto;margin-right:auto}
+ .alt-shell .alt-plan-wrap{max-width:none}
+}
+#repertoirePanel .rep-library .rep-library-buttons{grid-template-columns:1fr 1fr!important}
+#repertoirePanel .rep-library .rep-library-buttons #repImport,#repertoirePanel .rep-library .rep-library-buttons #repExport{grid-column:auto!important}
+@media (min-width:701px){.alt-shell{max-width:936px}}
+/* phone timer bar: the ring becomes a thin progress line along the bottom of the bar and the clock is a little smaller,
+   so the exercise name has room (two lines if needed) */
+@media (max-width:700px){
+ .alt-shell #timerPanel{position:relative}
+ .alt-shell #timerPanel .timer-face:before{display:none!important}
+ .alt-shell #timerPanel .timer-face:after{content:'';position:absolute;left:14px;right:14px;bottom:5px;height:3px;border-radius:2px;background:linear-gradient(to right,var(--accent) var(--progress,0%),color-mix(in srgb,var(--line) 70%,transparent) var(--progress,0%));pointer-events:none}
+ .alt-shell #timerPanel #clock{font-size:1.75rem!important;letter-spacing:-.02em}
+ .alt-shell #timerPanel .timer-face{gap:0!important}
+ .alt-shell #timerPanel .alt-info{min-width:0;flex:1}
+ .alt-shell #timerPanel #exercise{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;line-height:1.2!important;font-size:.92rem!important;max-height:2.45em!important;word-break:normal!important;overflow-wrap:anywhere}
+}
+@media (max-width:700px){.alt-shell #timerPanel .timer-face{position:static!important}}
+@media (max-width:700px){.alt-shell .alt-timerbar #timerPanel{position:relative!important}}
+
+/* placed cards: tap to hear, double-tap to remove, drag to reorder */
+#progressionGenerator .pz-track .pz-piece{touch-action:none;cursor:grab}
+#progressionGenerator .pz-track .pz-piece.pz-moving{position:relative;z-index:20;cursor:grabbing;transition:none!important;box-shadow:0 12px 26px rgba(0,0,0,.22)!important}
+#progressionGenerator .pz-trackhint{margin:6px 2px 0;font:600 .72rem var(--body);color:var(--muted);text-align:center}
+#progressionGenerator .pz-undo svg{display:block}
+/* timer bar spacing: the clock keeps one width while it counts (digits of equal width), so the name beside it stays put;
+   even gaps between the tool button, play and done */
+.alt-shell .alt-timerbar #clock{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;letter-spacing:-.01em!important}
+.alt-shell #timerPanel .controls{gap:10px!important}
+.alt-shell #timerPanel .alt-open-tool{margin-right:0!important}
+@media (max-width:700px){
+ .alt-shell .alt-timerbar #timerPanel{padding-bottom:16px!important}
+ .alt-shell #timerPanel .timer-face:after{bottom:7px}
+}
+@media (min-width:701px){.alt-shell #timerPanel .alt-open-tool{margin-right:-6px!important}}
+.alt-shell .alt-timerbar #clock{min-width:4.45ch;justify-content:flex-start!important;box-sizing:content-box}
+.alt-shell .alt-timerbar #clock{min-width:3em!important}
+@media (max-width:700px){.alt-shell #timerPanel #clock{font-size:1.6rem!important}}
