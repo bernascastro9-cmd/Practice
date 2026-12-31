@@ -1475,10 +1475,17 @@ html.pp-phone::-webkit-scrollbar,html.pp-phone body::-webkit-scrollbar{display:n
  /* Progressions: the hand's cards sized from the screen width (no aspect-ratio, which some iPhones crop) */
  #progressionGenerator .pz-palette{grid-template-columns:repeat(4,auto)!important;gap:10px 8px!important;justify-content:center}
  #progressionGenerator .pz-palette .pz-piece.pz-card{--cw:min(72px,calc((100vw - 100px) / 4));width:var(--cw)!important;height:calc(var(--cw) * 1.4)!important;margin:0!important;transform:none!important}
- /* the progression's buttons: the label gives way first, so Save and Play always fit */
- #progressionGenerator .pz-buildhead{flex-wrap:nowrap}
- #progressionGenerator .pz-buildhead .pz-lab{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- #progressionGenerator .pz-actions{flex:0 1 auto;flex-wrap:nowrap!important;margin-left:auto!important}
+ /* the progression's label on its own line, the buttons below it */
+ #progressionGenerator .pz-buildhead{flex-wrap:wrap!important;row-gap:8px}
+ #progressionGenerator .pz-buildhead .pz-lab{flex:1 0 100%}
+ #progressionGenerator .pz-actions{flex:1 1 100%;flex-wrap:nowrap!important;margin-left:0!important}
+ #progressionGenerator .pz-actions .pz-play{margin-left:auto!important}
+ /* cards: degree top-left, chord in the middle, one suit at the bottom right */
+ #progressionGenerator .pz-card .pz-tl .pz-suit{display:none!important}
+ #progressionGenerator .pz-card .pz-tl{left:10px;top:9px}
+ #progressionGenerator .pz-card .pz-br{right:9px;bottom:9px}
+ #progressionGenerator .pz-card .c{top:50%!important;transform:translateY(-50%)!important;left:2px!important;right:2px!important;text-align:center}
+ #progressionGenerator .pz-card:not(.pz-addout) .pz-fname{display:none!important}
  #progressionGenerator .pz-actions button{padding-left:10px!important;padding-right:10px!important}
 }
 
